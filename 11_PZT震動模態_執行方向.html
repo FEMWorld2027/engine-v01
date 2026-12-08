@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>壓電換能器機電耦合深化與 PZT 處理特性分析：從環面積悖論至下一階段執行藍圖</title>
+
+<style>
+    :root {
+      --bg-page: #f5f7fa;
+      --bg-paper: #ffffff;
+      --bg-sidebar: #edf2f7;
+      --ink-main: #1f2937;
+      --ink-muted: #4b5563;
+      --ink-heading: #0c2340;
+      --accent-primary: #1a4b84;
+      --accent-teal: #0f766e;
+      --accent-amber: #b45309;
+      --accent-purple: #6d28d9;
+      --accent-red: #b91c1c;
+      --border-light: #d7e0ea;
+      --box-analogy-bg: #fffbeb;
+      --box-analogy-border: #d97706;
+      --box-origin-bg: #f5f3ff;
+      --box-origin-border: #6d28d9;
+      --box-derivation-bg: #f8fafc;
+      --box-derivation-border: #1a4b84;
+      --box-demo-bg: #f0fdfa;
+      --box-demo-border: #0f766e;
+      --box-plan-bg: #fef2f2;
+      --box-plan-border: #dc2626;
+      --shadow-card: 0 6px 24px rgba(12, 35, 64, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+
+    .page-layout {
+      display: grid;
+      grid-template-columns: 295px minmax(0, 1fr);
+      max-width: 1480px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* 左側固定目錄欄 */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-light);
+      padding: 26px 20px 42px 20px;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    .sidebar-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-heading);
+      border-bottom: 2px solid var(--accent-primary);
+      padding-bottom: 8px;
+      margin: 0 0 14px 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    .toc-list li {
+      margin-bottom: 5px;
+    }
+
+    .toc-list a {
+      display: block;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background-color: #dce5f0;
+      color: var(--accent-primary);
+    }
+
+    .toc-chapter {
+      font-weight: 700;
+      color: var(--ink-heading) !important;
+      margin-top: 9px;
+    }
+
+    .toc-sub {
+      padding-left: 16px !important;
+      font-size: 0.82rem;
+    }
+
+    /* 右側正文紙張 */
+    .content-wrapper {
+      padding: 36px 44px 76px 44px;
+    }
+
+    .paper {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      padding: 50px 58px;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .doc-header {
+      border-bottom: 3px double var(--accent-primary);
+      padding-bottom: 26px;
+      margin-bottom: 36px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      background-color: #e6f7f5;
+      padding: 4px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 2.0rem;
+      line-height: 1.34;
+      color: var(--ink-heading);
+      font-weight: 800;
+    }
+
+    .doc-subtitle {
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+      margin: 0 0 18px 0;
+    }
+
+    .abstract-box {
+      background-color: #f3f7fc;
+      border-left: 4px solid var(--accent-primary);
+      padding: 16px 22px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.96rem;
+      color: #24364a;
+    }
+
+    h2 {
+      margin: 48px 0 16px 0;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--border-light);
+      font-size: 1.48rem;
+      color: var(--ink-heading);
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 30px 0 12px 0;
+      font-size: 1.18rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    h4 {
+      margin: 22px 0 8px 0;
+      font-size: 1.03rem;
+      color: var(--ink-heading);
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 15px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 16px 0;
+      padding-left: 26px;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    /* 專欄提示盒 */
+    .callout {
+      margin: 24px 0;
+      padding: 18px 22px;
+      border-radius: 0 8px 8px 0;
+      border-left: 5px solid;
+    }
+
+    .callout-title {
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-weight: 700;
+      font-size: 0.99rem;
+      margin: 0 0 10px 0;
+    }
+
+    .callout-analogy {
+      background-color: var(--box-analogy-bg);
+      border-left-color: var(--box-analogy-border);
+    }
+    .callout-analogy .callout-title {
+      color: var(--accent-amber);
+    }
+
+    .callout-origin {
+      background-color: var(--box-origin-bg);
+      border-left-color: var(--box-origin-border);
+    }
+    .callout-origin .callout-title {
+      color: var(--accent-purple);
+    }
+
+    .callout-derivation {
+      background-color: var(--box-derivation-bg);
+      border-left-color: var(--box-derivation-border);
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .callout-derivation .callout-title {
+      color: var(--accent-primary);
+    }
+
+    .callout-demo {
+      background-color: var(--box-demo-bg);
+      border-left-color: var(--box-demo-border);
+    }
+    .callout-demo .callout-title {
+      color: var(--accent-teal);
+    }
+
+    .callout-plan {
+      background-color: var(--box-plan-bg);
+      border-left-color: var(--box-plan-border);
+    }
+    .callout-plan .callout-title {
+      color: var(--accent-red);
+    }
+
+    .math-block {
+      overflow-x: auto;
+      padding: 6px 4px;
+      margin: 12px 0;
+    }
+
+    .key-equation {
+      background-color: #ecf3fc;
+      border: 1px solid #b6d0ee;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-weight: 700;
+      font-size: 0.83rem;
+      color: #ffffff;
+      background-color: var(--accent-primary);
+      padding: 1px 9px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #ffffff;
+      background-color: var(--accent-teal);
+      padding: 2px 10px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .figure-card {
+      margin: 26px 0;
+      padding: 18px;
+      background-color: #fbfcfe;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .figure-card svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      margin-top: 12px;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+      text-align: left;
+      line-height: 1.65;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.90rem;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #e6effa;
+      color: var(--ink-heading);
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .highlight-row {
+      background-color: #fff7ed !important;
+      font-weight: 600;
+    }
+
+    .highlight-teal {
+      background-color: #ecfdf5 !important;
+      font-weight: 600;
+    }
+
+    .text-left {
+      text-align: left !important;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 22px 0;
+    }
+
+    .phase-card {
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid var(--accent-primary);
+      border-radius: 8px;
+      padding: 16px 18px;
+      background-color: #fbfcfe;
+    }
+
+    .phase-card.teal-top {
+      border-top-color: var(--accent-teal);
+    }
+
+    .phase-card.amber-top {
+      border-top-color: var(--accent-amber);
+    }
+
+    .phase-card.purple-top {
+      border-top-color: var(--accent-purple);
+    }
+
+    .phase-card h4 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+
+    .doc-footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 1060px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .content-wrapper {
+        padding: 18px 14px 48px 14px;
+      }
+      .paper {
+        padding: 26px 20px;
+      }
+      .phase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .sidebar {
+        display: none;
+      }
+      .page-layout {
+        display: block;
+      }
+      .paper {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+    }
+  </style>
+<style>
+  /* 數學排版系統（純離線高精度印刷級數學式） */
+  .m {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .m-rm {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-style: normal;
+  }
+
+  .m-vec {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  .eq-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-formula);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+
+  .eq-content {
+    margin: 0 auto;
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.14rem;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .eq-num {
+    font-family: "STIX Two Math", "Times New Roman", serif;
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    margin-left: 16px;
+    flex-shrink: 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.25;
+  }
+
+  .frac > .num {
+    border-bottom: 1.3px solid #0f172a;
+    padding: 0 5px 2px;
+    text-align: center;
+  }
+
+  .frac > .den {
+    padding: 2px 5px 0;
+    text-align: center;
+  }
+
+  .mat-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+
+  .mat-bracket-l {
+    border-left: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-right: 3px;
+  }
+
+  .mat-bracket-r {
+    border-right: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-left: 3px;
+  }
+
+  .mat-grid {
+    display: inline-grid;
+    gap: 4px 14px;
+    padding: 4px 6px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .mat-grid.cols-1 { grid-template-columns: auto; }
+  .mat-grid.cols-3 { grid-template-columns: repeat(3, auto); }
+
+
+  /* 數學排版擴充元件（延伸 01／05 純離線數學排版系統，無需網路與腳本） */
+  .eq-content.m-display { display: block; text-align: center; margin: 2px 0; }
+  .m sub, .m sup { line-height: 0; }
+  .m-bi { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif; font-weight: 700; font-style: italic; }
+  .m-tx { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-style: normal; }
+  .m-txb { font-weight: 700; }
+  .m-txi { font-style: italic; }
+  .m-sf { font-family: Arial, Helvetica, sans-serif; font-style: normal; }
+  .m-tt { font-family: Consolas, "Courier New", monospace; font-style: normal; }
+  .m-op-name { font-style: normal; }
+  .m-sp1 { display: inline-block; width: 0.17em; }
+  .m-sp2 { display: inline-block; width: 0.22em; }
+  .m-sp3 { display: inline-block; width: 0.28em; }
+  .m-sp4 { display: inline-block; width: 1em; }
+  .m-sp5 { display: inline-block; width: 2em; }
+  .m-spn { display: inline-block; margin-left: -0.17em; }
+  .frac.frac-t { font-size: 0.84em; margin: 0 2px; }
+  .frac.m-binom > .num { border-bottom: none; }
+  .m-ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.72em; line-height: 1.05; margin-left: 0.06em; text-align: left; }
+  .m-ss-u, .m-ss-l { display: block; }
+  .m-bigop { font-size: 1.55em; line-height: 1; vertical-align: -0.18em; font-style: normal; }
+  .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.12em; line-height: 1.1; }
+  .m-lim-u, .m-lim-l { font-size: 0.72em; white-space: nowrap; }
+  .m-lim-s > .m-bigop { vertical-align: 0; }
+  .m-sqrt { display: inline-flex; align-items: stretch; line-height: 1.2; }
+  .m-sqrt.m-sqrt-t { vertical-align: middle; }
+  .m-sqrt-s { display: flex; align-items: flex-end; font-style: normal; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+  .m-sqrt-sv { display: block; width: 0.62em; flex: none; position: relative; }
+  .m-sqrt-g { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .m-sqrt-t > .m-sqrt-b { margin-top: 0; padding-top: 0.12em; }
+  .m-sqrt-b { border-top: 1.2px solid currentColor; padding: 0.06em 0.12em 0 0.04em; margin-top: 0.08em; }
+  .m-sqrt-i { font-size: 0.62em; align-self: flex-start; margin-right: -0.35em; padding-top: 0.15em; }
+  .m-fence { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.06em; }
+  .m-fb { display: block; }
+  .m-d { flex: none; }
+  .m-dp-l { width: 0.3em; border-left: 1.4px solid currentColor; border-radius: 100% 0 0 100% / 50% 0 0 50%; margin: 0.04em 0.04em 0.04em 0.06em; }
+  .m-dp-r { width: 0.3em; border-right: 1.4px solid currentColor; border-radius: 0 100% 100% 0 / 0 50% 50% 0; margin: 0.04em 0.06em 0.04em 0.04em; }
+  .m-db-l { width: 0.22em; border: 1.4px solid currentColor; border-right: none; margin: 0.04em 0.06em 0.04em 0.08em; }
+  .m-db-r { width: 0.22em; border: 1.4px solid currentColor; border-left: none; margin: 0.04em 0.08em 0.04em 0.06em; }
+  .m-dv { border-left: 1.3px solid currentColor; margin: 0.04em 0.12em; }
+  .m-dvv { border-left: 3.5px double currentColor; margin: 0.04em 0.12em; }
+  .m-dn { width: 0; }
+  .m-dg { display: inline-block; align-self: center; font-style: normal; line-height: 1; margin: 0 0.06em; }
+  .m-big1, .m-big2, .m-big3, .m-big4 { line-height: 1; vertical-align: -0.12em; font-style: normal; }
+  .m-big1 { font-size: 1.25em; }
+  .m-big2 { font-size: 1.6em; }
+  .m-big3 { font-size: 2em; }
+  .m-big4 { font-size: 2.4em; }
+  .m-ub { display: inline-flex; flex-direction: column; align-items: center; margin: 0 0.06em; }
+  .m-ub-b { display: block; }
+  .m-ub-br { align-self: stretch; height: 0.38em; border: 1.2px solid currentColor; border-top: none; border-radius: 0 0 0.5em 0.5em; margin: 0.04em 0.12em 0; }
+  .m-ub-l { display: block; font-size: 0.72em; line-height: 1.25; margin-top: 0.12em; white-space: nowrap; }
+  .m-ob { display: inline-block; text-align: center; margin: 0 0.06em; }
+  .m-ob-l { display: block; font-size: 0.72em; line-height: 1.25; }
+  .m-ob-br { display: block; height: 0.38em; border: 1.2px solid currentColor; border-bottom: none; border-radius: 0.5em 0.5em 0 0; margin: 0 0.12em 0.04em; }
+  .m-ob-b { display: block; }
+  .m-ovs { display: inline-block; text-align: center; }
+  .m-ovs-a { display: block; font-size: 0.7em; line-height: 1.15; white-space: nowrap; }
+  .m-ovs-b { display: block; }
+  .m-uns { display: inline-flex; flex-direction: column; align-items: center; }
+  .m-uns-a { display: block; font-size: 0.7em; line-height: 1.15; }
+  .m-xa { display: inline-block; text-align: center; margin: 0 0.2em; }
+  .m-xa-o { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; white-space: nowrap; }
+  .m-xa-l { display: block; line-height: 0.9; }
+  .m-xa-u { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; }
+  .m-xa-line { display: inline-block; position: relative; width: 100%; min-width: 1.8em; height: 0; border-top: 1.2px solid currentColor; vertical-align: 0.3em; }
+  .m-xa-r::after { content: ""; position: absolute; right: 0; top: -0.3em; width: 0.4em; height: 0.4em; border-top: 1.2px solid currentColor; border-right: 1.2px solid currentColor; transform: rotate(45deg); transform-origin: 100% 0; }
+  .m-acc { display: inline-block; text-align: center; line-height: 1; }
+  .m-acc-a { display: block; font-size: 0.8em; line-height: 0.55; font-style: normal; }
+  .m-acc-b { display: block; }
+  .m-ovl { border-top: 1px solid currentColor; padding-top: 0.04em; }
+  .m-align { display: inline-grid; row-gap: 0.4em; align-items: center; vertical-align: middle; text-align: left; }
+  .m-c1 { grid-template-columns: auto; }
+  .m-c2 { grid-template-columns: repeat(2, auto); }
+  .m-c3 { grid-template-columns: repeat(3, auto); }
+  .m-c4 { grid-template-columns: repeat(4, auto); }
+  .m-c5 { grid-template-columns: repeat(5, auto); }
+  .m-c6 { grid-template-columns: repeat(6, auto); }
+  .m-c7 { grid-template-columns: repeat(7, auto); }
+  .m-c8 { grid-template-columns: repeat(8, auto); }
+  .m-c9 { grid-template-columns: repeat(9, auto); }
+  .m-c10 { grid-template-columns: repeat(10, auto); }
+  .m-c11 { grid-template-columns: repeat(11, auto); }
+  .m-c12 { grid-template-columns: repeat(12, auto); }
+  .mat-grid.cols-7 { grid-template-columns: repeat(7, auto); }
+  .mat-grid.cols-8 { grid-template-columns: repeat(8, auto); }
+  .mat-grid.cols-9 { grid-template-columns: repeat(9, auto); }
+  .mat-grid.cols-10 { grid-template-columns: repeat(10, auto); }
+  .m-ar { text-align: right; }
+  .m-al { text-align: left; }
+  .m-ac { text-align: center; }
+  .m-cases { display: inline-flex; align-items: center; vertical-align: middle; }
+  .m-dg-c { font-size: 1.15em; margin-right: 0.15em; }
+  .m-cases-g { display: inline-grid; grid-template-columns: auto auto; column-gap: 1.1em; row-gap: 0.3em; align-items: center; text-align: left; }
+  .m-rows { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+  .m-row { display: block; margin: 0.15em 0; }
+  .mat-grid.cols-2 { grid-template-columns: repeat(2, auto); }
+  .mat-grid.cols-4 { grid-template-columns: repeat(4, auto); }
+  .mat-grid.cols-5 { grid-template-columns: repeat(5, auto); }
+  .mat-grid.cols-6 { grid-template-columns: repeat(6, auto); }
+</style>
+</head>
+<body>
+  <div class="page-layout">
+    <!-- 左側目錄欄 -->
+    <nav class="sidebar" aria-label="技術提案目錄">
+      <div class="sidebar-title">技術提案與講義目錄</div>
+      <ul class="toc-list">
+        <li><a class="toc-chapter" href="#ch1">第一章 前言引述與「環面積悖論」</a></li>
+        <li><a class="toc-sub" href="#ch1-1">1.1 為何必須推進至完整機電耦合？</a></li>
+        <li><a class="toc-sub" href="#ch1-2">1.2 比喻一：空轉跑車 vs. 爬坡卡車</a></li>
+        <li><a class="toc-sub" href="#ch1-3">1.3 比喻二：消防水管接上細吸管</a></li>
+        <li><a class="toc-sub" href="#ch1-4">1.4 比喻三：跨過蹺蹺板支點反向壓</a></li>
+
+        <li><a class="toc-chapter" href="#ch2">第二章 BVD 機電等效電路逐行推導</a></li>
+        <li><a class="toc-sub" href="#ch2-1">2.1 方程起源：打通力學與電學語言</a></li>
+        <li><a class="toc-sub" href="#ch2-2">2.2 由壓電導納推導串聯 RLC 支路</a></li>
+        <li><a class="toc-sub" href="#ch2-3">2.3 機電轉換比 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span> 與元件解讀</a></li>
+
+        <li><a class="toc-chapter" href="#ch3">第三章 PZT 陶瓷的真實處理特性</a></li>
+        <li><a class="toc-sub" href="#ch3-1">3.1 硬壓電 PZT-8 的高功率定位</a></li>
+        <li><a class="toc-sub" href="#ch3-2">3.2 Holland 三重複損耗與轉換效率</a></li>
+        <li><a class="toc-sub" href="#ch3-3">3.3 電場、動態拉應力與熱處理極限</a></li>
+
+        <li><a class="toc-chapter" href="#ch4">第四章 外負載耦合與驅動阻抗匹配</a></li>
+        <li><a class="toc-sub" href="#ch4-1">4.1 表面聲學負載如何進入控制方程</a></li>
+        <li><a class="toc-sub" href="#ch4-2">4.2 數學證明：帶載振幅為何隨面積暴增</a></li>
+        <li><a class="toc-sub" href="#ch4-3">4.3 電源內阻 <span class="m">R<sub>s</sub></span> 與電感匹配推導</a></li>
+
+        <li><a class="toc-chapter" href="#ch5">第五章 實際練習示範：環面積掃描實證</a></li>
+        <li><a class="toc-sub" href="#ch5-1">5.1 環內徑 <span class="m"><span class="m-rm">19 → 8</span><span class="m-tx"> mm</span></span> 實算總表</a></li>
+        <li><a class="toc-sub" href="#ch5-2">5.2 空載與帶載振幅曲線視覺對決</a></li>
+        <li><a class="toc-sub" href="#ch5-3">5.3 #01 與 #02 的設計權衡與陷阱</a></li>
+
+        <li><a class="toc-chapter" href="#ch6">第六章 下一階段執行方向與研發藍圖</a></li>
+        <li><a class="toc-sub" href="#ch6-1">6.1 四階段推進策略與核心交付</a></li>
+        <li><a class="toc-sub" href="#ch6-2">6.2 預期工程效益與決策檢核</a></li>
+      </ul>
+    </nav>
+
+    <!-- 右側正文內容 -->
+    <main class="content-wrapper">
+      <article class="paper">
+        <!-- 文件封面 -->
+        <header class="doc-header">
+          <div class="doc-badge">壓電換能器機電耦合深化理論與下一階段執行提案</div>
+          <h1>壓電換能器機電耦合深化與 PZT 處理特性分析：從「環面積悖論」至等效電路匹配與執行藍圖</h1>
+          <p class="doc-subtitle">深入拆解空載純結構模型為何無法反映壓電圓環面積的真實增益，逐步推導 BVD 等效電路、三重壓電損耗、表面負載耦合與電源阻抗匹配，提出下一階段工程推進方案</p>
+          <div class="abstract-box">
+            <strong>執行摘要：</strong>在完成「熔融石英玻璃圓片＋PZT-8 壓電圓環＋貼面膠層」之機械模態與頻率驗證後，進一步檢視設計參數敏感度時浮現一項至關重要的物理警示：在純空氣空載、零內阻理想 <span class="m"><span class="m-rm">1</span><span class="m-tx"> V</span></span> 恆壓源假設下，將 PZT-8 圓環內徑由 <span class="m"><span class="m-rm">15</span><span class="m-tx"> mm</span></span> 縮小至 <span class="m"><span class="m-rm">8</span><span class="m-tx"> mm</span></span>（圓環面積由 <span class="m"><span class="m-rm">169.6</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 擴大近倍至 <span class="m"><span class="m-rm">296.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>），模擬所得的玻璃表面每伏特振幅竟未增加，反而自 <span class="m"><span class="m-rm">257.5</span><span class="m-tx"> nm/V</span></span> 下降至 <span class="m"><span class="m-rm">174.1</span><span class="m-tx"> nm/V</span></span>。這並非數值計算錯誤，而是<strong>尚未納入真實外負載阻尼、驅動電路阻抗匹配與 PZT 機電功率處理特性</strong>所造成的片面空載假象。本技術文件以基礎教科書視角，從具象生活比喻與方程式物理起源出發，完整推導 Butterworth–Van Dyke（BVD）機電等效電路、Holland 三重複數損耗模型、玻璃表面負載阻尼耦合與電源阻抗匹配公式，並透過「內徑 <span class="m"><span class="m-rm">19</span><span class="m-tx"> mm</span></span> 至 <span class="m"><span class="m-rm">8</span><span class="m-tx"> mm</span></span>」全組實算練習示範，證明在真實帶載條件下加大環面積能使動態電阻 <span class="m">R<sub>m</sub></span> 暴降 <span class="m"><span class="m-rm">10</span></span> 倍並使帶載玻璃表面振幅飆升近 <span class="m"><span class="m-rm">3</span></span> 倍，據此規劃下一階段具體可落地的四階段機電耦合研發執行路線。
+          </div>
+        </header>
+
+        <!-- ==================== 第一章 ==================== -->
+        <section id="ch1">
+          <h2>第一章 前言引述與「環面積悖論」：為何簡化模型會欺騙工程直覺？</h2>
+
+          <h3 id="ch1-1">1.1 關鍵工程觀察：加大壓電圓環面積，表面振幅為何沒有變大？</h3>
+          <p>
+            在推進超音波壓電換能器設計的過程中，任何具備實戰經驗的硬體工程師都有一個最樸素、也最符合能量守恆的物理直覺：<strong>PZT-8 壓電圓環就是這套結構的「引擎」，既然引擎的體積與貼合面積變大了，推動玻璃表面的力量與輸出功率理應變大，表面振幅怎麼可能毫無起色，甚至越做越矮？</strong>
+          </p>
+          <p>
+            然而，當我們在先前「僅考慮純機械結構（空氣中無外部負載）＋假設外接一顆內阻為零的理想 <span class="m"><span class="m-rm">1.0</span><span class="m-tx"> V</span></span> 電壓源」的模型裡，把外徑 <span class="m"><span class="m-rm">21.0</span><span class="m-tx"> mm</span></span> 的 PZT-8 圓環內徑從 <span class="m"><span class="m-rm">15.0</span><span class="m-tx"> mm</span></span> 一路縮小到 <span class="m"><span class="m-rm">11.0</span><span class="m-tx"> mm</span></span>、<span class="m"><span class="m-rm">8.0</span><span class="m-tx"> mm</span></span>（使壓電面積從 <span class="m"><span class="m-rm">169.6</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 暴增至 <span class="m"><span class="m-rm">296.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>）時，模型竟給出一個令人錯愕的答案：一階傘形模態的玻璃中心位移從 <span class="m"><span class="m-rm">257.5</span><span class="m-tx"> nm/V</span></span> 跌落至 <span class="m"><span class="m-rm">223.6</span><span class="m-tx"> nm/V</span></span> 再跌至 <span class="m"><span class="m-rm">174.1</span><span class="m-tx"> nm/V</span></span>；若再加上三維繪圖為了美觀將基準高度固定歸一化，畫面上甚至完全看不出環面積改變帶來的振幅優勢。
+          </p>
+          <p>
+            <strong>指出「目前改變環面積不會增加表面振幅是不正確的」這件事，正是推動整個專案跨越「單純結構模態分析」邁向「真實機電耦合換能器設計」的關鍵轉折點。</strong>這背後隱藏的並非某行程式碼寫錯，而是目前模型遺漏了壓電系統在真實世界中不可或缺的三大機電處理特性：<strong>（1）外部工作負載阻尼</strong>、<strong>（2）驅動電路阻抗匹配與功率吞吐能力</strong>，以及<strong>（3）壓電陶瓷本身的損耗與高電場／高應力處理極限</strong>。
+          </p>
+          <p>
+            在展開數學推導之前，讓我們先用三個極度直觀的生活比喻，把這場「環面積悖論」的底層物理徹底拆解清楚。
+          </p>
+
+          <h3 id="ch1-2">1.2 比喻一：空轉的跑車引擎 vs. 載重爬坡的貨車（空載與帶載的本質差異）</h3>
+          <div class="callout callout-analogy">
+            <div class="callout-title">具象化物理比喻一：沒讓輪胎落地時，大引擎看不出扭力優勢</div>
+            <p>
+              想像你在修車廠裡把兩台車架在千斤頂上懸空空轉——一台是排氣量 <span class="m"><span class="m-rm">600</span><span class="m-tx"> c.c.</span></span> 的微型機車引擎，另一台是排氣量 <span class="m"><span class="m-rm">5000</span><span class="m-tx"> c.c.</span></span> 的重型卡車引擎。在沒有路面阻力、輪胎完全懸空（<strong>空載乾態</strong>）的情況下，只給兩者相同的一點點油門（類比於固定 <span class="m">V<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 1</span><span class="m-tx"> V</span></span>），重型卡車因為飛輪與傳動軸本身笨重僵硬，空轉起來的轉速甚至比輕巧的微型引擎還要低！這正是我們在空載玻璃圓片裡看到的現象：PZT-8 圓環既厚（<span class="m"><span class="m-rm">1.5</span><span class="m-tx"> mm</span></span>）又硬（剛度是玻璃的兩倍）又重（密度是玻璃的 <span class="m"><span class="m-rm">3.5</span></span> 倍），當玻璃表面沒有任何負載阻力時，不斷加寬 PZT 環只是把原本輕軟易彎的玻璃變成一塊厚重的硬石板，空載振幅自然反而縮水。
+            </p>
+            <p style="margin-bottom:0;">
+              但現在把兩台車放回地面，各自掛上一台十噸重的貨櫃開始爬坡（類比於玻璃表面接觸<strong>液體、微流體、光學介質或空氣聲輻射等真實機械負載</strong>）！微型引擎因為輸出扭力太小，瞬間被貨櫃壓死、車速暴跌至幾乎停擺；重型卡車強大的扭力儲備這才真正發揮威力，穩穩把貨櫃拖上山坡。對應到壓電圓環：<strong>窄環的壓電推力極弱，一遇外部負載振幅立刻崩盤；加大 PZT 圓環面積雖然增加了結構剛度，卻讓換能器的「推力因子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span>」大幅倍增，使帶載下的真實玻璃表面振幅呈現倍數級躍升！</strong>
+            </p>
+          </div>
+
+          <h3 id="ch1-3">1.3 比喻二：消防水柱接上細吸管（電氣阻抗失配與功率吞吐量）</h3>
+          <div class="callout callout-analogy">
+            <div class="callout-title">具象化物理比喻二：電源有的是電力，但太窄的 PZT 環「喝不進去」</div>
+            <p style="margin-bottom:0;">
+              先前模型預設了一顆現實中不存在的「理想電壓源」——不管負載電阻是 <span class="m"><span class="m-rm">10</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span> 還是 <span class="m"><span class="m-rm">10, 000</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span>，它永遠精準維持 <span class="m"><span class="m-rm">1.0</span><span class="m-tx"> V</span></span>。但在真實實驗室與量產驅動電路中，超音波功放或訊號產生器具有固定的輸出內阻（典型值為 <span class="m">R<sub>s</sub><span class="m-rm"> = 50</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span>）以及額定功率。一片極細的 PZT-8 圓環（例如內徑 <span class="m"><span class="m-rm">19</span><span class="m-tx"> mm</span></span>、面積僅 <span class="m"><span class="m-rm">62.8</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>）在共振時的等效串聯電阻 <span class="m">R<sub>m</sub></span> 高達 <strong><span class="m"><span class="m-rm">10, 259</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span></strong>，就像把高壓消防水帶強行接進一根直徑一毫米的細吸管裡——水壓再大，實際流進去的電功率也只有區區 <span class="m"><span class="m-rm">0.049</span><span class="m-tx"> mW/V</span><sup><span class="m-rm">2</span></sup></span>，超過 <span class="m"><span class="m-rm">98%</span></span> 的可用功率全被阻抗失配反射回電源！反之，當我們把圓環面積擴大至 <span class="m"><span class="m-rm">251</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>（內徑 <span class="m"><span class="m-rm">11</span><span class="m-tx"> mm</span></span>），等效串聯電阻 <span class="m">R<sub>m</sub></span> 驟降 <span class="m"><span class="m-rm">9</span></span> 倍至 <span class="m"><span class="m-rm">1, 132</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span>，換能器在同樣電壓下吞吐並轉化為機械振動的電功率暴增將近 <span class="m"><span class="m-rm">10</span></span> 倍！<strong>不把外部驅動電路與 BVD 阻抗放進耦合模型，就完全看不到環面積帶來的巨大功率處理增益。</strong>
+            </p>
+          </div>
+
+          <h3 id="ch1-4">1.4 比喻三：跨過蹺蹺板支點同時往下壓（電極覆蓋與反曲節圓抵消）</h3>
+          <div class="callout callout-analogy">
+            <div class="callout-title">具象化物理比喻三：不是整片鋪滿 PZT 就一定最好</div>
+            <p style="margin-bottom:0;">
+              然而，是不是把 PZT 鋪滿整片圓盤（從圓心 <span class="m"><span class="m-rm">0</span><span class="m-tx"> mm</span></span> 貼到外緣 <span class="m"><span class="m-rm">21</span><span class="m-tx"> mm</span></span>）振幅就會無限大？答案依然是否定的！想像一片正在做波浪振動的圓盤：中央區域向上凸起（彎曲曲率為負），外圍區域向下凹陷（彎曲曲率為正），兩者之間存在一條曲率恰好為零的圓圈，稱為<strong>反曲圓（Inflection Circle）</strong>。如果我們把一整片接在同一極性電壓上的 PZT 陶瓷同時蓋住反曲圓的內側與外側，結果就像兩個人分別站在蹺蹺板的左右兩端、卻同時一起往下壓——左邊想把蹺蹺板順時針壓、右邊想把蹺蹺板逆時針壓，兩股壓電彎矩在結構內部<strong>互相打架抵消（Charge / Moment Cancellation）</strong>！因此，壓電圓環面積既不能太小（推力不足、<span class="m">R<sub>m</sub></span> 過高、帶載即垮），也不能盲目向內鋪過反曲圓（曲率抵消、剛度過硬、破壞高階模態），必定存在一個唯有透過「完整機電耦合模型」才能精確鎖定的<strong>黃金最佳環面積區間</strong>。
+            </p>
+          </div>
+
+          <div class="figure-card">
+            <svg viewBox="0 0 840 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="環面積悖論之三大物理機制對照圖">
+              <defs>
+                <marker id="arrDark" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#1e293b" />
+                </marker>
+                <marker id="arrRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#b91c1c" />
+                </marker>
+                <marker id="arrTeal" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#0f766e" />
+                </marker>
+              </defs>
+
+              <!-- 面板 1：空載 vs 帶載 -->
+              <rect x="10" y="10" width="260" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="140" y="34" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0c2340">機制一：空載剛化 vs. 帶載推力</text>
+              <!-- 窄環遇外載壓扁 -->
+              <text x="140" y="56" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#b91c1c" font-weight="700">窄環 (Dᵢ=19)：推力小，遇負載即垮</text>
+              <path d="M 38,94 Q 140,78 242,94" fill="none" stroke="#b91c1c" stroke-width="2.6"/>
+              <rect x="38" y="84" width="16" height="10" fill="#f59e0b" stroke="#78350f"/>
+              <rect x="226" y="84" width="16" height="10" fill="#f59e0b" stroke="#78350f"/>
+              <line x1="140" y1="62" x2="140" y2="80" stroke="#475569" stroke-width="1.8" marker-end="url(#arrDark)"/>
+              <text x="166" y="74" font-size="10.2" fill="#475569">外負載阻力</text>
+              <!-- 寬環扛住外載 -->
+              <text x="140" y="130" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#0f766e" font-weight="700">寬環 (Dᵢ=11)：推力大，帶載高起振</text>
+              <path d="M 38,186 Q 140,126 242,186" fill="none" stroke="#0f766e" stroke-width="3.2"/>
+              <rect x="38" y="164" width="46" height="14" fill="#f59e0b" stroke="#78350f" transform="rotate(-14 61 171)"/>
+              <rect x="196" y="164" width="46" height="14" fill="#f59e0b" stroke="#78350f" transform="rotate(14 219 171)"/>
+              <text x="140" y="214" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569">帶載表面振幅隨環面積大增近 3 倍</text>
+
+              <!-- 面板 2：阻抗匹配與電功率 -->
+              <rect x="290" y="10" width="260" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="420" y="34" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0c2340">機制二：動態電阻 Rₘ 與吃功能力</text>
+              <!-- 細吸管 -->
+              <rect x="315" y="64" width="52" height="32" rx="4" fill="#dbeafe" stroke="#1a4b84" stroke-width="1.4"/>
+              <text x="341" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a4b84">50 Ω 源</text>
+              <line x1="367" y1="80" x2="432" y2="80" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="3,2"/>
+              <rect x="432" y="68" width="96" height="24" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+              <text x="480" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">Rₘ = 10.3 kΩ</text>
+              <text x="420" y="109" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#b91c1c">窄環失配嚴重，入功僅 0.049 mW/V²</text>
+              <!-- 寬水管 -->
+              <rect x="315" y="134" width="52" height="32" rx="4" fill="#dbeafe" stroke="#1a4b84" stroke-width="1.4"/>
+              <text x="341" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a4b84">50 Ω 源</text>
+              <line x1="367" y1="150" x2="432" y2="150" stroke="#0f766e" stroke-width="4.2"/>
+              <rect x="432" y="138" width="96" height="24" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.4"/>
+              <text x="480" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Rₘ = 1.0 kΩ</text>
+              <text x="420" y="180" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#0f766e">寬環電阻驟降 10 倍，入功暴增 10 倍</text>
+              <text x="420" y="214" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569">加大環面積大幅拉低 Rₘ 與放大功率</text>
+
+              <!-- 面板 3：反曲圓抵消極限 -->
+              <rect x="570" y="10" width="260" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="700" y="34" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0c2340">機制三：反曲圓曲率抵消邊界</text>
+              <!-- 波浪剖面 -->
+              <path d="M 594,142 Q 626,166 654,122 Q 700,56 746,122 Q 774,166 806,142" fill="none" stroke="#1a4b84" stroke-width="3"/>
+              <!-- 反曲圓虛線 -->
+              <line x1="654" y1="62" x2="654" y2="178" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.5"/>
+              <line x1="746" y1="62" x2="746" y2="178" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.5"/>
+              <text x="700" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">負曲率區 (−)</text>
+              <text x="622" y="114" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">正曲率 (+)</text>
+              <text x="778" y="114" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">正曲率 (+)</text>
+              <text x="700" y="196" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#b45309" font-weight="700">橘虛線＝反曲圓（曲率歸零交界）</text>
+              <text x="700" y="216" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#475569">單一電極跨過反曲圓將造成彎矩自消</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 1.1</strong>　剖析「環面積悖論」之三大物理機制。唯有同時納入外部負載阻尼（機制一）、電源阻抗與動態電阻 <span class="m">R<sub>m</sub></span>（機制二）及電極曲率覆蓋邊界（機制三），才能真實反映加大 PZT 圓環面積對表面振幅的物理增益。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第二章 ==================== -->
+        <section id="ch2">
+          <h2>第二章 BVD 機電等效電路的起源與逐行推導：把結構翻譯成電路</h2>
+
+          <h3 id="ch2-1">2.1 方程式起源：這套電路模型是為了解決什麼歷史難題？</h3>
+          <div class="callout callout-origin">
+            <div class="callout-title">歷史與工程起源：當「力學振盪器」必須接上「電子放大器」</div>
+            <p style="margin-bottom:0;">
+              1920 年代無線電通訊與水下聲納剛剛興起，工程師面臨一個極為棘手的跨學科難題：機械工程師手裡握著的是石英晶體或壓電陶瓷的位移偏微分方程，算出來的是位移（微米）、應力（MPa）與模態；而電子工程師要設計驅動放大器與調諧電感，他們需要的是阻抗（歐姆）、電流（安培）與功率因數。如果兩邊各算各的，根本無法設計高效率的壓電驅動系統！為了徹底打通這道高牆，物理學家 Butterworth（1915）與 Van Dyke（1925）證明了一個驚人的數學等價定理：<strong>在任意一階共振頻率附近，任何複雜三維壓電彈性體從兩個電極看進去的電氣行為，與一個「並聯靜電容 <span class="m">C<sub><span class="m-rm">0</span></sub></span> ＋ 串聯動態 <span class="m">L<sub>m</sub><span class="m-tx">-</span>C<sub>m</sub><span class="m-tx">-</span>R<sub>m</sub></span> 支路」完全精確等價！</strong>這就是現代壓電工程最核心的 <strong>Butterworth–Van Dyke（BVD）等效電路</strong>。
+            </p>
+          </div>
+
+          <h3 id="ch2-2">2.2 由有限元素壓電導納逐行推導串聯 RLC 支路</h3>
+          <p>
+            不要被「等效電路」四個字嚇到——它不是靠猜測拼湊出來的經驗電路，而是直接從軸對稱壓電有限元素的能量方程，只用國中複數倒數與通分就能一步推導出來的<strong>嚴格數學恆等式</strong>！
+          </p>
+          <p>
+            回顧前面透過有限元素靜態凝聚得到的核心機電關係：將壓電結構按質量歸一化的第 <span class="m">k</span> 階短路共振模態 <span class="m"><span class="m-bi">ψ</span><sub>k</sub></span>（滿足 <span class="m"><span class="m-bi">ψ</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">k</span></span><span class="m-vec">M</span><sub>uu</sub><span class="m-bi">ψ</span><sub>k</sub><span class="m-rm"> = 1</span></span>、<span class="m"><span class="m-bi">ψ</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">k</span></span><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-tx">SC</span></span><span class="m-ss-l"><span class="m-tx">eff</span></span></span><span class="m-bi">ψ</span><sub>k</sub><span class="m-rm"> = </span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r<span class="m-rm">,</span>k</span></span></span>）展開，輸入至上電極的交流電導 <span class="m">Y<span class="m-rm">(</span>ω<span class="m-rm">) = </span>I<span class="m-rm">(</span>ω<span class="m-rm">)/</span>V<sub><span class="m-rm">0</span></sub></span> 為：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">Y<span class="m-rm">(</span>ω<span class="m-rm">) = </span><span class="m-ub"><span class="m-ub-b">iωC<sub><span class="m-rm">0</span></sub></span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">靜電容支路</span></span></span><span class="m-rm"> + </span><span class="m-lim"><span class="m-lim-u"> </span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">k</span></span><span class="m-sp1"></span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num">iω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span><span class="m-rm">,</span>k</span></span></span><span class="den"><span class="m-rm">(1 + </span>iη<sub>k</sub><span class="m-rm">)</span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r<span class="m-rm">,</span>k</span></span><span class="m-rm"> − </span>ω<sup><span class="m-rm">2</span></sup></span></span></span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">第 </span>k<span class="m-tx"> 階機械模態動態支路 </span>Y<sub>m<span class="m-rm">,</span>k</sub><span class="m-rm">(</span>ω<span class="m-rm">)</span></span></span></span></span>
+          </div>
+          <p>
+            其中我們將第 <span class="m">k</span> 階模態對單位電壓壓電力向量的內積投影單獨命名為<strong>模態機電轉換比（Modal Electromechanical Transformation Ratio，又稱力因子 Force Factor）</strong>：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span><span class="m-rm">,</span>k</sub><span class="m-rm"> ≡ </span><span class="m-bi">ψ</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">k</span></span><span class="m-vec">F</span><sub><span class="m-tx">piezo</span></sub><span class="m-sp5"></span><span class="m-tx">（物理量綱：</span><span class="frac"><span class="num"><span class="m-tx">N</span></span><span class="den"><span class="m-tx">V</span><span class="m-rm"> · </span><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b"><span class="m-tx">kg</span></span></span></span></span><span class="m-tx">，或對應實體位移座標為 </span><span class="frac"><span class="num"><span class="m-tx">N</span></span><span class="den"><span class="m-tx">V</span></span></span><span class="m-tx">）</span></span></span>
+          </div>
+
+          <div class="callout callout-derivation">
+            <div class="callout-title">基礎複數代數展開步驟 1：如何把動態電導 <span class="m">Y<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">)</span></span> 變成串聯 <span class="m">R<sub>m</sub><span class="m-rm">, </span>L<sub>m</sub><span class="m-rm">, </span>C<sub>m</sub></span>？</div>
+            <p><span class="step-badge">第 1 步</span> 在我們最關心的單一工作模態（例如 #01 或 #02）附近，取出該階動態支路電導 <span class="m">Y<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">)</span></span>，求它的倒數即為動態支路阻抗 <span class="m">Z<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">) = 1/</span>Y<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">)</span></span>：</p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m">Z<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">) = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">Y<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">)</span></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">(1 + </span>iη<span class="m-rm">)</span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span><span class="m-rm"> − </span>ω<sup><span class="m-rm">2</span></sup></span><span class="den">iω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span></span></span>
+            </div>
+            <p><span class="step-badge">第 2 步</span> 將分子拆成三項，各自除以分母 <span class="m">iω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span>（記住複數規則 <span class="m"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">i</span></span><span class="m-rm"> = −</span>i</span> 與 <span class="m"><span class="frac"><span class="num">i</span><span class="den">i</span></span><span class="m-rm"> = 1</span></span>）：</p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-align m-c2"><span class="m-ar">Z<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">)</span></span><span class="m-al"><span class="m-rm"> = </span><span class="frac"><span class="num">iη<span class="m-sp1"></span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span><span class="den">iω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">−</span>ω<sup><span class="m-rm">2</span></sup></span><span class="den">iω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span><span class="m-rm"> + </span><span class="frac"><span class="num">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span><span class="den">iω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span></span><span class="m-ar"></span><span class="m-al"><span class="m-rm"> = </span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num">η<span class="m-sp1"></span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span><span class="den">ω<span class="m-sp1"></span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span></span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">純實數：電阻</span></span></span><span class="m-rm"> + </span>iω<span class="m-ub"><span class="m-ub-b"><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span></span><span class="m-d m-dp-r"></span></span></span><span class="m-ub-br"></span><span class="m-ub-l">L<sub>m</sub><span class="m-tx">：電感</span></span></span><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">iω<span class="m-ub"><span class="m-ub-b"><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span><span class="den">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span></span><span class="m-d m-dp-r"></span></span></span><span class="m-ub-br"></span><span class="m-ub-l">C<sub>m</sub><span class="m-tx">：電容</span></span></span></span></span></span></span></span></span>
+            </div>
+            <p><span class="step-badge">第 3 步</span> 在共振頻率附近 <span class="m">ω<span class="m-rm"> ≈ </span>ω<sub>r</sub></span>（且品質因數 <span class="m">Q<sub>m</sub><span class="m-rm"> = 1/</span>η</span>），實部電阻項化簡為常數 <span class="m">R<sub>m</sub><span class="m-rm"> ≡ </span><span class="frac"><span class="num">η<span class="m-sp1"></span>ω<sub>r</sub></span><span class="den"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span><span class="m-rm"> = </span><span class="frac"><span class="num">ω<sub>r</sub>L<sub>m</sub></span><span class="den">Q<sub>m</sub></span></span></span>，於是整條動態支路阻抗完全等價於高中物理最熟悉的 <strong>RLC 串聯電路</strong>：</p>
+            <div class="key-equation">
+              <span class="eq-content m-display"><span class="m">Z<sub>m</sub><span class="m-rm">(</span>ω<span class="m-rm">) = </span>R<sub>m</sub><span class="m-rm"> + </span>iωL<sub>m</sub><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">iωC<sub>m</sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span>L<sub>m</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>C<sub>m</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span><span class="den">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>R<sub>m</sub><span class="m-rm"> = </span><span class="frac"><span class="num">ω<sub>r</sub>L<sub>m</sub></span><span class="den">Q<sub>m</sub></span></span><span class="m-rm"> = </span><span class="frac"><span class="num">η<span class="m-sp1"></span>ω<sub>r</sub></span><span class="den"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span></span></span>
+            </div>
+            <p style="margin-bottom:0;">
+              <strong>神奇的檢驗公式（直接從共振與反共振頻率反推 <span class="m">C<sub>m</sub><span class="m-rm">, </span>L<sub>m</sub><span class="m-rm">, </span>R<sub>m</sub></span>）</strong>：在反共振頻率 <span class="m">ω<sub>a</sub></span> 處（無阻尼開路條件），總電導虛部歸零 <span class="m">ω<sub>a</sub>C<sub><span class="m-rm">0</span></sub><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span>ω<sub>a</sub></span><span class="den">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span><span class="m-rm"> − </span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span></span></span><span class="m-rm"> = 0</span></span>，整理得 <span class="m"><span class="frac"><span class="num"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span><span class="den">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span><span class="m-rm"> = </span>C<sub><span class="m-rm">0</span></sub><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span></span><span class="den">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span><span class="m-rm"> − 1</span></span><span class="m-d m-dp-r"></span></span></span>。這代表我們甚至不需要手動積分，只要從有限元素或實驗室阻抗分析儀讀出 <span class="m"><span class="m-rm">(</span>C<sub><span class="m-rm">0</span></sub><span class="m-rm">, </span>f<sub>r</sub><span class="m-rm">, </span>f<sub>a</sub><span class="m-rm">, </span>Q<sub>m</sub><span class="m-rm">)</span></span>，就能立刻算盡所有 BVD 電路參數：
+              <span class="eq-content m-display"><span class="m">C<sub>m</sub><span class="m-rm"> = </span>C<sub><span class="m-rm">0</span></sub><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">f<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span></span><span class="den">f<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span><span class="m-rm"> − 1</span></span><span class="m-d m-dp-r"></span></span><span class="m-rm">,</span><span class="m-sp5"></span>L<sub>m</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">(2</span>πf<sub>r</sub><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup>C<sub>m</sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span>R<sub>m</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">2</span>πf<sub>r</sub>L<sub>m</sub></span><span class="den">Q<sub>m</sub></span></span></span></span>
+            </p>
+          </div>
+
+          <h3 id="ch2-3">2.3 讀懂每一個等效元件的物理靈魂：為何環面積改變一切？</h3>
+          <p>
+            現在請回頭仔細凝視剛剛導出的三條公式——尤其是分母裡那個平方項 <strong><span class="m"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></strong>：
+          </p>
+          <ul>
+            <li><strong>靜態支路 <span class="m">C<sub><span class="m-rm">0</span></sub></span>（夾持電容）</strong>：純粹像一塊兩片金屬夾陶瓷的平板電容器，<span class="m">C<sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span>ε<span class="m-ss"><span class="m-ss-u">S</span><span class="m-ss-l"><span class="m-rm">33</span></span></span>A<sub>p</sub><span class="m-rm">/</span>h<sub>p</sub></span>，<strong>嚴格正比於 PZT 圓環面積 <span class="m">A<sub>p</sub></span></strong>。它只儲存與釋放無功電場能量，本身不推動玻璃。</li>
+            <li><strong>動態電感 <span class="m">L<sub>m</sub><span class="m-rm"> = 1/</span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span>（對應機械慣性質量）</strong>：在電路中，電感抗拒電流突變；在力學中，質量抗拒速度突變。環面積越大、推力因子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span> 越大，<span class="m">L<sub>m</sub></span> 越小，代表從電端看進去越輕快好推。</li>
+            <li><strong>動態電容 <span class="m">C<sub>m</sub><span class="m-rm"> = </span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span><span class="m-rm">/</span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span>（對應機械彈性柔順度）</strong>：環面積越大、耦合越強，<span class="m">C<sub>m</sub></span> 越大，儲存的機電彈性能量越豐沛。</li>
+            <li><strong>動態電阻 <span class="m">R<sub>m</sub><span class="m-rm"> = </span>ηω<sub>r</sub><span class="m-rm">/</span><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span>（對應機械阻尼耗散與功率門檻）</strong>：這是決定換能器「吃功能力」的頭號參數！因為壓電推力因子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span> 隨有效環面積 <span class="m">A<sub>p</sub></span> 增長，出現在分母的<strong>平方項 <span class="m"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></strong> 會讓 <span class="m">R<sub>m</sub></span> 隨環面積擴大呈現<strong>劇烈下降（可驟降 <span class="m"><span class="m-rm">10</span></span> 倍以上）</strong>！</li>
+          </ul>
+
+          <div class="figure-card">
+            <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BVD 機電等效電路與擴展介電損耗及外部聲學負載電阻對照圖">
+              <rect x="14" y="10" width="792" height="230" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="410" y="34" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" font-weight="700" fill="#0c2340">擴展型 BVD 機電等效電路（含介電損耗 R₀ 與玻璃表面外負載電阻 R_load）</text>
+
+              <!-- 左端電壓端子 -->
+              <circle cx="72" cy="84" r="5" fill="#ffffff" stroke="#1a4b84" stroke-width="2.2"/>
+              <circle cx="72" cy="196" r="5" fill="#ffffff" stroke="#1a4b84" stroke-width="2.2"/>
+              <text x="42" y="144" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="700" fill="#1a4b84">V(t)</text>
+              <text x="58" y="88" font-size="12" font-weight="700" fill="#b91c1c">+</text>
+              <text x="58" y="200" font-size="13" font-weight="700" fill="#1a4b84">−</text>
+
+              <!-- 上下匯流排 -->
+              <line x1="77" y1="84" x2="730" y2="84" stroke="#1e293b" stroke-width="2"/>
+              <line x1="77" y1="196" x2="730" y2="196" stroke="#1e293b" stroke-width="2"/>
+
+              <!-- 支路 1: 靜態電容 C0 (x=175) -->
+              <line x1="175" y1="84" x2="175" y2="130" stroke="#1e293b" stroke-width="2"/>
+              <line x1="154" y1="130" x2="196" y2="130" stroke="#1a4b84" stroke-width="3"/>
+              <line x1="154" y1="146" x2="196" y2="146" stroke="#1a4b84" stroke-width="3"/>
+              <line x1="175" y1="146" x2="175" y2="196" stroke="#1e293b" stroke-width="2"/>
+              <text x="148" y="142" text-anchor="end" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" font-weight="700" fill="#1a4b84">C₀</text>
+              <text x="175" y="218" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#1a4b84">夾持靜電容</text>
+
+              <!-- 支路 2: 介電損耗電阻 R0 (x=285) -->
+              <line x1="285" y1="84" x2="285" y2="112" stroke="#1e293b" stroke-width="2"/>
+              <rect x="275" y="112" width="20" height="54" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+              <line x1="285" y1="166" x2="285" y2="196" stroke="#1e293b" stroke-width="2"/>
+              <text x="303" y="144" text-anchor="start" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#b45309">R₀</text>
+              <text x="285" y="218" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#b45309">介電發熱損耗</text>
+
+              <!-- 右側虛線框：機械動態支路 -->
+              <rect x="358" y="56" width="424" height="166" rx="8" fill="#f0fdfa" fill-opacity="0.55" stroke="#0f766e" stroke-dasharray="5,3" stroke-width="1.4"/>
+              <text x="570" y="73" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">機械振動動態支路（經機電轉換比 Φ_em 映射至電端）</text>
+
+              <!-- 動態串聯支路橫向配置在 y=138 上：從 x=385 下來接 Lm, Cm, Rm, Rload 回 x=730 -->
+              <line x1="385" y1="84" x2="385" y2="138" stroke="#1e293b" stroke-width="2"/>
+              <line x1="385" y1="138" x2="408" y2="138" stroke="#1e293b" stroke-width="2"/>
+              <!-- Lm (四個線圈弧) -->
+              <path d="M 408,138 C 408,120 424,120 424,138 C 424,120 440,120 440,138 C 440,120 456,120 456,138 C 456,120 472,120 472,138"
+                    fill="none" stroke="#0f766e" stroke-width="2.4"/>
+              <text x="440" y="114" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Lₘ</text>
+              <text x="440" y="160" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569">等效質量</text>
+
+              <line x1="472" y1="138" x2="504" y2="138" stroke="#1e293b" stroke-width="2"/>
+              <!-- Cm -->
+              <line x1="504" y1="120" x2="504" y2="156" stroke="#0f766e" stroke-width="3"/>
+              <line x1="516" y1="120" x2="516" y2="156" stroke="#0f766e" stroke-width="3"/>
+              <text x="510" y="112" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Cₘ</text>
+              <text x="510" y="172" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569">等效柔度</text>
+
+              <line x1="516" y1="138" x2="550" y2="138" stroke="#1e293b" stroke-width="2"/>
+              <!-- Rm -->
+              <rect x="550" y="128" width="54" height="20" fill="#e0f2fe" stroke="#0f766e" stroke-width="2"/>
+              <text x="577" y="118" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Rₘ</text>
+              <text x="577" y="164" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569">內部阻尼</text>
+
+              <line x1="604" y1="138" x2="638" y2="138" stroke="#1e293b" stroke-width="2"/>
+              <!-- R_load (紅色強調外負載) -->
+              <rect x="638" y="128" width="66" height="20" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+              <text x="671" y="118" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#b91c1c">R_load</text>
+              <text x="671" y="164" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10" font-weight="700" fill="#b91c1c">表面聲/液負載</text>
+
+              <line x1="704" y1="138" x2="730" y2="138" stroke="#1e293b" stroke-width="2"/>
+              <line x1="730" y1="138" x2="730" y2="196" stroke="#1e293b" stroke-width="2"/>
+              <text x="570" y="212" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#0c2340" font-weight="700">共振時 iωLₘ 與 1/(iωCₘ) 互消 ⇒ 動態電流 Iₘ = V / (Rₘ + R_load)</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 2.1</strong>　擴展型 BVD 機電等效電路。左支路為純電學靜電容 <span class="m">C<sub><span class="m-rm">0</span></sub></span> 與介電損耗 <span class="m">R<sub><span class="m-rm">0</span></sub></span>；右支路完整承載機械慣性（<span class="m">L<sub>m</sub></span>）、彈性（<span class="m">C<sub>m</sub></span>）、結構與膠層內耗（<span class="m">R<sub>m</sub></span>）以及玻璃表面對外界作功之負載電阻（<span class="m">R<sub><span class="m-tx">load</span></sub></span>）。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第三章 ==================== -->
+        <section id="ch3">
+          <h2>第三章 PZT 陶瓷的真實處理特性：為何不能只把壓電片當成理想彈簧？</h2>
+
+          <h3 id="ch3-1">3.1 硬壓電（PZT-8）vs. 軟壓電（PZT-5H）的本質分工</h3>
+          <p>
+            當我們談論「考慮 PZT 的處理特性（Power Handling Characteristics）」時，首先要釐清為什麼超音波大振幅換能器幾乎清一色選用<strong>硬壓電（Hard PZT，如 PZT-4、PZT-8）</strong>，而不是壓電常數高出一倍以上的軟壓電（如 PZT-5A、PZT-5H）：
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>材料類型</th>
+                  <th>橫向常數 <span class="m"><span class="m-rm">|</span>d<sub><span class="m-rm">31</span></sub><span class="m-rm">|</span></span> (pC/N)</th>
+                  <th>機械品質因數 <span class="m">Q<sub>m</sub></span></th>
+                  <th>介電損耗 <span class="m"><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>e</sub></span></th>
+                  <th>容許高電場上限 <span class="m">E<sub><span class="m-rm">max</span></sub></span></th>
+                  <th>共振驅動特性評比</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-teal">
+                  <td><strong>硬壓電 PZT-8 (Navy III)</strong></td>
+                  <td><span class="m"><span class="m-rm">97</span></span></td>
+                  <td><strong><span class="m"><span class="m-rm">&gt; 1000</span></span></strong></td>
+                  <td><strong><span class="m"><span class="m-rm">0.004</span></span> (<span class="m"><span class="m-rm">0.4%</span></span>)</strong></td>
+                  <td><strong><span class="m"><span class="m-rm">350</span><span class="m-tx">–</span><span class="m-rm">500</span><span class="m-tx"> V/mm</span></span></strong></td>
+                  <td class="text-left">共振放大倍率極高、高電場與大應力下極難發熱退極化，專為連續高功率超音波設計</td>
+                </tr>
+                <tr>
+                  <td>軟壓電 PZT-5H (Navy VI)</td>
+                  <td><span class="m"><span class="m-rm">274</span></span></td>
+                  <td><span class="m"><span class="m-rm">65</span></span></td>
+                  <td><span class="m"><span class="m-rm">0.020</span></span> (<span class="m"><span class="m-rm">2.0%</span></span>)</td>
+                  <td><span class="m"><span class="m-rm">100</span><span class="m-tx">–</span><span class="m-rm">150</span><span class="m-tx"> V/mm</span></span></td>
+                  <td class="text-left">僅適合低電壓準靜態微位移致動或高靈敏度感測；高頻共振下極易過熱退極化</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            由此可見，<strong>在共振工作模式下，決定最終可達到多大表面振幅的，不是單純 <span class="m"><span class="m-rm">1</span><span class="m-tx"> V</span></span> 下的 <span class="m">d<sub><span class="m-rm">31</span></sub></span> 大小，而是「<span class="m">d<sub><span class="m-rm">31</span></sub><span class="m-rm"> × </span>Q<sub>m</sub><span class="m-rm"> × </span>E<sub><span class="m-rm">max</span></sub></span>」三者的乘積</strong>！這也是為什麼僅在 <span class="m"><span class="m-rm">1</span><span class="m-tx"> V</span></span> 下比較空載位移，完全無法反映 PZT-8 作為高功率換能材料的真正威力。
+          </p>
+
+          <h3 id="ch3-2">3.2 Holland 三重複數損耗模型與機電轉換效率推導</h3>
+          <div class="callout callout-origin">
+            <div class="callout-title">方程式起源：為何只加一個機械阻尼 <span class="m">η</span> 算不出真實發熱與效率？</div>
+            <p style="margin-bottom:0;">
+              1967 年 Richard Holland 指出，真實壓電陶瓷在交流電場與交變應力同時作用下，能量耗散源自三個獨立的微觀管道：(1) 晶格彈性內耗（機械損耗 <span class="m"><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>m</sub></span>）；(2) 電偶極子翻轉摩擦（介電損耗 <span class="m"><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>e</sub></span>）；(3) 機電能量交換過程中的相位遲滯（壓電耦合損耗 <span class="m"><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>p</sub></span>）。如果只在彈性剛度裡放一個 <span class="m">iη</span>，就會完全漏掉靜電容支路 <span class="m">C<sub><span class="m-rm">0</span></sub></span> 產生的介電損耗功率 <span class="m">P<sub><span class="m-tx">diel</span></sub></span>——而當環面積越做越大、<span class="m">C<sub><span class="m-rm">0</span></sub></span> 越來越高時，靜電容的無功電流與介電損耗也會同步上升，成為限制最佳環面積的重要因素！
+            </p>
+          </div>
+          <p>
+            在簡諧穩態分析中，Holland 三重損耗可優雅地寫成三個複數材料張量：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="m-vec">c</span><sup>E<span class="m-rm">∗</span></sup><span class="m-rm"> = </span><span class="m-vec">c</span><sup>E</sup><span class="m-rm">(1 + </span>i<span class="m-sp1"></span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>m</sub><span class="m-rm">),</span><span class="m-sp5"></span><span class="m-bi">ε</span><sup>S<span class="m-rm">∗</span></sup><span class="m-rm"> = </span><span class="m-bi">ε</span><sup>S</sup><span class="m-rm">(1 − </span>i<span class="m-sp1"></span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>e</sub><span class="m-rm">),</span><span class="m-sp5"></span><span class="m-vec">e</span><sup><span class="m-rm">∗</span></sup><span class="m-rm"> = </span><span class="m-vec">e</span><span class="m-rm">(1 − </span>i<span class="m-sp1"></span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>p</sub><span class="m-rm">)</span></span></span>
+          </div>
+          <p>
+            （註：彈性剛度取 <span class="m"><span class="m-rm">+</span>i</span> 而介電常數取 <span class="m"><span class="m-rm">−</span>i</span>，是因為應變落後應力、電位移落後電場，在 <span class="m">e<sup><span class="m-rm">+</span>iωt</sup></span> 時間約定下，唯有此符號組合能保證所有耗散功率恆為正值。）將此複張量代入時間平均功率積分，一週期內流入換能器的總有效電功率 <span class="m">P<sub><span class="m-tx">in</span></sub></span> 嚴格分解為三大項：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">P<sub><span class="m-tx">in</span></sub><span class="m-rm"> = </span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>ωC<sub><span class="m-rm">0</span></sub>V<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-sp1"></span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>e</sub></span><span class="m-ub-br"></span><span class="m-ub-l">P<sub><span class="m-tx">diel</span></sub><span class="m-tx">（介電發熱）</span></span></span><span class="m-rm"> + </span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="frac"><span class="num">R<sub>m</sub></span><span class="den"><span class="m-rm">(</span>R<sub>m</sub><span class="m-rm"> + </span>R<sub><span class="m-tx">load</span></sub><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span></span>V<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span><span class="m-ub-br"></span><span class="m-ub-l">P<sub><span class="m-tx">mech,int</span></sub><span class="m-tx">（陶瓷與膠層內耗）</span></span></span><span class="m-rm"> + </span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="frac"><span class="num">R<sub><span class="m-tx">load</span></sub></span><span class="den"><span class="m-rm">(</span>R<sub>m</sub><span class="m-rm"> + </span>R<sub><span class="m-tx">load</span></sub><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span></span>V<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span><span class="m-ub-br"></span><span class="m-ub-l">P<sub><span class="m-tx">load</span></sub><span class="m-tx">（玻璃對外界作功）</span></span></span></span></span>
+          </div>
+          <p>
+            由此直接定義出衡量換能器設計優劣的終極指標——<strong>機電聲轉換效率（Electromechanical Efficiency）</strong>：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">η<sub><span class="m-tx">em</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num">P<sub><span class="m-tx">load</span></sub></span><span class="den">P<sub><span class="m-tx">in</span></sub></span></span><span class="m-rm"> = </span><span class="frac"><span class="num">P<sub><span class="m-tx">load</span></sub></span><span class="den">P<sub><span class="m-tx">diel</span></sub><span class="m-rm"> + </span>P<sub><span class="m-tx">mech,int</span></sub><span class="m-rm"> + </span>P<sub><span class="m-tx">load</span></sub></span></span></span></span>
+          </div>
+
+          <h3 id="ch3-3">3.3 壓電處理極限：真實最大表面振幅的三道物理天花板</h3>
+          <p>
+            在線性模型裡，如果你把輸入電壓從 <span class="m"><span class="m-rm">1</span><span class="m-tx"> V</span></span> 調到 <span class="m"><span class="m-rm">1000</span><span class="m-tx"> V</span></span>，振幅就會線性放大 <span class="m"><span class="m-rm">1000</span></span> 倍——這顯然違反物理現實。下一階段的機電耦合模型必須內建三道 PZT-8 實務處理極限檢核，自動算出每個幾何設計在安全範圍內<strong>真正能推到的最大微米振幅 <span class="m">u<span class="m-ss"><span class="m-ss-u"><span class="m-tx">safe</span></span><span class="m-ss-l">z<span class="m-rm">,</span><span class="m-rm">max</span></span></span></span></strong>：
+          </p>
+          <ol>
+            <li><strong>電場退極化極限（Dielectric / Depoling Limit）</strong>：峰值電場 <span class="m">E<sub><span class="m-tx">peak</span></sub><span class="m-rm"> = </span>V<sub><span class="m-rm">0</span></sub><span class="m-rm">/</span>h<sub>p</sub><span class="m-rm"> ≤ </span>E<sub><span class="m-rm">max</span></sub></span>（PZT-8 取 <span class="m"><span class="m-rm">350</span><span class="m-tx"> V/mm</span></span>，對 <span class="m">h<sub>p</sub><span class="m-rm"> = 1.5</span><span class="m-tx"> mm</span></span> 對應最大驅動峰值電壓約 <span class="m"><span class="m-rm">525</span><span class="m-tx"> V</span></span>）。這立刻點出「<strong>PZT 厚度 <span class="m">h<sub>p</sub></span> 變厚</strong>」的雙面效應：厚環需要更高電壓才達相同電場，但能承受更高的絕對電壓與總能量密度。</li>
+            <li><strong>動態拉應力疲勞極限（Dynamic Tensile Stress Limit）</strong>：壓電陶瓷耐壓不耐拉，共振時若 PZT 內部最大主拉應力 <span class="m">σ<sub><span class="m-rm">1,</span><span class="m-rm">max</span></sub><span class="m-rm"> &gt; 25</span><span class="m-tx">–</span><span class="m-rm">35</span><span class="m-tx"> MPa</span></span>，陶瓷將在數秒內發生微裂紋碎裂。因此每個設計點必須從有限元素應力場自動提取單位伏特最大拉應力 <span class="m">s<sub><span class="m-rm">max</span></sub><span class="m-rm"> = </span>σ<sub><span class="m-rm">1,</span><span class="m-rm">max</span></sub><span class="m-rm">/</span>V<sub><span class="m-rm">0</span></sub></span>，反推出力學容許最大電壓 <span class="m">V<sub><span class="m-rm">max</span><span class="m-rm">,</span><span class="m-tx">stress</span></sub><span class="m-rm"> = </span>σ<sub><span class="m-tx">allow</span></sub><span class="m-rm">/</span>s<sub><span class="m-rm">max</span></sub></span>！</li>
+            <li><strong>驅動功率與自發熱密度極限（Thermal Power Density Limit）</strong>：單位體積壓電陶瓷內部允許的連續耗散功率密度約 <span class="m">p<sub><span class="m-tx">loss</span></sub><span class="m-rm"> ≤ 0.5</span><span class="m-tx">–</span><span class="m-rm">1.5</span><span class="m-tx"> W/cm</span><sup><span class="m-rm">3</span></sup></span>（無額外散熱片時）。<strong>環面積越大，PZT 體積與散熱面積也越大，能安全吞吐而不發燙的總功率上限直接倍增！</strong></li>
+          </ol>
+        </section>
+
+        <!-- ==================== 第四章 ==================== -->
+        <section id="ch4">
+          <h2>第四章 外部負載耦合與驅動電路阻抗匹配：解開環面積增益的數學關鍵</h2>
+
+          <h3 id="ch4-1">4.1 玻璃表面外部負載如何進入有限元素與 BVD 方程？</h3>
+          <p>
+            在任何實際應用中，玻璃表面振動都不是為了「對著真空揮空拳」，而是為了對外界介質（水滴、微流體通道、光學耦合液或空氣聲場）輻射聲波或施加機械推動力。對均勻接觸介質的玻璃振動表面 <span class="m"><span class="m-rm">Γ</span><sub><span class="m-tx">glass</span></sub></span>，外界介質施加於表面的反作用聲壓正比於表面法向振速（<span class="m">p<sub><span class="m-tx">load</span></sub><span class="m-rm"> = −</span>c<sub>s</sub>u̇<sub>z</sub></span>，其中 <span class="m">c<sub>s</sub></span> 為單位面積聲輻射／黏性負載阻尼係數，單位 <span class="m"><span class="m-tx">Pa</span><span class="m-rm"> · </span><span class="m-tx">s/m</span></span>）。
+          </p>
+          <p>
+            將此外負載壓力代入虛功原理，便在有限元素機械運動方程中自然增加一個對稱半正定的<strong>表面負載阻尼矩陣 <span class="m"><span class="m-vec">C</span><sub><span class="m-tx">load</span></sub></span></strong>：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m"><span class="m-vec">C</span><sub><span class="m-tx">load</span></sub><span class="m-rm"> = </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Γ</span><sub><span class="m-tx">glass</span></sub></sub><span class="m-sp1"></span>c<sub>s</sub><span class="m-sp1"></span><span class="m-vec">N</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">z</span></span><span class="m-vec">N</span><sub>z</sub><span class="m-sp1"></span><span class="m-rm">2</span>πr<span class="m-sp1"></span>dr<span class="m-rm">,</span><span class="m-sp5"></span><span class="m-rm m-big2">[</span><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">∗</span></span><span class="m-ss-l"><span class="m-tx">eff</span></span></span><span class="m-rm"> + </span>iω<span class="m-sp1"></span><span class="m-vec">C</span><sub><span class="m-tx">load</span></sub><span class="m-rm"> − </span>ω<sup><span class="m-rm">2</span></sup><span class="m-vec">M</span><sub>uu</sub><span class="m-rm m-big2">]</span><span class="m-vec">U</span><span class="m-rm">(</span>ω<span class="m-rm">) = </span><span class="m-vec">F</span><sub><span class="m-tx">piezo</span></sub><span class="m-sp1"></span>V<sub><span class="m-rm">0</span></sub></span></span>
+          </div>
+          <p>
+            投影到第 <span class="m">k</span> 階工作模態後，外負載消耗的時間平均機械功率 <span class="m">P<sub><span class="m-tx">load</span></sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-sp1"></span><span class="m-rm">∫</span><sub><span class="m-rm">Γ</span><sub><span class="m-tx">glass</span></sub></sub><span class="m-sp1"></span>c<sub>s</sub><span class="m-rm">(</span>ω<span class="m-rm">|</span>u<sub>z</sub><span class="m-rm">|</span><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup><span class="m-rm">2</span>πr<span class="m-sp1"></span>dr</span> 直接對應於圖 2.1 中與 <span class="m">R<sub>m</sub></span> 串聯的<strong>等效外負載電阻 <span class="m">R<sub><span class="m-tx">load</span></sub></span></strong>：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">R<sub><span class="m-tx">load</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num">c<sub><span class="m-tx">mod,load</span></sub></span><span class="den"><span class="m-rm">Φ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-tx">em</span></span></span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>c<sub><span class="m-tx">mod,load</span></sub><span class="m-rm"> ≡ </span><span class="m-bi">ψ</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">k</span></span><span class="m-vec">C</span><sub><span class="m-tx">load</span></sub><span class="m-bi">ψ</span><sub>k</sub></span></span>
+          </div>
+
+          <h3 id="ch4-2">4.2 嚴格數學證明：為何「帶載時」加大環面積會讓表面振幅倍增？</h3>
+          <div class="callout callout-derivation">
+            <div class="callout-title">微積分與電路展開步驟 2：空載 vs. 帶載表面振幅的決定性分水嶺</div>
+            <p><span class="step-badge">第 1 步</span> 在無負載（空載乾態，<span class="m">R<sub><span class="m-tx">load</span></sub><span class="m-rm"> = 0</span></span>）之共振頻率 <span class="m">ω<span class="m-rm"> = </span>ω<sub>r</sub></span> 處，模態座標幅值為：</p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-rm">|</span>q<sub><span class="m-tx">dry</span></sub><span class="m-rm">| = </span><span class="frac"><span class="num"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub><span class="m-sp1"></span>V<sub><span class="m-rm">0</span></sub></span><span class="den">η<sub><span class="m-tx">eff</span></sub><span class="m-sp1"></span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span><span class="m-rm"> ⟹ |</span>u<sub>z<span class="m-rm">,</span><span class="m-tx">dry</span></sub><span class="m-rm">| = |</span>ψ<sub>z</sub><span class="m-rm">|</span><span class="m-sp1"></span><span class="frac"><span class="num"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub><span class="m-sp1"></span>V<sub><span class="m-rm">0</span></sub></span><span class="den">η<sub><span class="m-tx">eff</span></sub><span class="m-sp1"></span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span></span></span></span>
+            </div>
+            <p>
+              <strong>看清陷阱所在</strong>：空載時分母是 <span class="m">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span>！當你加大 PZT 圓環面積，推力因子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span> 固然變大，但圓盤因變厚變硬使 <span class="m">ω<sub>r</sub></span> 也上升，分母的平方 <span class="m">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span> 把分子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span> 的增長抵消甚至反超，於是出現「空載下加大環面積振幅反降」的假象！
+            </p>
+            <p><span class="step-badge">第 2 步</span> 現在加上真實表面負載阻尼 <span class="m">c<sub><span class="m-tx">mod,load</span></sub></span>（對應電路中 <span class="m">R<sub>m</sub></span> 串聯 <span class="m">R<sub><span class="m-tx">load</span></sub></span>），共振分母由純內耗變為「內耗＋外負載阻尼」之和：</p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-rm">|</span>q<sub><span class="m-tx">loaded</span></sub><span class="m-rm">| = </span><span class="frac"><span class="num"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub><span class="m-sp1"></span>V<sub><span class="m-rm">0</span></sub></span><span class="den">η<sub><span class="m-tx">eff</span></sub><span class="m-sp1"></span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span><span class="m-rm"> + </span>ω<sub>r</sub><span class="m-sp1"></span>c<sub><span class="m-tx">mod,load</span></sub></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">|</span>q<sub><span class="m-tx">dry</span></sub><span class="m-rm">|</span></span><span class="den"><span class="m-rm">1 + </span><span class="frac"><span class="num">R<sub><span class="m-tx">load</span></sub></span><span class="den">R<sub>m</sub></span></span></span></span></span></span>
+            </div>
+            <p><span class="step-badge">第 3 步</span> 在真實換能工作狀態下，我們希望大部分能量送給外界負載而非浪費在內部發熱（即 <span class="m">R<sub><span class="m-tx">load</span></sub><span class="m-rm"> ≫ </span>R<sub>m</sub></span>，或 <span class="m">ω<sub>r</sub>c<sub><span class="m-tx">mod,load</span></sub><span class="m-rm"> ≫ </span>η<sub><span class="m-tx">eff</span></sub>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span></span>），上式立刻簡化為極具震撼力的主導關係：</p>
+            <div class="key-equation">
+              <span class="eq-content m-display"><span class="m"><span class="m-rm">|</span>u<sub>z<span class="m-rm">,</span><span class="m-tx">loaded</span></sub><span class="m-rm">| ≈ |</span>ψ<sub>z</sub><span class="m-rm">|</span><span class="m-sp1"></span><span class="frac"><span class="num"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub><span class="m-sp1"></span>V<sub><span class="m-rm">0</span></sub></span><span class="den">ω<sub>r</sub><span class="m-sp1"></span>c<sub><span class="m-tx">mod,load</span></sub></span></span><span class="m-rm"> ∝ </span><span class="frac"><span class="num"><span class="m-tx">PZT 壓電推力因子 </span><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span><span class="den"><span class="m-tx">外界負載阻尼</span></span></span></span></span>
+            </div>
+            <p style="margin-bottom:0;">
+              <strong>結論徹底反轉</strong>：在帶載條件下，原本把小環振幅虛高撐起來的 <span class="m"><span class="m-rm">1/</span>η<sub><span class="m-tx">eff</span></sub></span> 已經被外負載壓平，表面振幅與**推力因子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span>（即有效壓電圓環面積）成直接正比**！同時因為寬環的 <span class="m">R<sub>m</sub></span> 極低，比值 <span class="m">R<sub><span class="m-tx">load</span></sub><span class="m-rm">/</span>R<sub>m</sub></span> 遠小於窄環，負載壓降衰減幅度大幅減輕，帶載玻璃表面振幅因而隨環面積擴大而顯著攀升！
+            </p>
+          </div>
+
+          <h3 id="ch4-3">4.3 外部驅動電源內阻 <span class="m">R<sub>s</sub></span> 與並聯電感阻抗匹配推導</h3>
+          <p>
+            除了玻璃表面的機械外負載，換能器的另一端還接著真實的<strong>交流電源（開路源電壓 <span class="m">V<sub>s</sub></span>、輸出內阻 <span class="m">R<sub>s</sub></span>，例如 <span class="m"><span class="m-rm">50</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span> 功率放大器）</strong>。未做匹配時，換能器兩端實際分到的電壓 <span class="m">V<sub><span class="m-tx">pzt</span></sub></span> 與從電源吸收的有效電功率 <span class="m">P<sub><span class="m-tx">in</span></sub></span> 為：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">V<sub><span class="m-tx">pzt</span></sub><span class="m-rm"> = </span>V<sub>s</sub><span class="m-sp1"></span><span class="frac"><span class="num">Z<span class="m-rm">(</span>ω<span class="m-rm">)</span></span><span class="den">R<sub>s</sub><span class="m-rm"> + </span>Z<span class="m-rm">(</span>ω<span class="m-rm">)</span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>P<sub><span class="m-tx">in</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>V<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">s</span></span><span class="m-sp1"></span><span class="frac"><span class="num"><span class="m-op-name"><span class="m-rm">Re</span></span><span class="m-rm">[</span>Z<span class="m-rm">(</span>ω<span class="m-rm">)]</span></span><span class="den"><span class="m-rm m-big1">|</span>R<sub>s</sub><span class="m-rm"> + </span>Z<span class="m-rm">(</span>ω<span class="m-rm">)</span><span class="m-rm m-big1">|</span><sup><span class="m-rm">2</span></sup></span></span></span></span>
+          </div>
+          <p>
+            在共振頻率 <span class="m">ω<sub>r</sub></span> 處，換能器總導納為 <span class="m">Y<span class="m-rm">(</span>ω<sub>r</sub><span class="m-rm">) = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">R<sub><span class="m-tx">tot</span></sub></span></span><span class="m-rm"> + </span>iω<sub>r</sub>C<sub><span class="m-rm">0</span></sub></span>（其中 <span class="m">R<sub><span class="m-tx">tot</span></sub><span class="m-rm"> = </span>R<sub>m</sub><span class="m-rm"> + </span>R<sub><span class="m-tx">load</span></sub></span>）。請注意右側多出來的虛部導納 <span class="m"><span class="m-rm">+</span>iω<sub>r</sub>C<sub><span class="m-rm">0</span></sub></span>——這股流過靜電容 <span class="m">C<sub><span class="m-rm">0</span></sub></span> 的無功電流會在 <span class="m">R<sub>s</sub></span> 上白白造成功率損耗並拉低功率因數 <span class="m"><span class="m-rm">cos</span><span class="m-sp1"></span>θ</span>！
+          </p>
+          <p>
+            標準壓電驅動工程解法是在換能器兩端<strong>並聯一顆調諧電感 <span class="m">L<sub><span class="m-tx">match</span></sub></span></strong>（其導納為 <span class="m"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">iωL<sub><span class="m-tx">match</span></sub></span></span><span class="m-rm"> = −</span><span class="frac"><span class="num">i</span><span class="den">ωL<sub><span class="m-tx">match</span></sub></span></span></span>），選定電感值使兩者虛部在共振頻率精準相消：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">iω<sub>r</sub>C<sub><span class="m-rm">0</span></sub><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">iω<sub>r</sub>L<sub><span class="m-tx">match</span></sub></span></span><span class="m-rm"> = 0</span><span class="m-sp4"></span><span class="m-rm"> ⟹</span><span class="m-sp4"></span>L<sub><span class="m-tx">match</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span>C<sub><span class="m-rm">0</span></sub></span></span></span></span>
+          </div>
+          <p>
+            加上並聯調諧電感 <span class="m">L<sub><span class="m-tx">match</span></sub></span> 後，換能器在 <span class="m">ω<sub>r</sub></span> 處從電路端看進去變成一個<strong>純實數電阻 <span class="m">Z<sub><span class="m-tx">matched</span></sub><span class="m-rm">(</span>ω<sub>r</sub><span class="m-rm">) = </span>R<sub><span class="m-tx">tot</span></sub><span class="m-rm"> = </span>R<sub>m</sub><span class="m-rm"> + </span>R<sub><span class="m-tx">load</span></sub></span></strong>（功率因數 <span class="m"><span class="m-rm">cos</span><span class="m-sp1"></span>θ<span class="m-rm"> = 1.0</span></span>）！此時若再配合寬環將 <span class="m">R<sub>m</sub></span> 壓低（或搭配高頻變壓器匝數比 <span class="m">N<span class="m-rm"> = </span><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b">R<sub><span class="m-tx">tot</span></sub><span class="m-rm">/</span>R<sub>s</sub></span></span></span>），即可達成最大功率傳輸，讓每一瓦電源功率以最高效率轉化為玻璃表面振幅。
+          </p>
+
+          <div class="figure-card">
+            <svg viewBox="0 0 840 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="完整機電耦合系統能量流框圖">
+              <defs>
+                <marker id="arrFlow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#1a4b84" />
+                </marker>
+              </defs>
+              <!-- 1. 電源 -->
+              <rect x="14" y="34" width="166" height="114" rx="8" fill="#eff6ff" stroke="#1a4b84" stroke-width="1.8"/>
+              <text x="97" y="60" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#1a4b84">1. 驅動功率源</text>
+              <text x="97" y="84" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">源電壓 Vₛ、內阻 Rₛ</text>
+              <text x="97" y="104" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">電流 / 功率上限</text>
+              <text x="97" y="130" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#1a4b84" font-weight="700">（真實非理想電源）</text>
+
+              <line x1="180" y1="91" x2="212" y2="91" stroke="#1a4b84" stroke-width="2.4" marker-end="url(#arrFlow)"/>
+
+              <!-- 2. 阻抗匹配 -->
+              <rect x="216" y="34" width="174" height="114" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+              <text x="303" y="60" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#6d28d9">2. 電氣阻抗匹配</text>
+              <text x="303" y="84" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">並聯電感 L_match</text>
+              <text x="303" y="104" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">消除 C₀ 無功電流</text>
+              <text x="303" y="130" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#6d28d9" font-weight="700">cosθ → 1.0、入功最大化</text>
+
+              <line x1="390" y1="91" x2="422" y2="91" stroke="#1a4b84" stroke-width="2.4" marker-end="url(#arrFlow)"/>
+
+              <!-- 3. PZT-8 壓電轉換 -->
+              <rect x="426" y="34" width="186" height="114" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="519" y="60" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#b45309">3. PZT-8 機電轉換</text>
+              <text x="519" y="84" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">BVD：(C₀, Lₘ, Cₘ, Rₘ)</text>
+              <text x="519" y="104" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">三重損耗 ＋ 應力/電場上限</text>
+              <text x="519" y="130" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#b45309" font-weight="700">環面積決定 Φ_em 與 Rₘ</text>
+
+              <line x1="612" y1="91" x2="644" y2="91" stroke="#1a4b84" stroke-width="2.4" marker-end="url(#arrFlow)"/>
+
+              <!-- 4. 玻璃與外負載 -->
+              <rect x="648" y="34" width="178" height="114" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="737" y="60" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0f766e">4. 玻璃帶載輸出</text>
+              <text x="737" y="84" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">表面聲/流負載 R_load</text>
+              <text x="737" y="104" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11.2" fill="#334155">真實振幅 u_z (μm)</text>
+              <text x="737" y="130" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#0f766e" font-weight="700">轉換效率 η_em = P_load/P_in</text>
+
+              <!-- 底部對照註記 -->
+              <line x1="426" y1="166" x2="826" y2="166" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2"/>
+              <text x="626" y="182" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569">先前階段僅涵蓋方塊 3 之無負載機械骨架；下一階段將把 1 → 2 → 3 → 4 完整閉環打通</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 4.1</strong>　完整壓電換能系統之四段機電能量流架構。打通「電源內阻 → 電感匹配 → BVD 轉換與處理極限 → 玻璃表面外負載」後，環面積對表面振幅的真實增益才會如實呈現。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第五章（實際練習 Demo） ==================== -->
+        <section id="ch5">
+          <h2>第五章 實際練習示範：PZT-8 圓環面積掃描實證（<span class="m">D<sub>i</sub><span class="m-rm"> = 19 → 8</span><span class="m-tx"> mm</span></span>）</h2>
+
+          <h3 id="ch5-1">5.1 實算設定與全組 BVD／空載／帶載結果對照表</h3>
+          <p>
+            為了用確鑿的數值證據說服並驗證上述理論，我們固定熔融石英玻璃圓片為 <span class="m"><span class="m-rm">∅21.0 × 1.0</span><span class="m-tx"> mm</span></span>、PZT-8 圓環外徑為 <span class="m"><span class="m-rm">21.0</span><span class="m-tx"> mm</span></span>、厚度為 <span class="m"><span class="m-rm">1.5</span><span class="m-tx"> mm</span></span>，系統性地縮小圓環內徑 <span class="m">D<sub>i</sub><span class="m-rm"> = 19.0,</span><span class="m-sp3"></span><span class="m-rm">17.0,</span><span class="m-sp3"></span><span class="m-rm">15.0,</span><span class="m-sp3"></span><span class="m-rm">13.0,</span><span class="m-sp3"></span><span class="m-rm">11.0,</span><span class="m-sp3"></span><span class="m-rm">8.0</span><span class="m-tx"> mm</span></span>（使 PZT 環面積從 <span class="m"><span class="m-rm">62.8</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 連續擴大近 <span class="m"><span class="m-rm">5</span></span> 倍至 <span class="m"><span class="m-rm">296.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>）。在每一個尺寸下，我們透過軸對稱 Q8 壓電有限元素提取出精確的一階主模態（#01）BVD 等效電路參數，並同時比較<strong>「純空氣空載振幅」</strong>與<strong>「玻璃表面施加等效流體／聲學工作負載（<span class="m">c<sub>s</sub><span class="m-rm"> = 1.2 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">4</span></sup><span class="m-tx"> Pa</span><span class="m-rm"> · </span><span class="m-tx">s/m</span></span>）下之帶載振幅」</strong>：
+          </p>
+
+          <div class="callout callout-demo">
+            <div class="callout-title">實際練習示範總表：不同 PZT-8 圓環面積下之機電參數與空載／帶載振幅對決（#01 與 #02 主模態）</div>
+            <div class="table-wrap" style="margin:10px 0 6px 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PZT 內徑 <span class="m">D<sub>i</sub></span> (mm)</th>
+                    <th>環面積 <span class="m">A<sub>p</sub></span> (<span class="m"><span class="m-tx">mm</span><sup><span class="m-rm">2</span></sup></span>)</th>
+                    <th>夾持電容 <span class="m">C<sub><span class="m-rm">0</span></sub></span> (pF)</th>
+                    <th>#01 共振 <span class="m">f<sub>r</sub></span> (kHz)</th>
+                    <th>#01 耦合 <span class="m">k<sub><span class="m-tx">eff</span></sub></span></th>
+                    <th>動態電阻 <span class="m">R<sub>m</sub></span> (<span class="m"><span class="m-rm">Ω</span></span>)</th>
+                    <th>動態電感 <span class="m">L<sub>m</sub></span> (mH)</th>
+                    <th>#01 空載振幅 (nm/V)</th>
+                    <th>#01 帶載振幅 (nm/V)</th>
+                    <th>每伏電功率 <span class="m">P<sub><span class="m-rm">1</span><span class="m-tx">V</span></sub></span> (mW)</th>
+                    <th>#02 空載振幅 (nm/V)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>19.0</td><td>62.8</td><td>208.3</td><td>22.37</td><td>16.81%</td><td>10,259</td><td>8,362</td><td>191.1</td><td>29.5</td><td>0.049</td><td>72.5</td>
+                  </tr>
+                  <tr>
+                    <td>17.0</td><td>119.4</td><td>395.7</td><td>26.35</td><td>16.69%</td><td>4,701</td><td>3,217</td><td>237.2</td><td>40.7</td><td>0.106</td><td>107.4</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <td><strong>15.0</strong></td><td><strong>169.6</strong></td><td><strong>562.4</strong></td><td><strong>30.56</strong></td><td><strong>17.67%</strong></td><td><strong>2,584</strong></td><td><strong>1,497</strong></td><td><strong>257.5</strong></td><td><strong>53.2</strong></td><td><strong>0.193</strong></td><td><strong>140.5</strong></td>
+                  </tr>
+                  <tr class="highlight-teal">
+                    <td><strong>13.0</strong></td><td><strong>213.6</strong></td><td><strong>708.2</strong></td><td><strong>34.02</strong></td><td><strong>19.52%</strong></td><td><strong>1,535</strong></td><td><strong>780</strong></td><td>254.9</td><td><strong>69.0</strong></td><td><strong>0.326</strong></td><td><strong>159.8</strong></td>
+                  </tr>
+                  <tr class="highlight-teal">
+                    <td><strong>11.0</strong></td><td><strong>251.3</strong></td><td><strong>833.1</strong></td><td><strong>35.60</strong></td><td><strong>20.57%</strong></td><td><strong>1,132</strong></td><td><strong>543</strong></td><td>223.6</td><td><strong>80.2</strong></td><td><strong>0.442</strong></td><td>144.9</td>
+                  </tr>
+                  <tr>
+                    <td>8.0</td><td>296.1</td><td>981.5</td><td>35.41</td><td>20.15%</td><td>1,003</td><td>487</td><td>174.1</td><td>82.0</td><td>0.498</td><td>36.1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 id="ch5-2">5.2 視覺實證：空載曲線的「假跌落」vs. 帶載曲線的「真飆升」</h3>
+          <div class="figure-card">
+            <svg viewBox="0 0 820 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PZT 圓環面積對空載振幅、帶載振幅與動態電阻 Rm 之精確實算曲線對照">
+              <!-- 背景圖框 -->
+              <rect x="20" y="14" width="780" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="410" y="38" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" font-weight="700" fill="#0c2340">實算對決：PZT-8 圓環面積 Aₚ 對空載振幅、帶載振幅（左軸）與動態電阻 Rₘ（右軸）之影響</text>
+
+              <!-- 坐標區域: x: 88..710 (A_p: 50..310 => px = 88 + (A-50)/260 * 622), y: 230..62 (left 0..280 nm/V, right 0..11 kOhm) -->
+              <line x1="88" y1="230" x2="710" y2="230" stroke="#64748b" stroke-width="1.3"/>
+              <line x1="88" y1="62" x2="88" y2="230" stroke="#1a4b84" stroke-width="1.4"/>
+              <line x1="710" y1="62" x2="710" y2="230" stroke="#b45309" stroke-width="1.4"/>
+
+              <!-- 水平格線 -->
+              <line x1="88" y1="188" x2="710" y2="188" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="88" y1="146" x2="710" y2="146" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="88" y1="104" x2="710" y2="104" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+              <!-- 黃金設計區間高光 (A_p: 200..260 => x: 447..590) -->
+              <rect x="447" y="62" width="143" height="168" fill="#ccfbf1" fill-opacity="0.38"/>
+              <text x="518" y="79" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#0f766e">帶載黃金設計區</text>
+              <text x="518" y="93" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.2" fill="#0f766e">(Dᵢ = 11 ~ 13 mm)</text>
+
+              <!-- 左軸刻度 (0, 70, 140, 210, 280 nm/V) -->
+              <text x="80" y="234" text-anchor="end" font-size="10.5" fill="#1a4b84">0</text>
+              <text x="80" y="192" text-anchor="end" font-size="10.5" fill="#1a4b84">70</text>
+              <text x="80" y="150" text-anchor="end" font-size="10.5" fill="#1a4b84">140</text>
+              <text x="80" y="108" text-anchor="end" font-size="10.5" fill="#1a4b84">210</text>
+              <text x="80" y="66" text-anchor="end" font-size="10.5" fill="#1a4b84">280</text>
+              <text x="34" y="148" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1a4b84" transform="rotate(-90 34 148)">玻璃振幅 |u_z| (nm/V)</text>
+
+              <!-- 右軸刻度 (0, 2.75, 5.5, 8.25, 11 kOhm) -->
+              <text x="718" y="234" text-anchor="start" font-size="10.5" fill="#b45309">0</text>
+              <text x="718" y="192" text-anchor="start" font-size="10.5" fill="#b45309">2.8k</text>
+              <text x="718" y="150" text-anchor="start" font-size="10.5" fill="#b45309">5.5k</text>
+              <text x="718" y="108" text-anchor="start" font-size="10.5" fill="#b45309">8.3k</text>
+              <text x="718" y="66" text-anchor="start" font-size="10.5" fill="#b45309">11k Ω</text>
+              <text x="774" y="148" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#b45309" transform="rotate(90 774 148)">動態電阻 Rₘ (Ω)</text>
+
+              <!-- 橫軸刻度 (面積與對應內徑) -->
+              <!-- A=62.8->118.6, A=119.4->254.0, A=169.6->374.1, A=213.6->479.4, A=251.3->569.6, A=296.1->676.7 -->
+              <text x="119" y="247" text-anchor="middle" font-size="10.2" fill="#334155">63 (Dᵢ19)</text>
+              <text x="254" y="247" text-anchor="middle" font-size="10.2" fill="#334155">119 (Dᵢ17)</text>
+              <text x="374" y="247" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0c2340">170 (Dᵢ15)</text>
+              <text x="479" y="247" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">214 (Dᵢ13)</text>
+              <text x="570" y="247" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f766e">251 (Dᵢ11)</text>
+              <text x="677" y="247" text-anchor="middle" font-size="10.2" fill="#334155">296 (Dᵢ8)</text>
+              <text x="400" y="266" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1f2937">PZT-8 圓環面積 Aₚ (mm²)（括號內為對應內徑 Dᵢ mm）</text>
+
+              <!-- 曲線 1: 空載振幅 Dry_uz (px, py=230 - val/280*168)
+                   191.1->115.3, 237.2->87.7, 257.5->75.5, 254.9->77.1, 223.6->95.8, 174.1->125.5 -->
+              <polyline fill="none" stroke="#1a4b84" stroke-width="2.6"
+                points="119,115.3 254,87.7 374,75.5 479,77.1 570,95.8 677,125.5"/>
+              <circle cx="119" cy="115.3" r="4.5" fill="#1a4b84"/>
+              <circle cx="254" cy="87.7" r="4.5" fill="#1a4b84"/>
+              <circle cx="374" cy="75.5" r="5" fill="#1a4b84"/>
+              <circle cx="479" cy="77.1" r="4.5" fill="#1a4b84"/>
+              <circle cx="570" cy="95.8" r="4.5" fill="#1a4b84"/>
+              <circle cx="677" cy="125.5" r="4.5" fill="#1a4b84"/>
+
+              <!-- 曲線 2: 帶載振幅 Loaded_uz (乘 2.5 倍以清晰或直接按左軸真實值: 29.5->212.3, 40.7->205.6, 53.2->198.1, 69.0->188.6, 80.2->181.9, 82.0->180.8) -->
+              <polyline fill="none" stroke="#0f766e" stroke-width="3.0"
+                points="119,212.3 254,205.6 374,198.1 479,188.6 570,181.9 677,180.8"/>
+              <rect x="115" y="208.3" width="8" height="8" fill="#0f766e"/>
+              <rect x="250" y="201.6" width="8" height="8" fill="#0f766e"/>
+              <rect x="370" y="194.1" width="8" height="8" fill="#0f766e"/>
+              <rect x="475" y="184.6" width="8" height="8" fill="#0f766e"/>
+              <rect x="566" y="177.9" width="8" height="8" fill="#0f766e"/>
+              <rect x="673" y="176.8" width="8" height="8" fill="#0f766e"/>
+              <text x="646" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">帶載暴增至 2.78× (82.0 nm/V)</text>
+
+              <!-- 曲線 3: 動態電阻 Rm (右軸 0..11000 => py=230 - val/11000*168)
+                   10259->73.3, 4701->158.2, 2584->190.5, 1535->206.6, 1132->212.7, 1003->214.7 -->
+              <polyline fill="none" stroke="#b45309" stroke-width="2.3" stroke-dasharray="6,3"
+                points="119,73.3 254,158.2 374,190.5 479,206.6 570,212.7 677,214.7"/>
+              <polygon points="119,68 124,73.3 119,78.6 114,73.3" fill="#b45309"/>
+              <polygon points="254,153 259,158.2 254,163.4 249,158.2" fill="#b45309"/>
+              <polygon points="374,185 379,190.5 374,196 369,190.5" fill="#b45309"/>
+              <polygon points="479,201 484,206.6 479,212 474,206.6" fill="#b45309"/>
+              <polygon points="570,207 575,212.7 570,218 565,212.7" fill="#b45309"/>
+              <polygon points="677,209 682,214.7 677,220 672,214.7" fill="#b45309"/>
+
+              <!-- 圖例 -->
+              <line x1="112" y1="68" x2="136" y2="68" stroke="#1a4b84" stroke-width="2.6"/>
+              <text x="142" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#1a4b84" font-weight="700">#01 空載乾態振幅（先升後降）</text>
+              <line x1="112" y1="86" x2="136" y2="86" stroke="#0f766e" stroke-width="3.0"/>
+              <text x="142" y="90" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#0f766e" font-weight="700">#01 帶載真實振幅（隨面積單調暴增）</text>
+              <line x1="112" y1="104" x2="136" y2="104" stroke="#b45309" stroke-width="2.3" stroke-dasharray="6,3"/>
+              <text x="142" y="108" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#b45309" font-weight="700">動態電阻 Rₘ（暴降 10 倍，右軸）</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 5.1</strong>　精確有限元素掃描結果：當忽略外部工作負載時（藍線），環面積超過 <span class="m"><span class="m-rm">170</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 後振幅出現下滑假象；一旦引入表面工作負載（綠線），表面振幅隨環面積擴大自 <span class="m"><span class="m-rm">29.5</span><span class="m-tx"> nm/V</span></span> 一路攀升至 <span class="m"><span class="m-rm">82.0</span><span class="m-tx"> nm/V</span></span>（增幅 <span class="m"><span class="m-rm">+178%</span></span>），同時動態電阻 <span class="m">R<sub>m</sub></span>（橘虛線）自 <span class="m"><span class="m-rm">10.3</span><span class="m-tx"> k</span><span class="m-rm">Ω</span></span> 暴跌至 <span class="m"><span class="m-rm">1.0</span><span class="m-tx"> k</span><span class="m-rm">Ω</span></span>，使電功率吞吐量暴增 <span class="m"><span class="m-rm">10</span></span> 倍！
+            </div>
+          </div>
+
+          <h3 id="ch5-3">5.3 算例深度解讀：#01 與 #02 的設計權衡與最佳幾何鎖定</h3>
+          <p>
+            仔細品讀表 5.1 與圖 5.1，你會發現完整機電耦合分析不僅完美化解了「環面積悖論」，還同時給出了兩條極具價值的實務設計洞察：
+          </p>
+          <ol>
+            <li><strong>帶載設計最優區間明確右移至 <span class="m">D<sub>i</sub><span class="m-rm"> = 11.0 ∼ 13.0</span><span class="m-tx"> mm</span></span></strong>：在空載下，現有的 <span class="m">D<sub>i</sub><span class="m-rm"> = 15.0</span><span class="m-tx"> mm</span></span> 看起來已是最高點（<span class="m"><span class="m-rm">257.5</span><span class="m-tx"> nm/V</span></span>）；但切換至帶載視角後，把內徑從 <span class="m"><span class="m-rm">15.0</span><span class="m-tx"> mm</span></span> 縮小至 <span class="m"><span class="m-rm">13.0</span><span class="m-tx"> mm</span></span> 或 <span class="m"><span class="m-rm">11.0</span><span class="m-tx"> mm</span></span>，不僅能將 #01 帶載振幅大幅推高 **<span class="m"><span class="m-rm">+30% ∼ +51%</span></span>**（<span class="m"><span class="m-rm">53.2 → 69.0 → 80.2</span><span class="m-tx"> nm/V</span></span>），還把動態電阻 <span class="m">R<sub>m</sub></span> 壓低了一半以上（<span class="m"><span class="m-rm">2584 → 1132</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span>），大幅降低外部功放的驅動電壓負擔！</li>
+            <li><strong>絕不可盲目縮小至 <span class="m">D<sub>i</sub><span class="m-rm"> ≤ 8.0</span><span class="m-tx"> mm</span></span>——反曲圓抵消效應會摧毀 #02 模態</strong>：觀察表格最右欄（#02 強彎拉模態）：當 <span class="m">D<sub>i</sub><span class="m-rm"> = 13.0</span><span class="m-tx"> mm</span></span> 時，#02 振幅達到驚人的峰值 <span class="m"><span class="m-rm">159.8</span><span class="m-tx"> nm/V</span></span>；但一旦內徑繼續縮至 <span class="m"><span class="m-rm">8.0</span><span class="m-tx"> mm</span></span>，PZT 環跨過了 #02 模態的內節圓（反曲圓），內外側彎矩嚴重自消，導致 #02 振幅從 <span class="m"><span class="m-rm">159.8</span><span class="m-tx"> nm/V</span></span> **雪崩暴跌至 <span class="m"><span class="m-rm">36.1</span><span class="m-tx"> nm/V</span></span>（僅剩兩成！）**，而 #01 的帶載振幅從 <span class="m">D<sub>i</sub><span class="m-rm"> = 11</span><span class="m-tx"> mm</span></span> 到 <span class="m"><span class="m-rm">8</span><span class="m-tx"> mm</span></span> 也僅微增 <span class="m"><span class="m-rm">2%</span></span>（<span class="m"><span class="m-rm">80.2 → 82.0</span><span class="m-tx"> nm/V</span></span>）。這正是前面比喻三「蹺蹺板反向壓」的活生生例證！</li>
+          </ol>
+        </section>
+
+        <!-- ==================== 第六章（執行方向藍圖） ==================== -->
+        <section id="ch6">
+          <h2>第六章 下一階段系統性執行方向與研發藍圖</h2>
+          <p>
+            基於以上完整的數學推導與實算實證，下一階段的推進目標極為明確：<strong>從「純機械模態與膠層結構驗證」正式升級為「完整機電耦合＋PZT 處理特性＋外部電路與帶載優化平台」</strong>。建議依以下四個環環相扣的階段依序推進：
+          </p>
+
+          <div class="figure-card">
+            <svg viewBox="0 0 820 142" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="下一階段四步推進執行路線圖">
+              <defs>
+                <marker id="arrStep" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#0c2340" />
+                </marker>
+              </defs>
+              <!-- Stage 1 -->
+              <rect x="10" y="20" width="182" height="102" rx="8" fill="#eff6ff" stroke="#1a4b84" stroke-width="2"/>
+              <text x="101" y="45" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#1a4b84">階段一：BVD 與複損耗</text>
+              <text x="101" y="68" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">自動提取 C₀, Lₘ, Cₘ, Rₘ</text>
+              <text x="101" y="88" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">引入 Holland 三重損耗</text>
+              <text x="101" y="108" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.2" font-weight="700" fill="#1a4b84">對齊實測阻抗圓圖</text>
+
+              <line x1="192" y1="71" x2="216" y2="71" stroke="#0c2340" stroke-width="2.2" marker-end="url(#arrStep)"/>
+
+              <!-- Stage 2 -->
+              <rect x="220" y="20" width="182" height="102" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+              <text x="311" y="45" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">階段二：帶載與匹配電路</text>
+              <text x="311" y="68" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">加入玻璃表面負載 cₛ</text>
+              <text x="311" y="88" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">串接電源 Rₛ ＋ L_match</text>
+              <text x="311" y="108" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.2" font-weight="700" fill="#0f766e">算出真實功率與效率</text>
+
+              <line x1="402" y1="71" x2="426" y2="71" stroke="#0c2340" stroke-width="2.2" marker-end="url(#arrStep)"/>
+
+              <!-- Stage 3 -->
+              <rect x="430" y="20" width="182" height="102" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+              <text x="521" y="45" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#b45309">階段三：安全極限優化</text>
+              <text x="521" y="68" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">掃描環內徑 Dᵢ × 環厚 hₚ</text>
+              <text x="521" y="88" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">檢核 E_max 與拉應力上限</text>
+              <text x="521" y="108" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.2" font-weight="700" fill="#b45309">鎖定最大安全振幅設計</text>
+
+              <line x1="612" y1="71" x2="636" y2="71" stroke="#0c2340" stroke-width="2.2" marker-end="url(#arrStep)"/>
+
+              <!-- Stage 4 -->
+              <rect x="640" y="20" width="170" height="102" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+              <text x="725" y="45" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#6d28d9">階段四：互動工具升級</text>
+              <text x="725" y="68" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">整合電源功率 / 負載參數</text>
+              <text x="725" y="88" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" fill="#334155">解除 3D 歸一化視覺盲區</text>
+              <text x="725" y="108" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="10.2" font-weight="700" fill="#6d28d9">即時輸出電路與應力表</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 6.1</strong>　壓電換能器機電耦合深化四階段執行路線圖。每一階段皆直接建立於已驗證的軸對稱 Q8 壓電有限元素引擎之上，無須推倒重來，逐步把電氣驅動、負載耦合與處理極限完整納入。
+            </div>
+          </div>
+
+          <h3 id="ch6-1">6.1 四階段執行細部規劃與核心交付</h3>
+          <div class="phase-grid">
+            <div class="phase-card">
+              <h4><span class="phase-badge" style="background:#1a4b84;">階段一</span>BVD 參數提取與 Holland 三重複損耗</h4>
+              <ul>
+                <li><strong>求解升級</strong>：於 PZT-8 剛度、壓電與介電張量引入 <span class="m"><span class="m-rm">(</span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>m</sub><span class="m-rm">, </span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>e</sub><span class="m-rm">, </span><span class="m-rm">tan</span><span class="m-sp1"></span>δ<sub>p</sub><span class="m-rm">)</span></span>，自動計算每一階主模態（#01、#02）之 BVD 等效元件 <span class="m"><span class="m-rm">(</span>C<sub><span class="m-rm">0</span></sub><span class="m-rm">, </span>R<sub><span class="m-rm">0</span></sub><span class="m-rm">, </span>L<sub>m</sub><span class="m-rm">, </span>C<sub>m</sub><span class="m-rm">, </span>R<sub>m</sub><span class="m-rm">)</span></span> 與力因子 <span class="m"><span class="m-rm">Φ</span><sub><span class="m-tx">em</span></sub></span>。</li>
+                <li><strong>驗證基準</strong>：繪製電導圓圖（Conductance–Susceptance Nyquist Circle），直接與實驗室阻抗分析儀實測圓圖直徑（<span class="m"><span class="m-rm">= 1/</span>R<sub>m</sub></span>）與共振頻寬校準對齊。</li>
+              </ul>
+            </div>
+
+            <div class="phase-card teal-top">
+              <h4><span class="phase-badge">階段二</span>表面外負載與真實驅動電路聯立求解</h4>
+              <ul>
+                <li><strong>求解升級</strong>：於玻璃工作面掛載可調表面負載阻尼 <span class="m">c<sub>s</sub></span>，並於電端串接真實驅動電源（<span class="m">V<sub>s</sub><span class="m-rm">, </span>R<sub>s</sub><span class="m-rm"> = 50</span><span class="m-sp1"></span><span class="m-rm">Ω</span></span>）與自動計算之最佳並聯匹配電感 <span class="m">L<sub><span class="m-tx">match</span></sub><span class="m-rm"> = 1/(</span>ω<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">r</span></span>C<sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span>。</li>
+                <li><strong>核心產出</strong>：輸出「固定輸入電功率（例如 <span class="m"><span class="m-rm">1</span><span class="m-tx"> W</span></span>）」、「固定源電壓（例如 <span class="m"><span class="m-rm">50</span><span class="m-tx"> V</span><sub><span class="m-tx">pp</span></sub></span>）」與「有／無電感匹配」下之真實玻璃微米振幅與轉換效率 <span class="m">η<sub><span class="m-tx">em</span></sub></span>。</li>
+              </ul>
+            </div>
+
+            <div class="phase-card amber-top">
+              <h4><span class="phase-badge" style="background:#b45309;">階段三</span>環面積（<span class="m">D<sub>i</sub></span>）與厚度（<span class="m">h<sub>p</sub></span>）處理極限尋優</h4>
+              <ul>
+                <li><strong>求解升級</strong>：自動從 Q8 高斯點回推 PZT-8 內部最大動態拉應力 <span class="m">σ<sub><span class="m-rm">1,</span><span class="m-rm">max</span></sub></span>、電場強度 <span class="m">E<sub><span class="m-tx">peak</span></sub></span> 與單位體積耗散功率密度，結合 <span class="m">E<sub><span class="m-rm">max</span></sub></span> 與 <span class="m">σ<sub><span class="m-tx">allow</span></sub></span> 反推各尺寸的<strong>最大安全驅動振幅</strong>。</li>
+                <li><strong>核心產出</strong>：繪製 <span class="m"><span class="m-rm">(</span>D<sub>i</sub><span class="m-rm">, </span>h<sub>p</sub><span class="m-rm">)</span></span> 二維等高線設計地圖，直接圈出同時兼顧 #01/#02 帶載大振幅、低 <span class="m">R<sub>m</sub></span> 與高應力安全係數之最佳 PZT 尺寸。</li>
+              </ul>
+            </div>
+
+            <div class="phase-card purple-top">
+              <h4><span class="phase-badge" style="background:#6d28d9;">階段四</span>互動式三維機電設計應用程式升級</h4>
+              <ul>
+                <li><strong>介面升級</strong>：於現有即時互動視窗新增「驅動模式切換（恆壓 / 恆功率 / 50 <span class="m"><span class="m-rm">Ω</span></span> 電源＋匹配電感）」與「表面負載開關（乾態空載 vs. 帶載工作）」。</li>
+                <li><strong>視覺升級</strong>：3D 畫面新增「絕對物理位移縮放鎖定」，使調整環面積時能於三維曲面中<strong>親眼看見表面振幅隨環面積與匹配電路真實漲落</strong>，並即時顯示 BVD 電路值、匹配電感 <span class="m">μ<span class="m-tx">H</span></span>、輸入電流與安全餘裕。</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3 id="ch6-2">6.2 預期工程效益與推進決策檢核</h3>
+          <div class="callout callout-plan">
+            <div class="callout-title">為何此刻推進這套方案最具工程回報？</div>
+            <ol style="margin-bottom:0;">
+              <li><strong>徹底消除「空載誤導設計」風險</strong>：不再被空載 <span class="m"><span class="m-rm">1</span><span class="m-tx"> V</span></span> 曲線誤導而選用過細的 PZT 環，確保打樣出來的硬體在真實帶載與實體功放驅動下擁有充沛的振幅餘裕與低動態電阻。</li>
+              <li><strong>直接指導外部驅動電路選型</strong>：透過自動算出的 <span class="m">R<sub>m</sub><span class="m-rm">, </span>C<sub><span class="m-rm">0</span></sub></span> 與 <span class="m">L<sub><span class="m-tx">match</span></sub></span>，結構設計完成當下即可同步開出功放電壓／電流規格與匹配電感料號，大幅縮短軟硬體整合調機週期。</li>
+              <li><strong>零推倒成本、秒級迭代</strong>：四個階段皆建立於現有 <span class="m"><span class="m-rm">0.3</span><span class="m-tx"> 秒</span></span> 級向量化軸對稱 Q8 壓電求解核心之上，維持近即時互動體驗，讓每一次環徑、環厚、膠厚與電路匹配的嘗試都能在半秒內獲得完整物理與電氣回饋。</li>
+            </ol>
+          </div>
+        </section>
+
+        <footer class="doc-footer">
+          壓電換能器機電耦合深化與執行方向技術文件 — BVD 等效電路、Holland 三重複損耗、帶載功率驅動與 PZT 處理特性分析
+        </footer>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

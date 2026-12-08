@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超彈性體大變形連續介質力學理論推導與單軸變形解析求解方法</title>
+<style>
+  :root {
+    --bg-page: #f4f6f9;
+    --bg-paper: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --accent-primary: #1d4ed8;
+    --accent-secondary: #0f766e;
+    --accent-warm: #b45309;
+    --accent-danger: #b91c1c;
+    --border-light: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --bg-formula: #f8fafc;
+    --bg-analogy: #fffbeb;
+    --border-analogy: #f59e0b;
+    --bg-note: #eff6ff;
+    --border-note: #3b82f6;
+    --bg-derive: #f0fdf4;
+    --border-derive: #10b981;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 32px 16px 64px;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    line-height: 1.9;
+    font-size: 16.5px;
+  }
+
+  .book-container {
+    max-width: 980px;
+    margin: 0 auto;
+    background: var(--bg-paper);
+    padding: 56px 64px;
+    border-radius: 12px;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.07);
+    border: 1px solid var(--border-light);
+  }
+
+  @media (max-width: 768px) {
+    .book-container {
+      padding: 28px 20px;
+    }
+  }
+
+  header.chapter-header {
+    border-bottom: 3px double var(--border-strong);
+    padding-bottom: 28px;
+    margin-bottom: 36px;
+  }
+
+  .chapter-label {
+    display: inline-block;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent-primary);
+    background: #dbeafe;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 2.05rem;
+    line-height: 1.38;
+    margin: 8px 0 14px;
+    color: #0f172a;
+    font-weight: 800;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    margin: 0;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+
+  nav.toc {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: 8px;
+    padding: 20px 28px;
+    margin-bottom: 42px;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+
+  nav.toc h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    border: none;
+    padding: 0;
+    color: #0f172a;
+  }
+
+  nav.toc ol {
+    margin: 0;
+    padding-left: 22px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+
+  nav.toc a {
+    color: var(--accent-primary);
+    text-decoration: none;
+  }
+
+  nav.toc a:hover {
+    text-decoration: underline;
+  }
+
+  h2 {
+    font-size: 1.48rem;
+    color: #0f172a;
+    margin-top: 52px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-light);
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    color: #1e3a8a;
+    margin-top: 32px;
+    margin-bottom: 12px;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 18px;
+    text-align: justify;
+  }
+
+  ul, ol {
+    margin: 0 0 20px;
+    padding-left: 26px;
+  }
+
+  li {
+    margin-bottom: 8px;
+  }
+
+  /* 教科書專欄框 */
+  .box-analogy, .box-origin, .box-derive {
+    border-radius: 8px;
+    padding: 18px 24px;
+    margin: 24px 0;
+  }
+
+  .box-analogy {
+    background: var(--bg-analogy);
+    border-left: 5px solid var(--border-analogy);
+  }
+
+  .box-origin {
+    background: var(--bg-note);
+    border-left: 5px solid var(--border-note);
+  }
+
+  .box-derive {
+    background: var(--bg-derive);
+    border-left: 5px solid var(--border-derive);
+  }
+
+  .box-title {
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .box-analogy .box-title { color: #92400e; }
+  .box-origin .box-title { color: #1e40af; }
+  .box-derive .box-title { color: #065f46; }
+
+  /* 數學排版系統（純離線高精度印刷級數學式） */
+  .m {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .m-rm {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-style: normal;
+  }
+
+  .m-vec {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  .eq-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-formula);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+
+  .eq-content {
+    margin: 0 auto;
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.14rem;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .eq-num {
+    font-family: "STIX Two Math", "Times New Roman", serif;
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    margin-left: 16px;
+    flex-shrink: 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.25;
+  }
+
+  .frac > .num {
+    border-bottom: 1.3px solid #0f172a;
+    padding: 0 5px 2px;
+    text-align: center;
+  }
+
+  .frac > .den {
+    padding: 2px 5px 0;
+    text-align: center;
+  }
+
+  .mat-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+
+  .mat-bracket-l {
+    border-left: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-right: 3px;
+  }
+
+  .mat-bracket-r {
+    border-right: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-left: 3px;
+  }
+
+  .mat-grid {
+    display: inline-grid;
+    gap: 4px 14px;
+    padding: 4px 6px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .mat-grid.cols-1 { grid-template-columns: auto; }
+  .mat-grid.cols-3 { grid-template-columns: repeat(3, auto); }
+
+  /* 圖解容器 */
+  figure.diagram-fig {
+    margin: 28px 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  figure.diagram-fig svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    text-align: center;
+  }
+
+  /* 表格 */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 22px 0;
+    font-size: 0.95rem;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+
+  table.data-table th, table.data-table td {
+    border: 1px solid var(--border-strong);
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  table.data-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  table.data-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  table.data-table td.num-col, table.data-table th.num-col {
+    text-align: right;
+    font-family: "Consolas", "STIX Two Math", monospace;
+  }
+
+  /* 互動演練面板 */
+  .demo-panel {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 30px 0;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+
+  .demo-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .ctrl-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #1e293b;
+  }
+
+  .ctrl-group input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-primary);
+  }
+
+  .btn-reset {
+    background: var(--accent-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: end;
+  }
+
+  .btn-reset:hover {
+    background: #1e40af;
+  }
+
+  .demo-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .metric-card .m-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .metric-card .m-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    font-family: "Consolas", monospace;
+  }
+
+  .demo-canvases {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .demo-canvases {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-card {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .canvas-card h4 {
+    margin: 0 0 8px;
+    font-size: 0.94rem;
+    color: #0f172a;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  footer.chapter-footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-strong);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    text-align: center;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+</style>
+</head>
+<body>
+<article class="book-container">
+
+  <header class="chapter-header">
+    <span class="chapter-label">連續介質力學與非線性固體力學基礎講義 · 第一講</span>
+    <h1>彈性體大變形求解方法：從直觀物理圖像到超彈性矽膠理論解析解</h1>
+    <p class="subtitle">系統性拆解運動學變形梯度、兩種應力定義、Neo-Hookean 應變能本構方程，以及 30 × 20 × 10 mm 矽膠長方體單軸拉伸完整手算實錄</p>
+  </header>
+
+  <nav class="toc" aria-label="章節目錄">
+    <h2>章節導覽</h2>
+    <ol>
+      <li><a href="#sec-intro">序言：從拉長一塊畫滿方格的矽膠橡皮擦談起（為什麼虎克定律不夠用？）</a></li>
+      <li><a href="#sec-kinematics">第一章　運動學基礎：如何用數學同時追蹤「原本在哪裡」與「現在去哪裡」？</a></li>
+      <li><a href="#sec-bc">第二章　邊界條件與均勻變形：為什麼「滾支對稱邊界」能讓偏微分方程擁有精確手算解？</a></li>
+      <li><a href="#sec-stress">第三章　兩種應力的誕生：名義應力 P（PK1）與真實應力 σ（Cauchy）的物理起源</a></li>
+      <li><a href="#sec-constitutive">第四章　超彈性本構模型：為什麼矽膠的應變能長成 Neo-Hookean 的形式？</a></li>
+      <li><a href="#sec-incomp">第五章　逐步手算推導（一）：完全不可壓縮矽膠模型（J = 1）之閉合解析解</a></li>
+      <li><a href="#sec-comp">第六章　逐步手算推導（二）：可壓縮 Neo-Hookean 矽膠模型（ν &lt; 0.5）之精確理論解</a></li>
+      <li><a href="#sec-demo">第七章　實作演練範例：30 × 20 × 10 mm 矽膠長方體拉伸 +40% 完整手算與視覺化驗證</a></li>
+      <li><a href="#sec-fem-bridge">第八章　總結對照：理論解析解在有限元素法（FEM）數值驗證中的核心定位</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- 序言 -->
+  <!-- ===================================================================== -->
+  <section id="sec-intro">
+    <h2>序言：從拉長一塊畫滿方格的矽膠橡皮擦談起</h2>
+
+    <p>
+      初學固體力學或有限元素分析時，面對一整排諸如 <span class="m">∇<sub>X</sub> · <span class="m-vec">P</span> = <span class="m-vec">0</span></span>、<span class="m"><span class="m-vec">F</span> = <span class="m-rm">diag</span>(λ<sub>1</sub>, λ<sub>t</sub>, λ<sub>t</sub>)</span>、<span class="m">P<sub>11</sub> = μ(λ<sub>1</sub> − λ<sub>1</sub><sup>−2</sup>)</span> 等張量與非線性代數式，往往容易產生強烈的距離感：明明只是「把一塊軟矽膠拉長」，為什麼不能像中學物理的彈簧公式 <span class="m">F = k · Δx</span> 一樣一行算完，反而需要動用矩陣、行列式、自然對數甚至兩種不同的應力符號？
+    </p>
+
+    <p>
+      事實上，連續介質力學中的每一個符號，都不是數學家憑空發明的抽象遊戲，而是工程師與物理學家在解決<strong>真實大變形問題時遭遇瓶頸，不得不發明的精確記帳工具</strong>。在進入任何方程式之前，不妨先在腦海中進行一個具體的桌面實驗。
+    </p>
+
+    <div class="box-analogy">
+      <span class="box-title">具象化思維實驗：桌面上的透明矽膠塊與墨水方格</span>
+      <p style="margin-bottom:10px;">
+        想像桌面上放著一塊長 <span class="m-rm">30 mm</span>、寬 <span class="m-rm">20 mm</span>、厚 <span class="m-rm">10 mm</span> 的半透明軟質矽膠長方體（類似柔軟的果凍橡皮擦或醫療級矽膠墊）。在尚未施力之前，我們拿細字油性筆在它的六個表面上，整整齊齊地畫上邊長為 <span class="m-rm">5 mm × 5 mm</span> 的正方形網格。
+      </p>
+      <p style="margin-bottom:0;">
+        接著，我們雙手捏住矽膠塊左右兩端，沿著長度方向（<span class="m">X</span> 軸）將它從原本的 <span class="m-rm">30 mm</span> 大幅拉長 <span class="m-rm">40%</span>，達到 <span class="m-rm">42 mm</span>。此時肉眼立刻會觀察到三個關鍵物理現象：
+      </p>
+    </div>
+
+    <ol>
+      <li>
+        <strong>腰身明顯變細（橫向柏松收縮與體積守恆效應）</strong>：當長度從 <span class="m-rm">30 mm</span> 拉長到 <span class="m-rm">42 mm</span> 時，矽膠塊並不會憑空變出新的體積。就像裝滿水且封口的軟水袋一樣，被拉長多少，寬度與厚度就必須同步向內縮水，使得表面原本 <span class="m-rm">5 mm × 5 mm</span> 的正方形墨水格，全部變成了「長而窄」的長方形。
+      </li>
+      <li>
+        <strong>承受拉力的截面積大幅縮水（為什麼需要兩種應力？）</strong>：未拉之前，垂直於拉力方向的橫截面是 <span class="m-rm">20 mm × 10 mm = 200 mm²</span>；但拉長 <span class="m-rm">40%</span> 後，因為腰身變細，實際承受這股拉力的截面積只剩下約 <span class="m-rm">143.7 mm²</span>（縮水了將近三成！）。在鋼鐵結構中，拉長 <span class="m-rm">0.1%</span> 時截面積幾乎不變；但在軟質矽膠中，用「原本面積」算出的應力，跟用「變細後的真實面積」算出的應力，數值相差高達 <span class="m-rm">39%</span>！這正是物理學必須嚴格區分<strong>名義應力 <span class="m">P</span></strong> 與<strong>真實應力 <span class="m">σ</span></strong> 的根本原因。
+      </li>
+      <li>
+        <strong>拉力與伸長量不再成正比（為什麼虎克定律失效？）</strong>：微觀下，矽膠是由無數條蜷曲纏繞的高分子長鏈透過交聯點編織而成的立體網狀結構。拉動矽膠時，並不是在拉開原子間堅硬的晶格鍵，而是在把原本亂成一團的高分子線團「拉直」（熱力學熵彈性）。當變形超過百分之幾以後，拉力隨伸長率的變化呈現明顯的曲線關係，線性虎克定律完全失效，必須改用<strong>超彈性（Hyperelastic）應變能函數</strong>來描述。
+      </li>
+    </ol>
+
+    <p>
+      理解上述三個真實物理現象後，接下來我們便能順著力學發展的脈絡，從零開始一步一步推導出完整的大變形理論方程，最終親手算出這塊 <span class="m-rm">30 × 20 × 10 mm</span> 矽膠體在拉伸後的每一個尺寸、應力與內部能量。
+    </p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第一章：運動學 -->
+  <!-- ===================================================================== -->
+  <section id="sec-kinematics">
+    <h2>第一章　運動學基礎：如何用數學同時追蹤「原本在哪裡」與「現在去哪裡」？</h2>
+
+    <div class="box-origin">
+      <span class="box-title">方程式的起源問題：大變形下的「雙重座標記帳難題」</span>
+      <p style="margin-bottom:0;">
+        十九世紀初，柯西（Cauchy）與格林（Green）在研究彈性體大變形時遇到一個基礎問題：當物體只變形萬分之一（如橋樑鋼骨）時，某個質點「變形前的位置」與「變形後的位置」幾乎重疊；但當橡膠或矽膠被拉長 <span class="m-rm">40%</span> 甚至 <span class="m-rm">200%</span> 時，整個物體的空間範圍都改變了。如果我們說「座標 <span class="m">(30, 20, 10)</span> 處的應力是多少」，究竟是指<strong>原本位在 <span class="m">(30, 20, 10)</span> 的那顆矽膠質點</strong>（它現在已經跑到別處去了），還是指<strong>現在剛好位在空間座標 <span class="m">(30, 20, 10)</span> 的位置</strong>？為了徹底消除混淆，連續介質力學建立了兩套嚴格分離的座標系。
+      </p>
+    </div>
+
+    <h3>1.1 物質座標 X（身分證戶籍地址）與空間座標 x（即時衛星定位）</h3>
+    <p>
+      我們把矽膠塊在<strong>尚未受力、未變形瞬間</strong>所佔據的空間區域稱為<strong>參考構形（Reference Configuration）</strong>，記為 <span class="m">Ω<sub>0</sub></span>。對於尺寸為 <span class="m">L<sub>x</sub> × L<sub>y</sub> × L<sub>z</sub></span> 的長方體，若將左下角原點置於 <span class="m">(0, 0, 0)</span>，則每一顆矽膠微粒在未變形時都有一個獨一無二的初始位置，我們用<strong>大寫粗體字母 <span class="m-vec">X</span></strong> 表示：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">X</span> <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span class="m">X</span>
+            <span class="m">Y</span>
+            <span class="m">Z</span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">∈ Ω<sub>0</sub> = [0, </span><span class="m">L<sub>x</sub></span><span class="m-rm">] × [0, </span><span class="m">L<sub>y</sub></span><span class="m-rm">] × [0, </span><span class="m">L<sub>z</sub></span><span class="m-rm">]</span>
+      </div>
+      <span class="eq-num">(1.1)</span>
+    </div>
+
+    <p>
+      可以把大寫 <span class="m-vec">X</span> 想像成每顆矽膠微粒的<strong>「永久身分證戶籍地址」</strong>——無論這顆微粒後來被拉到哪裡去，它身上的標籤永遠記著它最初誕生在 <span class="m">(X, Y, Z)</span>（例如墨水網格的交點編號）。
+    </p>
+
+    <p>
+      當矽膠受力發生變形後，物體佔據了新的空間形狀，稱為<strong>當前構形（Current / Deformed Configuration）</strong>，記為 <span class="m">Ω</span>。原本戶籍在 <span class="m-vec">X</span> 的那顆微粒，現在移動到了空間中的新位置，我們用<strong>小寫粗體字母 <span class="m-vec">x</span></strong> 表示（如同這顆微粒的<strong>「即時 GPS 定位座標」</strong>）。兩者之間的差值，就是這顆微粒所經歷的<strong>位移向量（Displacement Vector）<span class="m-vec">u</span>(<span class="m-vec">X</span>)</strong>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">x</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) =</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span class="m">x(X, Y, Z)</span>
+            <span class="m">y(X, Y, Z)</span>
+            <span class="m">z(X, Y, Z)</span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">=</span>
+        <span class="m-vec">X</span> <span class="m-rm">+</span> <span class="m-vec">u</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">),</span>
+        <span style="margin-left:18px;" class="m-vec">u</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) =</span> <span class="m-vec">x</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) −</span> <span class="m-vec">X</span>
+      </div>
+      <span class="eq-num">(1.2)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="參考構形與變形構形映射示意圖">
+        <defs>
+          <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+          </marker>
+          <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+          </marker>
+        </defs>
+        <!-- 左側：參考構形 -->
+        <text x="155" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">未變形參考構形 Ω₀（物質座標 X）</text>
+        <rect x="55" y="55" width="200" height="130" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4"/>
+        <!-- 5mm 網格線 (6x4) -->
+        <g stroke="#fca5a5" stroke-width="1">
+          <line x1="88.3" y1="55" x2="88.3" y2="185"/><line x1="121.7" y1="55" x2="121.7" y2="185"/>
+          <line x1="155" y1="55" x2="155" y2="185"/><line x1="188.3" y1="55" x2="188.3" y2="185"/>
+          <line x1="221.7" y1="55" x2="221.7" y2="185"/>
+          <line x1="55" y1="87.5" x2="255" y2="87.5"/><line x1="55" y1="120" x2="255" y2="120"/>
+          <line x1="55" y1="152.5" x2="255" y2="152.5"/>
+        </g>
+        <circle cx="188.3" cy="87.5" r="4.5" fill="#dc2626"/>
+        <text x="184" y="77" font-size="12.5" fill="#991b1b" font-weight="bold">質點 X = (X, Y, Z)</text>
+        <text x="155" y="212" text-anchor="middle" font-size="12.5" fill="#475569">初始尺寸：L_x × L_y × L_z（正方形網格）</text>
+
+        <!-- 中間映射箭頭 -->
+        <path d="M 275 118 Q 345 78 415 112" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+        <text x="345" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d4ed8">變形映射 x = x(X)</text>
+        <text x="345" y="136" text-anchor="middle" font-size="12" fill="#0f766e">局部伸縮率由 F = ∂x/∂X 描述</text>
+
+        <!-- 右側：變形構形 -->
+        <text x="580" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">變形後當前構形 Ω（空間座標 x）</text>
+        <rect x="440" y="70" width="280" height="108" fill="#dbeafe" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="2.2"/>
+        <g stroke="#93c5fd" stroke-width="1">
+          <line x1="486.7" y1="70" x2="486.7" y2="178"/><line x1="533.3" y1="70" x2="533.3" y2="178"/>
+          <line x1="580" y1="70" x2="580" y2="178"/><line x1="626.7" y1="70" x2="626.7" y2="178"/>
+          <line x1="673.3" y1="70" x2="673.3" y2="178"/>
+          <line x1="440" y1="97" x2="720" y2="97"/><line x1="440" y1="124" x2="720" y2="124"/>
+          <line x1="440" y1="151" x2="720" y2="151"/>
+        </g>
+        <!-- 參考點對照與位移向量 u -->
+        <circle cx="573.3" cy="95" r="3.5" fill="#94a3b8"/>
+        <circle cx="626.7" cy="97" r="4.8" fill="#1d4ed8"/>
+        <line x1="573.3" y1="95" x2="621" y2="96.8" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+        <text x="630" y="89" font-size="12.5" fill="#1e3a8a" font-weight="bold">新位置 x = X + u</text>
+        <text x="580" y="212" text-anchor="middle" font-size="12.5" fill="#475569">變形尺寸：l_x = λ₁L_x（拉長）, l_y = λ₂L_y（橫向收縮）</text>
+      </svg>
+      <figcaption>圖 1.1　物質座標 <b>X</b>（參考構形 Ω<sub>0</sub>）與空間座標 <b>x</b>（當前構形 Ω）之映射關係。原本的正方形網格經單軸拉伸後轉變為軸向拉長、橫向收縮的長方形網格。</figcaption>
+    </figure>
+
+    <h3>1.2 主伸長率 λ（Stretch Ratio）與均勻變形映射</h3>
+    <p>
+      在大變形超彈性力學中，比起使用「應變 <span class="m">ε = ΔL / L</span>」，物理學家更習慣使用<strong>主伸長率（Principal Stretch Ratio）<span class="m">λ</span></strong>，其定義極其直觀——就是<strong>「變形後長度除以原本長度」的放大倍率</strong>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">λ<sub>1</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">l<sub>x</sub></span></span><span class="den"><span class="m">L<sub>x</sub></span></span></div>
+        <span class="m-rm">,</span>
+        <span style="margin-left:18px;" class="m">λ<sub>2</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">l<sub>y</sub></span></span><span class="den"><span class="m">L<sub>y</sub></span></span></div>
+        <span class="m-rm">,</span>
+        <span style="margin-left:18px;" class="m">λ<sub>3</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">l<sub>z</sub></span></span><span class="den"><span class="m">L<sub>z</sub></span></span></div>
+      </div>
+      <span class="eq-num">(1.3)</span>
+    </div>
+
+    <ul>
+      <li>當矽膠<strong>完全未變形</strong>時：長度不變，因此 <span class="m">λ<sub>1</sub> = λ<sub>2</sub> = λ<sub>3</sub> = 1.0</span>。</li>
+      <li>當沿 <span class="m">X</span> 軸<strong>拉伸 +40%</strong> 時：新長度是原長的 <span class="m-rm">1.40</span> 倍，即 <span class="m">λ<sub>1</sub> = 1.40</span>。</li>
+      <li>當沿橫向 <span class="m">Y, Z</span> 軸<strong>收縮約 15.2%</strong> 時：新寬度與新厚度約為原本的 <span class="m-rm">0.848</span> 倍，即 <span class="m">λ<sub>2</sub> = λ<sub>3</sub> ≈ 0.848 &lt; 1.0</span>。</li>
+    </ul>
+
+    <p>
+      如果整塊矽膠體內部的每一個小方格都以<strong>相同的倍率</strong>在 <span class="m">X, Y, Z</span> 三個方向均勻伸縮（稱為<strong>均勻變形，Homogeneous Deformation</strong>），那麼原本位於 <span class="m">(X, Y, Z)</span> 的質點，變形後的新座標 <span class="m">(x, y, z)</span> 就只是單純的座標縮放乘法：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">x</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) =</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span class="m">x</span>
+            <span class="m">y</span>
+            <span class="m">z</span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span><span class="m">λ<sub>1</sub> X</span></span>
+            <span><span class="m">λ<sub>2</sub> Y</span></span>
+            <span><span class="m">λ<sub>3</sub> Z</span></span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">,</span>
+        <span style="margin-left:18px;" class="m-vec">u</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) =</span>
+        <span class="m-vec">x</span> <span class="m-rm">−</span> <span class="m-vec">X</span> <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span><span class="m-rm">(</span><span class="m">λ<sub>1</sub></span> <span class="m-rm">− 1)</span><span class="m">X</span></span>
+            <span><span class="m-rm">(</span><span class="m">λ<sub>2</sub></span> <span class="m-rm">− 1)</span><span class="m">Y</span></span>
+            <span><span class="m-rm">(</span><span class="m">λ<sub>3</sub></span> <span class="m-rm">− 1)</span><span class="m">Z</span></span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+      </div>
+      <span class="eq-num">(1.4)</span>
+    </div>
+
+    <p>
+      這正是連續介質均勻變形分析中第一個核心運動學公式 <span class="m"><span class="m-vec">x</span>(<span class="m-vec">X</span>) = [λ<sub>1</sub>X, λ<sub>2</sub>Y, λ<sub>3</sub>Z]<sup>T</sup></span> 的物理由來：其本質即為物質座標在 <span class="m">X, Y, Z</span> 三個主軸方向分別按倍率 <span class="m">λ<sub>1</sub>, λ<sub>2</sub>, λ<sub>3</sub></span> 進行線性均勻縮放。
+    </p>
+
+    <h3>1.3 變形梯度張量 F 與體積比 J = det(F)</h3>
+    <p>
+      如果變形不是均勻的（例如局部彎曲或扭轉），物體不同位置的伸縮倍率與剪切角度都不一樣，我們該如何用一個統一的數學量來量測「某一點附近的微小方格究竟被拉長並歪斜了多少」？答案就是對映射函數 <span class="m-vec">x</span>(<span class="m-vec">X</span>) 取偏導數，稱為<strong>變形梯度張量（Deformation Gradient Tensor）<span class="m-vec">F</span></strong>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">F</span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m-vec">x</span></span><span class="den"><span class="m-rm">∂</span><span class="m-vec">X</span></span></div>
+        <span class="m-rm">=</span>
+        <span class="m-vec">I</span> <span class="m-rm">+ ∇<sub>X</sub></span><span class="m-vec">u</span>
+        <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-3">
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">x</span></span><span class="den"><span class="m-rm">∂</span><span class="m">X</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">x</span></span><span class="den"><span class="m-rm">∂</span><span class="m">Y</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">x</span></span><span class="den"><span class="m-rm">∂</span><span class="m">Z</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">y</span></span><span class="den"><span class="m-rm">∂</span><span class="m">X</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">y</span></span><span class="den"><span class="m-rm">∂</span><span class="m">Y</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">y</span></span><span class="den"><span class="m-rm">∂</span><span class="m">Z</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">z</span></span><span class="den"><span class="m-rm">∂</span><span class="m">X</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">z</span></span><span class="den"><span class="m-rm">∂</span><span class="m">Y</span></span></div>
+            <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">z</span></span><span class="den"><span class="m-rm">∂</span><span class="m">Z</span></span></div>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+      </div>
+      <span class="eq-num">(1.5)</span>
+    </div>
+
+    <p>
+      現在把式 (1.4) 的 <span class="m">x = λ<sub>1</sub>X</span>、<span class="m">y = λ<sub>2</sub>Y</span>、<span class="m">z = λ<sub>3</sub>Z</span> 逐一代入式 (1.5) 的九個偏導數中：因為 <span class="m">x</span> 只跟 <span class="m">X</span> 有關，所以 <span class="m">∂x/∂X = λ<sub>1</sub></span>，而交叉項 <span class="m">∂x/∂Y = 0</span>、<span class="m">∂x/∂Z = 0</span>！其餘兩列同理。再者，由於矽膠為各向同性材料（<span class="m">Y</span> 方向與 <span class="m">Z</span> 方向材質完全相同，且側面皆無外力束縛），兩個橫向方向的收縮比例必然相等，我們統一記為<strong>橫向伸長率 <span class="m">λ<sub>t</sub> = λ<sub>2</sub> = λ<sub>3</sub></span></strong>（下標 <span class="m">t</span> 代表 transverse，橫向）。於是矩陣 <span class="m-vec">F</span> 立刻化簡為一個極其乾淨的對角矩陣：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">F</span> <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-3">
+            <span class="m">λ<sub>1</sub></span><span class="m-rm">0</span><span class="m-rm">0</span>
+            <span class="m-rm">0</span><span class="m">λ<sub>t</sub></span><span class="m-rm">0</span>
+            <span class="m-rm">0</span><span class="m-rm">0</span><span class="m">λ<sub>t</sub></span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">= diag(</span><span class="m">λ<sub>1</sub>, λ<sub>t</sub>, λ<sub>t</sub></span><span class="m-rm">)</span>
+      </div>
+      <span class="eq-num">(1.6)</span>
+    </div>
+
+    <p>
+      那麼<strong>雅可比行列式（Jacobian Determinant）<span class="m">J = det(<span class="m-vec">F</span>)</span></strong> 又代表什麼物理意義？想像一顆原本邊長為 <span class="m">dX, dY, dZ</span> 的微小立方體，初始體積為 <span class="m">dV<sub>0</sub> = dX · dY · dZ</span>。變形後，它的三邊長分別變成 <span class="m">(λ<sub>1</sub>dX)</span>、<span class="m">(λ<sub>t</sub>dY)</span>、<span class="m">(λ<sub>t</sub>dZ)</span>，變形後的新體積為 <span class="m">dV = (λ<sub>1</sub>λ<sub>t</sub><sup>2</sup>) dX dY dZ</span>。因此，矩陣 <span class="m-vec">F</span> 的行列式正好就是<strong>變形後體積與初始體積的比值（體積比，Volume Ratio）</strong>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">J</span> <span class="m-rm">= det(</span><span class="m-vec">F</span><span class="m-rm">) =</span>
+        <div class="frac"><span class="num"><span class="m">dV</span></span><span class="den"><span class="m">dV<sub>0</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">V</span></span><span class="den"><span class="m">V<sub>0</sub></span></span></div>
+        <span class="m-rm">=</span> <span class="m">λ<sub>1</sub> λ<sub>2</sub> λ<sub>3</sub></span>
+        <span class="m-rm">=</span> <span class="m">λ<sub>1</sub> λ<sub>t</sub><sup>2</sup></span> <span class="m-rm">&gt; 0</span>
+      </div>
+      <span class="eq-num">(1.7)</span>
+    </div>
+
+    <p>
+      若材料像水袋一樣體積完全不變（完全不可壓縮），則 <span class="m">J = 1</span>；若體積略微膨脹 <span class="m-rm">0.58%</span>，則 <span class="m">J = 1.0058</span>。這就是 <span class="m">J = λ<sub>1</sub>λ<sub>t</sub><sup>2</sup></span> 的全部物理內涵。
+    </p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第二章：邊界條件 -->
+  <!-- ===================================================================== -->
+  <section id="sec-bc">
+    <h2>第二章　邊界條件與均勻變形：為什麼「滾支對稱邊界」能讓偏微分方程擁有精確手算解？</h2>
+
+    <div class="box-analogy">
+      <span class="box-title">具象化比喻：「強力膠黏死端面」與「塗滿潤滑油的滑輪玻璃板」</span>
+      <p style="margin-bottom:0;">
+        許多讀者會問：為什麼問題設定中不直接把矽膠左端面 <span class="m">X = 0</span>「用強力膠完全黏死在牆上」（即 <span class="m">u<sub>x</sub> = u<sub>y</sub> = u<sub>z</sub> = 0</span>），而是設定「<span class="m">X = 0</span> 面只限制 <span class="m">u<sub>x</sub> = 0</span>、<span class="m">Y = 0</span> 面只限制 <span class="m">u<sub>y</sub> = 0</span>、<span class="m">Z = 0</span> 面只限制 <span class="m">u<sub>z</sub> = 0</span>」的<strong>對稱滾支（Roller）邊界條件</strong>？這背後隱藏著固體力學中「是否存在手算解析解」的決定性分水嶺！
+      </p>
+    </div>
+
+    <p>
+      試想，當我們把矽膠往右拉長時，整塊矽膠的寬度與厚度都想要往內收縮（腰身變細）。
+    </p>
+    <ul>
+      <li>
+        <strong>情況甲（完全固支／黏死邊界）</strong>：如果左端面 <span class="m">X = 0</span> 被強力膠死死黏在剛性鐵板上，左端面的矽膠粒子雖然想往中心收縮，卻被強力膠硬生生卡住（<span class="m">u<sub>y</sub> = u<sub>z</sub> = 0</span>），而中間段的矽膠卻自由向內縮陷。結果整塊矽膠會變形成<strong>「兩頭粗、中間細」的沙漏腰身狀</strong>，並在黏接角落產生劇烈的三維剪應力集中！這種非均勻變形場在數學上<strong>不存在任何紙筆閉合解析解</strong>，必須仰賴有限元素法切分網格才能近似計算。
+      </li>
+      <li>
+        <strong>情況乙（對稱滾支／無摩擦滑動平面）</strong>：想像把矽膠塊放在三面互相垂直、塗滿無摩擦潤滑油的光滑玻璃牆角（<span class="m">X = 0</span>、<span class="m">Y = 0</span>、<span class="m">Z = 0</span> 三個正交面）。在 <span class="m">X = 0</span> 這面牆上，矽膠不能穿透牆壁往左跑（<span class="m">u<sub>x</sub> = 0</span>），但它的表面粒子卻可以在牆面上自由地沿 <span class="m">Y</span> 與 <span class="m">Z</span> 方向滑動收縮！同理，<span class="m">Y = 0</span> 面阻止粒子向下穿牆（<span class="m">u<sub>y</sub> = 0</span>），<span class="m">Z = 0</span> 面阻止粒子向後穿牆（<span class="m">u<sub>z</sub> = 0</span>）。在物理上，這完全等價於<strong>將一塊兩倍長、兩倍寬、兩倍厚的對稱矽膠塊在太空中均勻對稱拉伸時，取其八分之一對稱象限來觀察</strong>！
+      </li>
+    </ul>
+
+    <figure class="diagram-fig">
+      <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="固支邊界與滾支對稱邊界變形差異對照圖">
+        <!-- 左圖：完全固支 -->
+        <text x="185" y="24" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#991b1b">(甲) 端面強力膠黏死（完全固支 u_x=u_y=u_z=0）</text>
+        <rect x="48" y="45" width="12" height="140" fill="#64748b"/>
+        <line x1="60" y1="45" x2="60" y2="185" stroke="#0f172a" stroke-width="2.5"/>
+        <!-- 參考虛線 -->
+        <rect x="60" y="60" width="180" height="110" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- 沙漏狀非均勻變形 -->
+        <path d="M 60 60 C 125 82, 220 82, 295 75 L 295 155 C 220 148, 125 148, 60 170 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="178" y="118" text-anchor="middle" font-size="12" fill="#991b1b" font-weight="bold">非均勻沙漏頸縮 + 角落剪應力</text>
+        <text x="185" y="210" text-anchor="middle" font-size="12" fill="#475569">F 隨空間位置劇烈變化 → 無紙筆解析解（需用 FEM）</text>
+
+        <!-- 右圖：滾支對稱邊界 -->
+        <text x="565" y="24" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e40af">(乙) 對稱滾支邊界（X=0 僅限 u_x=0，允許橫向自由滑動）</text>
+        <!-- 滾輪符號 -->
+        <line x1="430" y1="45" x2="430" y2="185" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="423" cy="68" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="423" cy="105" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="423" cy="142" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="423" cy="170" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <line x1="430" y1="170" x2="705" y2="170" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="465" cy="177" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="535" cy="177" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="605" cy="177" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <circle cx="675" cy="177" r="5" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+        <!-- 參考虛線 -->
+        <rect x="430" y="60" width="180" height="110" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- 均勻變形矩形 -->
+        <rect x="430" y="78" width="252" height="92" fill="#dbeafe" fill-opacity="0.65" stroke="#1d4ed8" stroke-width="2.2"/>
+        <text x="556" y="128" text-anchor="middle" font-size="12" fill="#1e3a8a" font-weight="bold">完美均勻變形長方體（無剪應力畸變）</text>
+        <text x="565" y="210" text-anchor="middle" font-size="12" fill="#475569">F 在全域皆為常數 → 擁有 100% 精確手算理論解！</text>
+      </svg>
+      <figcaption>圖 2.1　黏死固支邊界（甲）與對稱滾支邊界（乙）之物理行為比較。滾支邊界消除了端面橫向束縛造成的剪應力干擾，使全域維持精確均勻變形，亦是檢驗有限元素求解器正確性的黃金基準問題（Patch Test Benchmark）。</figcaption>
+    </figure>
+
+    <p>
+      我們可以直接檢驗式 (1.4) 的位移場 <span class="m">u<sub>x</sub> = (λ<sub>1</sub> − 1)X</span>、<span class="m">u<sub>y</sub> = (λ<sub>t</sub> − 1)Y</span>、<span class="m">u<sub>z</sub> = (λ<sub>t</sub> − 1)Z</span> 是否滿足這組滾支位移邊界條件：
+    </p>
+    <ul>
+      <li>在左端面 <span class="m">X = 0</span> 上：<span class="m">u<sub>x</sub>(0, Y, Z) = (λ<sub>1</sub> − 1) × 0 = 0</span>（精確滿足！且 <span class="m">u<sub>y</sub>, u<sub>z</sub></span> 可自由收縮）。</li>
+      <li>在底側面 <span class="m">Y = 0</span> 上：<span class="m">u<sub>y</sub>(X, 0, Z) = (λ<sub>t</sub> − 1) × 0 = 0</span>（精確滿足！）。</li>
+      <li>在下底面 <span class="m">Z = 0</span> 上：<span class="m">u<sub>z</sub>(X, Y, 0) = (λ<sub>t</sub> − 1) × 0 = 0</span>（精確滿足！）。</li>
+      <li>在右端載荷面 <span class="m">X = L<sub>x</sub></span> 上：<span class="m">u<sub>x</sub>(L<sub>x</sub>, Y, Z) = (λ<sub>1</sub> − 1)L<sub>x</sub> = ΔL<sub>x</sub></span>（精確等於指定的拉伸位移量！）。</li>
+    </ul>
+    <p>
+      同時，這三個滾支面在原點 <span class="m">(0, 0, 0)</span> 交會，剛剛好鎖死了整塊矽膠在三維空間中的三個剛體平移與三個剛體旋轉自由度，使矽膠既不會在空間中亂飄，又不會受到任何一絲多餘的端面摩擦束縛。
+    </p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第三章：兩種應力與平衡方程 -->
+  <!-- ===================================================================== -->
+  <section id="sec-stress">
+    <h2>第三章　兩種應力的誕生：名義應力 P（PK1）與真實應力 σ（Cauchy）的物理起源</h2>
+
+    <div class="box-origin">
+      <span class="box-title">方程式的起源問題：拉力的分母到底該除以「舊面積」還是「新面積」？</span>
+      <p style="margin-bottom:0;">
+        在材料試驗機上拉動我們的 <span class="m-rm">30 × 20 × 10 mm</span> 矽膠塊時，拉力感測器（Load Cell）讀出一個總拉力 <span class="m">F<sub>x</sub></span>（單位：牛頓 <span class="m-rm">N</span>）。「應力」的定義是「單位面積所承受的力」。問題來了：在計算應力時，分母應該放<strong>實驗開始前用游標卡尺量好的初始截面積 <span class="m">A<sub>x0</sub> = 20 × 10 = 200 mm²</span></strong>，還是<strong>拉長之後腰身縮水變細的當下真實截面積 <span class="m">A<sub>x</sub> = l<sub>y</sub> × l<sub>z</sub></span></strong>？這兩種選擇在歷史上分別誕生了兩種缺一不可的應力張量！
+      </p>
+    </div>
+
+    <div class="box-analogy">
+      <span class="box-title">具象化比喻：「按原始戶口名冊攤派經費」與「按現場實際在場人數分攤重量」</span>
+      <p style="margin-bottom:0;">
+        <strong>第一種記帳法（名義應力 / 第一 Piola-Kirchhoff 應力 <span class="m-vec">P</span>）</strong>：把總拉力除以<strong>變形前的初始面積 <span class="m">A<sub>0</sub></span></strong>。這就像村莊依照「年初登記的原始戶籍人數」來計算人均指標——好處是<strong>分母 <span class="m">A<sub>0</sub></span> 在計算開始前就完全已知、固定不變</strong>！因此在列寫有限元素方程與未變形參考構形 <span class="m">Ω<sub>0</sub></span> 的積分時，數學家最愛使用 <span class="m-vec">P</span>。<br>
+        <strong>第二種記帳法（真實應力 / Cauchy 柯西應力 <span class="m-vec">σ</span>）</strong>：把總拉力除以<strong>變形後縮水變細的真實面積 <span class="m">A</span></strong>。這就像一捆繩索原本有 <span class="m-rm">200</span> 平方毫米粗，拉長後縮成 <span class="m-rm">143.7</span> 平方毫米細，現場真正扛住這股拉力的每平方毫米矽膠截面，實際感受到的緊繃程度當然必須除以現場面積 <span class="m">A</span>！因此判斷矽膠會不會被拉斷，看的是真實應力 <span class="m-vec">σ</span>。
+      </p>
+    </div>
+
+    <figure class="diagram-fig">
+      <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="名義應力與真實應力截面積對照圖">
+        <!-- 左：參考截面積 A_x0 -->
+        <text x="180" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#065f46">名義應力 P₁₁ = F_x / A_x0（以初始面積記帳）</text>
+        <polygon points="95,155 215,155 255,65 135,65" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+        <text x="175" y="112" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">初始截面 A_x0 = L_y · L_z</text>
+        <text x="175" y="132" text-anchor="middle" font-size="12" fill="#047857">(20 × 10 = 200 mm²)</text>
+        <line x1="235" y1="110" x2="310" y2="110" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+        <text x="275" y="98" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#b91c1c">同一總拉力 F_x</text>
+
+        <!-- 右：真實截面積 A_x -->
+        <text x="570" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e40af">真實應力 σ₁₁ = F_x / A_x（以變細後真實面積記帳）</text>
+        <!-- 外圍虛線顯示原本大小 -->
+        <polygon points="485,155 605,155 645,65 525,65" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <!-- 縮水後的截面 -->
+        <polygon points="503,146 605,146 639,70 537,70" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+        <text x="571" y="108" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a">縮水截面 A_x = l_y · l_z</text>
+        <text x="571" y="127" text-anchor="middle" font-size="11.5" fill="#1d4ed8">(= λ_t² · A_x0 ≈ 143.7 mm²)</text>
+        <line x1="622" y1="108" x2="697" y2="108" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+        <text x="662" y="96" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#b91c1c">同一總拉力 F_x</text>
+
+        <text x="380" y="192" text-anchor="middle" font-size="12.5" fill="#334155">因為同一股總拉力 F_x = P₁₁ · A_x0 = σ₁₁ · A_x，拉伸時面積變小 (A_x &lt; A_x0)，故真實應力必大於名義應力 (σ₁₁ &gt; P₁₁)！</text>
+      </svg>
+      <figcaption>圖 3.1　第一 Piola-Kirchhoff 名義應力 P<sub>11</sub> 與 Cauchy 真實應力 σ<sub>11</sub> 之物理面積基準比較。</figcaption>
+    </figure>
+
+    <h3>3.1 推導兩種應力的精確換算公式</h3>
+    <p>
+      既然作用在右端面上的<strong>總物理拉力 <span class="m">F<sub>x</sub></span> 是同一個力</strong>，無論用哪一種面積記帳，乘回各自的面積後都必須等於 <span class="m">F<sub>x</sub></span>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">F<sub>x</sub></span> <span class="m-rm">=</span>
+        <span class="m">P<sub>11</sub> · A<sub>x0</sub></span> <span class="m-rm">=</span>
+        <span class="m">σ<sub>11</sub> · A<sub>x</sub></span>
+      </div>
+      <span class="eq-num">(3.1)</span>
+    </div>
+
+    <p>
+      其中初始截面積為 <span class="m">A<sub>x0</sub> = L<sub>y</sub> L<sub>z</sub></span>，變形後的真實截面積為 <span class="m">A<sub>x</sub> = l<sub>y</sub> l<sub>z</sub> = (λ<sub>2</sub> L<sub>y</sub>)(λ<sub>3</sub> L<sub>z</sub>) = λ<sub>2</sub> λ<sub>3</sub> A<sub>x0</sub></span>。回憶式 (1.7) 的體積比 <span class="m">J = λ<sub>1</sub> λ<sub>2</sub> λ<sub>3</sub></span>，可得 <span class="m">λ<sub>2</sub> λ<sub>3</sub> = J / λ<sub>1</sub></span>，因此新舊面積之比為 <span class="m">A<sub>x</sub> / A<sub>x0</sub> = J / λ<sub>1</sub></span>。代入式 (3.1) 兩邊消去 <span class="m">A<sub>x0</sub></span>，立刻得到 <span class="m">P<sub>11</sub></span> 與 <span class="m">σ<sub>11</sub></span> 的精確換算橋樑：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">σ<sub>11</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">A<sub>x0</sub></span></span><span class="den"><span class="m">A<sub>x</sub></span></span></div>
+        <span class="m">P<sub>11</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">λ<sub>1</sub></span></span><span class="den"><span class="m">J</span></span></div>
+        <span class="m">P<sub>11</sub></span>
+        <span class="m-rm">,</span>
+        <span style="margin-left:22px;">（一般三維張量通式：</span>
+        <span class="m-vec">σ</span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">J</span></span></div>
+        <span class="m-vec">P F</span><sup><span class="m-rm">T</span></sup><span class="m-rm">）</span>
+      </div>
+      <span class="eq-num">(3.2)</span>
+    </div>
+
+    <p>
+      特別地，若矽膠視為完全不可壓縮（<span class="m">J = 1</span>），式 (3.2) 更簡化為一目了然的 <span class="m">σ<sub>11</sub> = λ<sub>1</sub> P<sub>11</sub></span>（拉長為 <span class="m-rm">1.4</span> 倍時，截面剛好縮小為 <span class="m-rm">1 / 1.4</span> 倍，所以真實應力就是名義應力的 <span class="m-rm">1.4</span> 倍！）。
+    </p>
+
+    <h3>3.2 靜力平衡微分方程 ∇<sub>X</sub> · P = 0 從何而來？為何均勻變形能自動滿足？</h3>
+    <p>
+      在連續介質力學控制方程中，參考構形下的內部力平衡條件表示為偏微分方程 <span class="m">∇<sub>X</sub> · <span class="m-vec">P</span> = <span class="m-vec">0</span></span>。其物理本質即為牛頓靜力平衡定律「<strong>靜止物體內任一微元體所受合力為零</strong>」的微分表述。
+    </p>
+    <p>
+      想像在參考構形 <span class="m">Ω<sub>0</sub></span> 內部切出一顆極小的矽膠方塊 <span class="m">ΔX × ΔY × ΔZ</span>。沿著 <span class="m">X</span> 方向，方塊右表面 <span class="m">(X + ΔX)</span> 受到往右拉的正向應力 <span class="m">P<sub>11</sub>(X + ΔX)</span>，左表面 <span class="m">X</span> 受到往左拉的反向應力 <span class="m">P<sub>11</sub>(X)</span>；上下前後四個側面則可能傳遞剪應力 <span class="m">P<sub>12</sub></span> 與 <span class="m">P<sub>13</sub></span>。若忽略重力等體力（<span class="m-vec">B</span> = <span class="m-vec">0</span>），要讓這顆小方塊不產生加速度亂飛，左右與側面傳來的應力變化率總和必須處處歸零：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-rm">∇<sub>X</sub> ·</span> <span class="m-vec">P</span> <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>11</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">X</span></span></div>
+              <span class="m-rm">+</span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>12</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">Y</span></span></div>
+              <span class="m-rm">+</span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>13</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">Z</span></span></div>
+            </span>
+            <span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>21</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">X</span></span></div>
+              <span class="m-rm">+</span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>22</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">Y</span></span></div>
+              <span class="m-rm">+</span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>23</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">Z</span></span></div>
+            </span>
+            <span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>31</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">X</span></span></div>
+              <span class="m-rm">+</span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>32</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">Y</span></span></div>
+              <span class="m-rm">+</span>
+              <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">P<sub>33</sub></span></span><span class="den"><span class="m-rm">∂</span><span class="m">Z</span></span></div>
+            </span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-1">
+            <span class="m-rm">0</span>
+            <span class="m-rm">0</span>
+            <span class="m-rm">0</span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+      </div>
+      <span class="eq-num">(3.3)</span>
+    </div>
+
+    <div class="box-derive">
+      <span class="box-title">關鍵洞察：為什麼「均勻變形」能一秒自動解開這組偏微分方程？</span>
+      <p style="margin-bottom:0;">
+        觀察式 (1.6)：在滾支邊界下，<span class="m"><span class="m-vec">F</span> = <span class="m-rm">diag</span>(λ<sub>1</sub>, λ<sub>t</sub>, λ<sub>t</sub>)</span> 裡面的 <span class="m">λ<sub>1</sub></span> 與 <span class="m">λ<sub>t</sub></span> 都是<strong>與空間座標 <span class="m">(X, Y, Z)</span> 完全無關的常數</strong>！既然整塊矽膠每一處的變形梯度 <span class="m-vec">F</span> 都一模一樣，且材料均勻，由 <span class="m-vec">F</span> 算出來的應力矩陣 <span class="m-vec">P</span> 在整塊矽膠內部當然也處處是常數（左邊拉多少，右邊就拉多少，一分不差）。在微積分中，<strong>任何常數對座標 <span class="m">X, Y, Z</span> 的偏導數恆等於零</strong>！因此式 (3.3) 左側九個偏導數全部變成 <span class="m-rm">0 + 0 + 0 = 0</span>，全域平衡偏微分方程被<strong>百分之百精確滿足</strong>，毫無任何近似誤差！
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第四章：超彈性本構模型 -->
+  <!-- ===================================================================== -->
+  <section id="sec-constitutive">
+    <h2>第四章　超彈性本構模型：為什麼矽膠的應變能長成 Neo-Hookean 的形式？</h2>
+
+    <p>
+      解決了幾何變形（運動學）與力平衡之後，還差最後一塊拼圖：<strong>矽膠這種材料本身的軟硬脾氣（本構關係，Constitutive Law）</strong>。也就是當我們給定變形梯度 <span class="m-vec">F</span> 時，材料內部究竟會儲存多少彈性能量、產生多大的抵抗應力 <span class="m-vec">P</span>？
+    </p>
+
+    <div class="box-origin">
+      <span class="box-title">方程式的起源問題：剛體旋轉不變性與高分子統計熱力學</span>
+      <p style="margin-bottom:10px;">
+        <strong>第一道關卡（剛體旋轉不能產生應力）</strong>：如果我們拿起桌上的矽膠塊，完全不捏也不拉，只是單純將它在空中旋轉 <span class="m-rm">90°</span>，此時空間座標改變了，矩陣 <span class="m-vec">F</span> 變成旋轉矩陣 <span class="m-vec">R</span>（不再是單位矩陣 <span class="m-vec">I</span>），但矽膠內部顯然<strong>不應該產生任何應力</strong>！為了濾除純旋轉的干擾，格林（Green）想到將 <span class="m-vec">F</span> 的轉置乘上自己，定義<strong>右 Cauchy-Green 變形張量 <span class="m-vec">C</span> = <span class="m-vec">F</span><sup>T</sup><span class="m-vec">F</span></strong>（因為旋轉矩陣滿足 <span class="m-vec">R</span><sup>T</sup><span class="m-vec">R</span> = <span class="m-vec">I</span>，純旋轉會被自動消掉！）。
+      </p>
+      <p style="margin-bottom:0;">
+        <strong>第二道關卡（高分子網狀結構熵彈性）</strong>：1940 年代，Treloar 與 Rivlin 從高分子物理推導橡膠與矽膠的彈性能量。矽膠內部由無數條柔順的聚二甲基矽氧烷（PDMS）長鏈交聯而成；在自然狀態下，熱運動使分子鏈呈現最混亂的蜷曲團狀（熵最大）。當外力拉長矽膠時，分子鏈在三維空間的端點距離平方和被拉大，構型自由度降低。統計熱力學證明：高斯分子鏈網所儲存的自由能密度，恰好正比於三軸伸長率平方和減去初始值 <span class="m-rm">3</span>！這就是著名的 <strong>Neo-Hookean（新虎克型）超彈性模型</strong>。
+      </p>
+    </div>
+
+    <h3>4.1 第一不變量 I<sub>1</sub> 的幾何意義</h3>
+    <p>
+      將式 (1.6) 的對角矩陣 <span class="m"><span class="m-vec">F</span> = <span class="m-rm">diag</span>(λ<sub>1</sub>, λ<sub>2</sub>, λ<sub>3</sub>)</span> 代入 <span class="m"><span class="m-vec">C</span> = <span class="m-vec">F</span><sup>T</sup><span class="m-vec">F</span></span>，並取矩陣對角線元素總和（稱為跡 Trace，記為第一不變量 <span class="m">I<sub>1</sub></span>）：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">C</span> <span class="m-rm">=</span> <span class="m-vec">F</span><sup><span class="m-rm">T</span></sup><span class="m-vec">F</span> <span class="m-rm">=</span>
+        <div class="mat-wrap">
+          <div class="mat-bracket-l"></div>
+          <div class="mat-grid cols-3">
+            <span class="m">λ<sub>1</sub><sup>2</sup></span><span class="m-rm">0</span><span class="m-rm">0</span>
+            <span class="m-rm">0</span><span class="m">λ<sub>2</sub><sup>2</sup></span><span class="m-rm">0</span>
+            <span class="m-rm">0</span><span class="m-rm">0</span><span class="m">λ<sub>3</sub><sup>2</sup></span>
+          </div>
+          <div class="mat-bracket-r"></div>
+        </div>
+        <span class="m-rm">,</span>
+        <span style="margin-left:18px;" class="m">I<sub>1</sub></span> <span class="m-rm">= tr(</span><span class="m-vec">C</span><span class="m-rm">) =</span>
+        <span class="m">λ<sub>1</sub><sup>2</sup> + λ<sub>2</sub><sup>2</sup> + λ<sub>3</sub><sup>2</sup></span>
+      </div>
+      <span class="eq-num">(4.1)</span>
+    </div>
+
+    <p>
+      請看 <span class="m">I<sub>1</sub> = λ<sub>1</sub><sup>2</sup> + λ<sub>2</sub><sup>2</sup> + λ<sub>3</sub><sup>2</sup></span> 的幾何直覺有多麼單純：根據畢氏定理，一顆邊長為 <span class="m-rm">1 × 1 × 1</span> 的單位立方體，原本空間主對角線長度的平方是 <span class="m-rm">1² + 1² + 1² = 3</span>；變形為 <span class="m">λ<sub>1</sub> × λ<sub>2</sub> × λ<sub>3</sub></span> 的長方體後，新的空間對角線長度平方就變成 <span class="m">λ<sub>1</sub><sup>2</sup> + λ<sub>2</sub><sup>2</sup> + λ<sub>3</sub><sup>2</sup></span>！因此 <span class="m">(I<sub>1</sub> − 3)</span> 測量的正是<strong>微觀分子鏈對角跨度平方的總伸長量</strong>。
+    </p>
+
+    <h3>4.2 逐項拆解可壓縮 Neo-Hookean 應變能密度函數 Ψ(F)</h3>
+    <p>
+      在有限元素分析中，為了描述真實矽膠「極難被壓縮、但仍具有極微小體積可壓縮性（柏松比 <span class="m">ν ≈ 0.49 &lt; 0.5</span>）」的特性，廣泛採用的<strong>可壓縮 Neo-Hookean 單位參考體積應變能密度函數 <span class="m">Ψ</span></strong>（單位：<span class="m-rm">MPa = N/mm² = mJ/mm³</span>）寫為：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">Ψ</span><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">) =</span>
+        <div class="frac"><span class="num"><span class="m">μ</span></span><span class="den"><span class="m-rm">2</span></span></div>
+        <span class="m-rm">(</span><span class="m">I<sub>1</sub></span> <span class="m-rm">− 3) −</span>
+        <span class="m">μ</span> <span class="m-rm">ln</span> <span class="m">J</span>
+        <span class="m-rm">+</span>
+        <div class="frac"><span class="num"><span class="m">λ</span></span><span class="den"><span class="m-rm">2</span></span></div>
+        <span class="m-rm">(ln</span> <span class="m">J</span><span class="m-rm">)<sup>2</sup></span>
+      </div>
+      <span class="eq-num">(4.2)</span>
+    </div>
+
+    <p>
+      式 (4.2) 中有兩個材料常數 <span class="m">μ</span> 與 <span class="m">λ</span>（稱為 <strong>Lamé 參數</strong>，注意此處無下標的 <span class="m">λ</span> 是材料常數，切勿與帶下標的伸長率 <span class="m">λ<sub>1</sub>, λ<sub>t</sub></span> 混淆），它們可由工程師熟悉的楊氏模數 <span class="m">E</span> 與柏松比 <span class="m">ν</span> 直接換算：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">μ</span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">E</span></span><span class="den"><span class="m-rm">2(1 + </span><span class="m">ν</span><span class="m-rm">)</span></span></div>
+        <span class="m-rm">（剪力模數）,</span>
+        <span style="margin-left:16px;" class="m">λ</span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">E ν</span></span><span class="den"><span class="m-rm">(1 + </span><span class="m">ν</span><span class="m-rm">)(1 − 2</span><span class="m">ν</span><span class="m-rm">)</span></span></div>
+        <span class="m-rm">,</span>
+        <span style="margin-left:16px;" class="m">K</span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">E</span></span><span class="den"><span class="m-rm">3(1 − 2</span><span class="m">ν</span><span class="m-rm">)</span></span></div>
+        <span class="m-rm">（體積模數）</span>
+      </div>
+      <span class="eq-num">(4.3)</span>
+    </div>
+
+    <p>
+      審視式 (4.2) 之三項結構：第一項 <span class="m">½μ(I<sub>1</sub> − 3)</span> 描述分子鏈受拉伸或剪切時之形狀改變儲能；第三項 <span class="m">½λ(ln J)<sup>2</sup></span> 則在體積發生壓縮或膨脹（<span class="m">J ≠ 1</span>，即 <span class="m">ln J ≠ 0</span>）時提供高昂的體積應變能懲罰。至於中間修正項 <strong><span class="m">−μ ln J</span> 的物理必要性</strong>，只要將應變能對主伸長率求取一階偏導數即可清晰呈現。
+    </p>
+
+    <h3>4.3 從應變能 Ψ 一步一步微分推導應力公式 P</h3>
+    <p>
+      就如同普通彈簧的恢復力等於位能對伸長量的導數（<span class="m">F = dU / dx</span>），超彈性體的主方向名義應力 <span class="m">P<sub>ii</sub></span> 正是應變能密度 <span class="m">Ψ</span> 對主伸長率 <span class="m">λ<sub>i</sub></span> 的偏導數！我們把 <span class="m">I<sub>1</sub> = λ<sub>1</sub><sup>2</sup> + λ<sub>2</sub><sup>2</sup> + λ<sub>3</sub><sup>2</sup></span> 與對數性質 <span class="m">ln J = ln(λ<sub>1</sub>λ<sub>2</sub>λ<sub>3</sub>) = ln λ<sub>1</sub> + ln λ<sub>2</sub> + ln λ<sub>3</sub></span> 代入式 (4.2)：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">Ψ</span><span class="m-rm">(</span><span class="m">λ<sub>1</sub>, λ<sub>2</sub>, λ<sub>3</sub></span><span class="m-rm">) =</span>
+        <div class="frac"><span class="num"><span class="m">μ</span></span><span class="den"><span class="m-rm">2</span></span></div>
+        <span class="m-rm">(</span><span class="m">λ<sub>1</sub><sup>2</sup> + λ<sub>2</sub><sup>2</sup> + λ<sub>3</sub><sup>2</sup></span> <span class="m-rm">− 3) −</span>
+        <span class="m">μ</span><span class="m-rm">(ln </span><span class="m">λ<sub>1</sub></span> <span class="m-rm">+ ln </span><span class="m">λ<sub>2</sub></span> <span class="m-rm">+ ln </span><span class="m">λ<sub>3</sub></span><span class="m-rm">) +</span>
+        <div class="frac"><span class="num"><span class="m">λ</span></span><span class="den"><span class="m-rm">2</span></span></div>
+        <span class="m-rm">(ln </span><span class="m">λ<sub>1</sub></span> <span class="m-rm">+ ln </span><span class="m">λ<sub>2</sub></span> <span class="m-rm">+ ln </span><span class="m">λ<sub>3</sub></span><span class="m-rm">)<sup>2</sup></span>
+      </div>
+      <span class="eq-num">(4.4)</span>
+    </div>
+
+    <p>
+      現在利用大一微積分最基本的三個導數公式：<span class="m">d(λ<sub>i</sub><sup>2</sup>)/dλ<sub>i</sub> = 2λ<sub>i</sub></span>、<span class="m">d(ln λ<sub>i</sub>)/dλ<sub>i</sub> = 1/λ<sub>i</sub></span>，以及連鎖律 <span class="m">d[½(ln J)<sup>2</sup>]/dλ<sub>i</sub> = (ln J) · (1/λ<sub>i</sub>)</span>，對任一方向 <span class="m">λ<sub>i</sub></span>（<span class="m">i = 1, 2, 3</span>）逐項求偏微分：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">P<sub>ii</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">Ψ</span></span><span class="den"><span class="m-rm">∂</span><span class="m">λ<sub>i</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">μ</span></span><span class="den"><span class="m-rm">2</span></span></div>
+        <span class="m-rm">(2</span><span class="m">λ<sub>i</sub></span><span class="m-rm">) −</span>
+        <span class="m">μ</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>i</sub></span></span></div>
+        <span class="m-rm">+</span>
+        <span class="m">λ</span><span class="m-rm">(ln </span><span class="m">J</span><span class="m-rm">)</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>i</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>i</sub></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>i</sub></span></span></div>
+        <span class="m-rm">) +</span>
+        <div class="frac"><span class="num"><span class="m">λ</span> <span class="m-rm">ln</span> <span class="m">J</span></span><span class="den"><span class="m">λ<sub>i</sub></span></span></div>
+      </div>
+      <span class="eq-num">(4.5)</span>
+    </div>
+
+    <p>
+      請看式 (4.5) 括號裡的 <span class="m">μ(λ<sub>i</sub> − 1/λ<sub>i</sub>)</span>！當矽膠完全沒有變形（<span class="m">λ<sub>1</sub> = λ<sub>2</sub> = λ<sub>3</sub> = 1, J = 1</span>）時，正是因為剛才應變能裡減去了 <span class="m">−μ ln J</span> 提供了 <span class="m">−μ / λ<sub>i</sub></span> 這一項，才能在 <span class="m">λ<sub>i</sub> = 1</span> 時湊出 <span class="m">μ(1 − 1) + 0 = 0</span>，確保<strong>未受力的矽膠在自然狀態下內部應力剛好等於零</strong>！若將式 (4.5) 寫回一般三維矩陣形式（注意到對角矩陣 <span class="m-vec">F</span> 的逆轉置矩陣 <span class="m-vec">F</span><sup>−T</sup> 對角線正好就是 <span class="m">1/λ<sub>i</sub></span>），便得到教科書上標準的 PK1 應力本構方程：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m-vec">P</span><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">) =</span>
+        <div class="frac"><span class="num"><span class="m-rm">∂</span><span class="m">Ψ</span></span><span class="den"><span class="m-rm">∂</span><span class="m-vec">F</span></span></div>
+        <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m-vec">F</span> <span class="m-rm">−</span> <span class="m-vec">F</span><sup><span class="m-rm">−T</span></sup><span class="m-rm">) +</span>
+        <span class="m">λ</span><span class="m-rm">(ln </span><span class="m">J</span><span class="m-rm">)</span><span class="m-vec">F</span><sup><span class="m-rm">−T</span></sup>
+      </div>
+      <span class="eq-num">(4.6)</span>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第五章：不可壓縮閉合解推導 -->
+  <!-- ===================================================================== -->
+  <section id="sec-incomp">
+    <h2>第五章　逐步手算推導（一）：完全不可壓縮矽膠模型（J = 1）之閉合解析解</h2>
+
+    <p>
+      建立運動學映射、兩種應力轉換關係與超彈性應變能本構方程後，本章先推導第一組經典基準模型：<strong>當矽膠視為體積嚴格守恆之完全不可壓縮體（<span class="m">J = 1</span>，對應理想柏松比 <span class="m">ν = 0.5</span>）時，沿 <span class="m">X</span> 軸施加主伸長率 <span class="m">λ<sub>1</sub></span> 後之橫向收縮率與軸向應力閉合解析解。</strong>
+    </p>
+
+    <h3>步驟一：由體積守恆 J = 1 直接算出橫向伸長率 λ<sub>t</sub></h3>
+    <p>
+      由式 (1.7)，體積比 <span class="m">J = λ<sub>1</sub> λ<sub>2</sub> λ<sub>3</sub></span>。因為 <span class="m">Y</span> 與 <span class="m">Z</span> 兩個側面都是自由暴露在空氣中（不受外力擠壓），對稱性保證兩個橫向收縮倍率相等，即 <span class="m">λ<sub>2</sub> = λ<sub>3</sub> = λ<sub>t</sub></span>。令體積嚴格守恆 <span class="m">J = 1</span>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">J</span> <span class="m-rm">=</span> <span class="m">λ<sub>1</sub> λ<sub>t</sub><sup>2</sup></span> <span class="m-rm">= 1</span>
+        <span style="margin:0 10px;">⟹</span>
+        <span class="m">λ<sub>t</sub><sup>2</sup></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span style="margin:0 10px;">⟹</span>
+        <span class="m">λ<sub>t</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">√</span><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">=</span> <span class="m">λ<sub>1</sub><sup>−1/2</sup></span>
+      </div>
+      <span class="eq-num">(5.1)</span>
+    </div>
+
+    <p>
+      這就是 <span class="m">λ<sub>t</sub> = λ<sub>1</sub><sup>−1/2</sup></span> 的全部推導！舉例來說，若把長度拉為 <span class="m-rm">4</span> 倍（<span class="m">λ<sub>1</sub> = 4</span>），寬度與厚度就必須各縮小為 <span class="m-rm">1/√4 = 1/2</span> 倍，這樣 <span class="m-rm">4 × (1/2) × (1/2) = 1</span>，體積才會分毫不差！
+    </p>
+
+    <h3>步驟二：由側面自由無外力條件（σ<sub>22</sub> = σ<sub>33</sub> = 0）消除靜水壓力 p</h3>
+    <p>
+      在完全不可壓縮材料中，有一個微妙的物理特性：想像把一塊裝滿水的密封方塊沉入深海，四周水壓均勻擠壓它，它的體積與形狀都不會改變（<span class="m">λ<sub>1</sub> = λ<sub>2</sub> = λ<sub>3</sub> = 1</span>），但內部卻承受著極高的靜水壓力 <span class="m">p</span>！這意味著不可壓縮材料的真實應力 <span class="m">σ<sub>ii</sub></span> 除了由分子鏈變形決定的 <span class="m">μ λ<sub>i</sub><sup>2</sup></span> 之外，還包含一個由外部邊界條件決定的<strong>未知靜水壓力項 <span class="m">−p</span></strong>（在變分學中稱為滿足 <span class="m">J = 1</span> 約束的拉格朗日乘子）：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">σ<sub>11</sub></span> <span class="m-rm">=</span> <span class="m">μ λ<sub>1</sub><sup>2</sup> − p</span><span class="m-rm">,</span>
+        <span style="margin-left:20px;" class="m">σ<sub>22</sub> = σ<sub>33</sub></span> <span class="m-rm">=</span> <span class="m">μ λ<sub>t</sub><sup>2</sup> − p</span>
+      </div>
+      <span class="eq-num">(5.2)</span>
+    </div>
+
+    <p>
+      欲決定此未知靜水壓力 <span class="m">p</span>，需引入橫向自由表面邊界條件：由於矽膠長方體的上下表面（<span class="m">Z = L<sub>z</sub></span>）與前後側面（<span class="m">Y = L<sub>y</sub></span>）皆為<strong>不受外部夾具作用力之自由表面</strong>，其法向真實應力必為零，即 <span class="m">σ<sub>22</sub> = σ<sub>33</sub> = 0</span>。將此邊界條件代入式 (5.2) 第二式，並結合式 (5.1) 的 <span class="m">λ<sub>t</sub><sup>2</sup> = 1/λ<sub>1</sub></span>，可得：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">σ<sub>22</sub></span> <span class="m-rm">=</span> <span class="m">μ λ<sub>t</sub><sup>2</sup> − p</span> <span class="m-rm">= 0</span>
+        <span style="margin:0 10px;">⟹</span>
+        <span class="m">p</span> <span class="m-rm">=</span> <span class="m">μ λ<sub>t</sub><sup>2</sup></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">μ</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+      </div>
+      <span class="eq-num">(5.3)</span>
+    </div>
+
+    <h3>步驟三：代回求得軸向真實應力 σ<sub>11</sub> 與名義應力 P<sub>11</sub></h3>
+    <p>
+      將式 (5.3) 所決定之靜水壓力 <span class="m">p = μ / λ<sub>1</sub></span> 代回式 (5.2) 第一式，立即導出單軸變形的<strong>真實應力（Cauchy Stress）閉合解析公式</strong>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">σ<sub>11</sub></span> <span class="m-rm">=</span> <span class="m">μ λ<sub>1</sub><sup>2</sup> −</span>
+        <div class="frac"><span class="num"><span class="m">μ</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>1</sub><sup>2</sup></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">)</span>
+      </div>
+      <span class="eq-num">(5.4)</span>
+    </div>
+
+    <p>
+      接著再利用第三章式 (3.2) 的面積換算關係 <span class="m">P<sub>11</sub> = (J / λ<sub>1</sub>) σ<sub>11</sub></span>（此處 <span class="m">J = 1</span>，故 <span class="m">P<sub>11</sub> = σ<sub>11</sub> / λ<sub>1</sub></span>），將式 (5.4) 除以 <span class="m">λ<sub>1</sub></span>，立刻得到<strong>名義應力（PK1 Stress）閉合公式</strong>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">P<sub>11</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">σ<sub>11</sub></span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>1</sub></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>1</sub><sup>2</sup></span></span></div>
+        <span class="m-rm">)</span>
+      </div>
+      <span class="eq-num">(5.5)</span>
+    </div>
+
+    <div class="box-derive">
+      <span class="box-title">自我檢核：當變形極微小（λ<sub>1</sub> = 1 + ε，|ε| ≪ 1）時，式 (5.5) 會退化回中學虎克定律嗎？</span>
+      <p style="margin-bottom:0;">
+        讓我們驗證看看！令軸向極小應變為 <span class="m">ε</span>，即 <span class="m">λ<sub>1</sub> = 1 + ε</span>。由泰勒一階近似，<span class="m">(1 + ε)<sup>−2</sup> ≈ 1 − 2ε</span>。代入式 (5.5)：<br>
+        <span class="m">P<sub>11</sub> ≈ μ [ (1 + ε) − (1 − 2ε) ] = 3μ ε</span>。<br>
+        再看式 (4.3)：當 <span class="m">ν = 0.5</span> 時，<span class="m">μ = E / [2(1 + 0.5)] = E / 3</span>，也就是 <strong><span class="m">3μ = E</span></strong>！因此 <span class="m">P<sub>11</sub> ≈ E ε</span>！這證明了非線性超彈性公式在微小變形極限下，與古典線性虎克定律嚴絲合縫地完全相容！
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第六章：可壓縮精確解推導 -->
+  <!-- ===================================================================== -->
+  <section id="sec-comp">
+    <h2>第六章　逐步手算推導（二）：可壓縮 Neo-Hookean 矽膠模型（ν &lt; 0.5）之精確理論解</h2>
+
+    <p>
+      理解了 <span class="m">J = 1</span> 的閉合解後，為什麼我們還需要推導第二組<strong>可壓縮 Neo-Hookean 模型（例如 <span class="m">ν = 0.49</span>）</strong>的理論公式呢？原因有二：第一，真實矽膠的體積模數 <span class="m">K</span> 雖然很大（約剪力模數的 <span class="m-rm">50</span> 至 <span class="m-rm">500</span> 倍），但並非數學上的無窮大，在大幅拉伸時仍會有千分之幾的微小體積膨脹；第二，在標準位移法有限元素程式中，若直接把 <span class="m">ν = 0.5</span> 代入式 (4.3)，分母 <span class="m">(1 − 2ν)</span> 會變成零導致 <span class="m">λ → ∞</span>！因此標準位移有限元素求解器求解的正是式 (4.6) 的可壓縮模型（如 <span class="m">ν = 0.49</span>）。為了將來能用理論解去檢驗有限元素程式到小數點後第 12 位，我們必須把這組可壓縮模型的精確理論解也親手推導出來！
+    </p>
+
+    <h3>步驟一：寫出三個方向的主應力並套用側面自由條件 P<sub>22</sub> = P<sub>33</sub> = 0</h3>
+    <p>
+      回到第四章推導出的應力通式 (4.5)，將 <span class="m">λ<sub>1</sub></span>、<span class="m">λ<sub>2</sub> = λ<sub>3</sub> = λ<sub>t</sub></span> 以及 <span class="m">J = λ<sub>1</sub>λ<sub>t</sub><sup>2</sup></span> 代入，分別寫出軸向應力 <span class="m">P<sub>11</sub></span> 與橫向側面應力 <span class="m">P<sub>22</sub> = P<sub>33</sub></span>：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">P<sub>11</sub></span> <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>1</sub></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">) +</span>
+        <div class="frac"><span class="num"><span class="m">λ</span> <span class="m-rm">ln(</span><span class="m">λ<sub>1</sub> λ<sub>t</sub><sup>2</sup></span><span class="m-rm">)</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+      </div>
+      <span class="eq-num">(6.1)</span>
+    </div>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">P<sub>22</sub> = P<sub>33</sub></span> <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m">λ<sub>t</sub></span></span></div>
+        <span class="m-rm">) +</span>
+        <div class="frac"><span class="num"><span class="m">λ</span> <span class="m-rm">ln(</span><span class="m">λ<sub>1</sub> λ<sub>t</sub><sup>2</sup></span><span class="m-rm">)</span></span><span class="den"><span class="m">λ<sub>t</sub></span></span></div>
+      </div>
+      <span class="eq-num">(6.2)</span>
+    </div>
+
+    <p>
+      同樣地，因為 <span class="m">Y</span> 與 <span class="m">Z</span> 側面自由暴露、不受任何橫向外力，故 <span class="m">P<sub>22</sub> = P<sub>33</sub> = 0</span>！我們令式 (6.2) 等於零，並在等號兩邊同乘以正數 <span class="m">λ<sub>t</sub></span>（把分母消掉），立刻得到決定橫向伸長率 <span class="m">λ<sub>t</sub></span> 的單變數超越代數方程：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">g</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub></span><span class="m-rm">) =</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub><sup>2</sup></span> <span class="m-rm">− 1) +</span>
+        <span class="m">λ</span> <span class="m-rm">ln(</span><span class="m">λ<sub>1</sub> λ<sub>t</sub><sup>2</sup></span><span class="m-rm">) = 0</span>
+      </div>
+      <span class="eq-num">(6.3)</span>
+    </div>
+
+    <p>
+      式 (6.3) 即為可壓縮 Neo-Hookean 模型在單軸載荷下由橫向零面力條件所導出之控制方程 <span class="m">μ(λ<sub>t</sub><sup>2</sup> − 1) + λ ln(λ<sub>1</sub>λ<sub>t</sub><sup>2</sup>) = 0</span>。
+    </p>
+
+    <h3>步驟二：如何用手算牛頓切線法在 3 次迭代內精確解出 λ<sub>t</sub>？</h3>
+    <p>
+      觀察式 (6.3)：未知數 <span class="m">λ<sub>t</sub></span> 同時出現在多項式 <span class="m">λ<sub>t</sub><sup>2</sup></span> 與自然對數 <span class="m">ln(λ<sub>1</sub>λ<sub>t</sub><sup>2</sup>)</span> 裡面，無法只靠加減乘除與開根號移項解出；然而，函數 <span class="m">g(λ<sub>t</sub>)</span> 對 <span class="m">λ<sub>t</sub> &gt; 0</span> 的導數為：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">g'</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub></span><span class="m-rm">) =</span>
+        <div class="frac"><span class="num"><span class="m-rm">d</span><span class="m">g</span></span><span class="den"><span class="m-rm">d</span><span class="m">λ<sub>t</sub></span></span></div>
+        <span class="m-rm">= 2</span><span class="m">μ λ<sub>t</sub></span> <span class="m-rm">+</span>
+        <div class="frac"><span class="num"><span class="m-rm">2</span><span class="m">λ</span></span><span class="den"><span class="m">λ<sub>t</sub></span></span></div>
+        <span class="m-rm">&gt; 0</span>
+      </div>
+      <span class="eq-num">(6.4)</span>
+    </div>
+
+    <p>
+      因為 <span class="m">g'(λ<sub>t</sub>)</span> 恆為正數，代表 <span class="m">g(λ<sub>t</sub>)</span> 是一條嚴格單調遞增的光滑曲線，<strong>保證有且僅有唯一一個正解</strong>！而且我們已經擁有一個極佳的起點——第五章不可壓縮模型的閉合解 <span class="m">λ<sub>t</sub><sup>(0)</sup> = λ<sub>1</sub><sup>−1/2</sup></span>！只要套用單變數牛頓法更新公式：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">λ<sub>t</sub><sup>(k+1)</sup></span> <span class="m-rm">=</span>
+        <span class="m">λ<sub>t</sub><sup>(k)</sup></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m">g</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub><sup>(k)</sup></span><span class="m-rm">)</span></span><span class="den"><span class="m">g'</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub><sup>(k)</sup></span><span class="m-rm">)</span></span></div>
+      </div>
+      <span class="eq-num">(6.5)</span>
+    </div>
+
+    <p>
+      用普通工程計算機按 2 到 3 次，誤差就會瞬間收斂到 <span class="m-rm">10<sup>−15</sup></span> 以下（見下一章完整手算表格）！
+    </p>
+
+    <h3>步驟三：代回化簡軸向應力 P<sub>11</sub> 的對稱代數結構</h3>
+    <p>
+      進一步可將軸向名義應力化簡為精簡形式 <span class="m">P<sub>11</sub> = μ(λ<sub>1</sub> − λ<sub>t</sub><sup>2</sup> / λ<sub>1</sub>)</span>：由式 (6.3) 移項可知，當橫向側面達成零面力平衡時必滿足 <span class="m">λ ln(λ<sub>1</sub>λ<sub>t</sub><sup>2</sup>) = −μ(λ<sub>t</sub><sup>2</sup> − 1)</span>。將此關係直接代入式 (6.1) 第二項分子中：
+    </p>
+
+    <div class="eq-block">
+      <div class="eq-content">
+        <span class="m">P<sub>11</sub></span> <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>1</sub><sup>2</sup></span> <span class="m-rm">− 1)</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">+</span>
+        <div class="frac"><span class="num"><span class="m-rm">−</span><span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>t</sub><sup>2</sup></span> <span class="m-rm">− 1)</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <div class="frac"><span class="num"><span class="m">μ λ<sub>1</sub><sup>2</sup> − μ − μ λ<sub>t</sub><sup>2</sup> + μ</span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">=</span>
+        <span class="m">μ</span><span class="m-rm">(</span><span class="m">λ<sub>1</sub></span> <span class="m-rm">−</span>
+        <div class="frac"><span class="num"><span class="m">λ<sub>t</sub><sup>2</sup></span></span><span class="den"><span class="m">λ<sub>1</sub></span></span></div>
+        <span class="m-rm">)</span>
+      </div>
+      <span class="eq-num">(6.6)</span>
+    </div>
+
+    <p>
+      分子中的 <span class="m">−μ</span> 與 <span class="m">+μ</span> 恰好正負抵消！而且請比對式 (6.6) 與不可壓縮公式 (5.5)：當 <span class="m">ν → 0.5</span> 時，<span class="m">λ<sub>t</sub><sup>2</sup> → 1/λ<sub>1</sub></span>，代入式 (6.6) 就立刻變回 <span class="m">μ(λ<sub>1</sub> − 1/λ<sub>1</sub><sup>2</sup>)</span>！兩套理論在數學結構上達到了完美的統一。
+    </p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第七章：30 x 20 x 10 mm 實作演練範例 -->
+  <!-- ===================================================================== -->
+  <section id="sec-demo">
+    <h2>第七章　實作演練範例：30 × 20 × 10 mm 矽膠長方體拉伸 +40% 完整手算與視覺化驗證</h2>
+
+    <p>
+      完成所有理論推導後，本章將一套具體的工程矽膠試片參數代入上述公式，完整示範每一步的數值手算過程，並於章末附上即時運算視覺化練習器以供對照驗證。
+    </p>
+
+    <h3>7.1 題目設定</h3>
+    <ul>
+      <li><strong>初始幾何尺寸</strong>：長 <span class="m">L<sub>x</sub> = 30.00 mm</span>、寬 <span class="m">L<sub>y</sub> = 20.00 mm</span>、厚 <span class="m">L<sub>z</sub> = 10.00 mm</span>。
+        <ul>
+          <li>初始體積：<span class="m">V<sub>0</sub> = 30 × 20 × 10 = 6000.00 mm³</span>。</li>
+          <li>垂直於 <span class="m">X</span> 軸之初始橫截面積：<span class="m">A<sub>x0</sub> = 20 × 10 = 200.00 mm²</span>。</li>
+        </ul>
+      </li>
+      <li><strong>矽膠材料常數</strong>：楊氏模數 <span class="m">E = 1.8000 MPa</span>（相當於常見 Shore A 40 硬度等級之固化矽膠），柏松比 <span class="m">ν = 0.4900</span>。</li>
+      <li><strong>邊界與載荷條件</strong>：<span class="m">X = 0, Y = 0, Z = 0</span> 三平面為對稱滾支邊界；其餘側面自由無面力（<span class="m">P<sub>22</sub> = P<sub>33</sub> = 0</span>）；於右端面 <span class="m">X = 30 mm</span> 施加軸向拉伸位移 <span class="m">ΔL<sub>x</sub> = +12.00 mm</span>，即軸向主伸長率 <span class="m">λ<sub>1</sub> = (30 + 12) / 30 = 1.4000</span>（拉伸 <span class="m-rm">+40%</span>）。</li>
+    </ul>
+
+    <h3>7.2 第一步：換算 Lamé 材料參數 μ、λ 與體積模數 K</h3>
+    <p>將 <span class="m">E = 1.8 MPa</span>、<span class="m">ν = 0.49</span> 代入式 (4.3)：</p>
+    <ul>
+      <li>剪力模數：<span class="m">μ = 1.8 / [2 × (1 + 0.49)] = 1.8 / 2.98 = <strong>0.604027 MPa</strong></span>。</li>
+      <li>第一 Lamé 參數：<span class="m">λ = (1.8 × 0.49) / [1.49 × (1 − 0.98)] = 0.882 / 0.0298 = <strong>29.597315 MPa</strong></span>。</li>
+      <li>體積模數：<span class="m">K = 1.8 / [3 × (1 − 0.98)] = 1.8 / 0.06 = <strong>30.0000 MPa</strong></span>（約為剪力模數 <span class="m">μ</span> 的 <span class="m-rm">49.7</span> 倍，展現矽膠極強的抗體積壓縮能力）。</li>
+    </ul>
+
+    <h3>7.3 第二步：先以完全不可壓縮公式 (J = 1) 進行快速手算估計</h3>
+    <p>使用第五章閉合公式 (5.1)、(5.4)、(5.5)，取相同剪力模數 <span class="m">μ = 0.604027 MPa</span> 與 <span class="m">λ<sub>1</sub> = 1.40</span>：</p>
+    <ul>
+      <li>橫向伸長率：<span class="m">λ<sub>t</sub><sup>(inc)</sup> = 1 / √1.40 = <strong>0.845154</strong></span>（橫向縮水約 <span class="m-rm">15.48%</span>）。</li>
+      <li>變形後尺寸：<span class="m">l<sub>x</sub> = 42.0000 mm</span>，<span class="m">l<sub>y</sub> = 20 × 0.845154 = 16.9031 mm</span>，<span class="m">l<sub>z</sub> = 10 × 0.845154 = 8.4515 mm</span>。</li>
+      <li>名義應力：<span class="m">P<sub>11</sub><sup>(inc)</sup> = 0.604027 × (1.40 − 1 / 1.40²) = 0.604027 × 0.889796 = <strong>0.537461 MPa</strong></span>。</li>
+      <li>真實應力：<span class="m">σ<sub>11</sub><sup>(inc)</sup> = 0.604027 × (1.40² − 1 / 1.40) = 0.604027 × 1.245714 = <strong>0.752445 MPa</strong></span>。</li>
+    </ul>
+
+    <h3>7.4 第三步：求解可壓縮 Neo-Hookean (ν = 0.49) 精確橫向伸長率 λ<sub>t</sub></h3>
+    <p>
+      以剛才手算出的 <span class="m">λ<sub>t</sub><sup>(0)</sup> = 0.84515425</span> 作為起點，代入第六章式 (6.3)–(6.5) 進行牛頓迭代，下表完整記錄每一次迭代的數值變化：
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>迭代步 k</th>
+          <th class="num-col">橫向伸長率 λ<sub>t</sub><sup>(k)</sup></th>
+          <th class="num-col">體積比 J<sup>(k)</sup> = 1.4(λ<sub>t</sub><sup>(k)</sup>)<sup>2</sup></th>
+          <th class="num-col">側面應力殘差 g(λ<sub>t</sub><sup>(k)</sup>) [MPa]</th>
+          <th class="num-col">切線導數 g'(λ<sub>t</sub><sup>(k)</sup>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>k = 0（不可壓縮初值）</td>
+          <td class="num-col">0.84515425</td>
+          <td class="num-col">1.00000000</td>
+          <td class="num-col">-1.725791 × 10<sup>-1</sup></td>
+          <td class="num-col">71.061614</td>
+        </tr>
+        <tr>
+          <td>k = 1</td>
+          <td class="num-col">0.84758284</td>
+          <td class="num-col">1.00575563</td>
+          <td class="num-col">-2.323794 × 10<sup>-4</sup></td>
+          <td class="num-col">70.863906</td>
+        </tr>
+        <tr>
+          <td>k = 2</td>
+          <td class="num-col">0.84758612</td>
+          <td class="num-col">1.00576343</td>
+          <td class="num-col">-4.236760 × 10<sup>-10</sup></td>
+          <td class="num-col">70.863639</td>
+        </tr>
+        <tr>
+          <td>k = 3（機器精度收斂）</td>
+          <td class="num-col"><strong>0.84758612</strong></td>
+          <td class="num-col"><strong>1.00576343</strong></td>
+          <td class="num-col"><strong>5.745 × 10<sup>-15</sup></strong></td>
+          <td class="num-col">70.863639</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      僅僅經過 <strong>2 到 3 次除法更新</strong>，側面殘差就已降至 <span class="m-rm">10<sup>−15</sup> MPa</span>！收斂後的精確橫向伸長率為 <span class="m">λ<sub>t</sub> = 0.84758612</span>，體積比 <span class="m">J = 1.00576343</span>（代表在大幅拉長 <span class="m-rm">40%</span> 的極端狀態下，矽膠總體積僅微幅膨脹了 <span class="m-rm">0.576%</span>）。
+    </p>
+
+    <h3>7.5 第四步：計算最終變形尺寸、應力、總拉力與總應變能</h3>
+    <ol>
+      <li>
+        <strong>變形後三軸幾何尺寸與角點最大位移</strong>：
+        <ul>
+          <li>長度：<span class="m">l<sub>x</sub> = 1.400000 × 30.0 = <strong>42.0000 mm</strong></span>（伸長 <span class="m">ΔL<sub>x</sub> = +12.0000 mm</span>）</li>
+          <li>寬度：<span class="m">l<sub>y</sub> = 0.84758612 × 20.0 = <strong>16.9517 mm</strong></span>（收縮 <span class="m">ΔL<sub>y</sub> = −3.0483 mm</span>）</li>
+          <li>厚度：<span class="m">l<sub>z</sub> = 0.84758612 × 10.0 = <strong>8.4759 mm</strong></span>（收縮 <span class="m">ΔL<sub>z</sub> = −1.5241 mm</span>）</li>
+          <li>變形後體積：<span class="m">V = 42.0000 × 16.9517 × 8.4759 = <strong>6034.58 mm³</strong></span></li>
+          <li>遠端角點 <span class="m">(30, 20, 10)</span> 位移大小：<span class="m">‖<span class="m-vec">u</span>‖<sub>max</sub> = √(12.0000² + (−3.0483)² + (−1.5241)²) = <strong>12.4746 mm</strong></span></li>
+        </ul>
+      </li>
+      <li>
+        <strong>名義應力 P<sub>11</sub> 與真實應力 σ<sub>11</sub></strong>：
+        <ul>
+          <li>代入式 (6.6)：<span class="m">P<sub>11</sub> = 0.604027 × (1.40 − 0.84758612² / 1.40) = 0.604027 × 0.886855 = <strong>0.535684 MPa</strong></span></li>
+          <li>代入式 (3.2)：<span class="m">σ<sub>11</sub> = (1.40 / 1.00576343) × 0.535684 = <strong>0.745661 MPa</strong></span>（真實應力比名義應力高出 <span class="m-rm">39.2%</span>！）</li>
+        </ul>
+      </li>
+      <li>
+        <strong>軸向總拉力雙重獨立驗算（Lagrangian vs. Eulerian）</strong>：
+        <ul>
+          <li>用初始面積算：<span class="m">F<sub>x</sub> = P<sub>11</sub> × A<sub>x0</sub> = 0.535684 MPa × 200.00 mm² = <strong>107.1369 N</strong></span>（約等於懸掛 <span class="m-rm">10.92</span> 公斤重物）。</li>
+          <li>用縮水後真實面積算：<span class="m">A<sub>x</sub> = 16.9517 × 8.4759 = 143.6805 mm²</span>，<span class="m">F<sub>x</sub> = σ<sub>11</sub> × A<sub>x</sub> = 0.745661 × 143.6805 = <strong>107.1369 N</strong></span>（兩者差值小於 <span class="m-rm">1.5 × 10<sup>−14</sup> N</span>，完全吻合！）。</li>
+        </ul>
+      </li>
+      <li>
+        <strong>儲存於矽膠體內的彈性能量</strong>：
+        <ul>
+          <li>第一不變量：<span class="m">I<sub>1</sub> = 1.40² + 2 × (0.84758612)² = 1.96 + 1.436805 = 3.396805</span>。</li>
+          <li>應變能密度（式 4.2）：<span class="m">Ψ = 0.5 × 0.604027 × (3.396805 − 3) − 0.604027 × ln(1.00576343) + 0.5 × 29.597315 × [ln(1.00576343)]² = 0.119840 − 0.003471 + 0.000489 = <strong>0.116858 MPa (mJ/mm³)</strong></span>。</li>
+          <li>整塊矽膠總彈性位能：<span class="m">U = Ψ × V<sub>0</sub> = 0.116858 × 6000.00 = <strong>701.15 mJ</strong> (0.7011 J)</span>。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <!-- 互動式實作演練視覺化器 -->
+    <div class="demo-panel" id="interactive-demo">
+      <h3 style="margin-top:0;">7.6 互動式理論解計算與幾何視覺化實驗台（預設鎖定上述範例參數）</h3>
+      <p style="font-size:0.92rem; color:#475569; margin-bottom:16px;">
+        下方實驗台直接於瀏覽器內執行第六章推導之精確牛頓法理論方程（針對 30 × 20 × 10 mm 矽膠體）。可自由拖曳滑桿觀察單軸壓縮（λ<sub>1</sub> &lt; 1）與大幅拉伸（λ<sub>1</sub> &gt; 1）時的三維腰身收縮膨脹與非線性應力曲線變化。
+      </p>
+
+      <div class="demo-controls">
+        <div class="ctrl-group">
+          <label><span>軸向主伸長率 λ₁</span><span id="lbl-l1">1.40 (+40%)</span></label>
+          <input type="range" id="inp-l1" min="0.65" max="2.00" step="0.01" value="1.40">
+        </div>
+        <div class="ctrl-group">
+          <label><span>矽膠楊氏模數 E [MPa]</span><span id="lbl-E">1.80 MPa</span></label>
+          <input type="range" id="inp-E" min="0.50" max="5.00" step="0.10" value="1.80">
+        </div>
+        <div class="ctrl-group">
+          <label><span>柏松比 ν [-]</span><span id="lbl-nu">0.490</span></label>
+          <input type="range" id="inp-nu" min="0.300" max="0.498" step="0.002" value="0.490">
+        </div>
+        <button type="button" class="btn-reset" id="btn-reset">重設為標準範例 (λ₁=1.40)</button>
+      </div>
+
+      <div class="demo-metrics">
+        <div class="metric-card">
+          <span class="m-label">變形後尺寸 l_x × l_y × l_z</span>
+          <span class="m-val" id="val-dims">42.00 × 16.95 × 8.48 mm</span>
+        </div>
+        <div class="metric-card">
+          <span class="m-label">橫向伸長率 λ_t / 體積比 J</span>
+          <span class="m-val" id="val-lt-j">0.8476 / 1.0058</span>
+        </div>
+        <div class="metric-card">
+          <span class="m-label">名義應力 P₁₁ / 真實應力 σ₁₁</span>
+          <span class="m-val" id="val-stress">0.5357 / 0.7457 MPa</span>
+        </div>
+        <div class="metric-card">
+          <span class="m-label">軸向總載荷 F_x / 總應變能 U</span>
+          <span class="m-val" id="val-force">107.14 N / 701.1 mJ</span>
+        </div>
+      </div>
+
+      <div class="demo-canvases">
+        <div class="canvas-card">
+          <h4>三維等角投影：未變形紅虛線框 (30×20×10) vs 變形後矽膠網格</h4>
+          <canvas id="cv-3d" width="440" height="310"></canvas>
+        </div>
+        <div class="canvas-card">
+          <h4>超彈性單軸應力—伸長率理論曲線（實線 σ₁₁、綠線 P₁₁、灰虛線虎克定律）</h4>
+          <canvas id="cv-curve" width="440" height="310"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 第八章：邁向 FEM 總結 -->
+  <!-- ===================================================================== -->
+  <section id="sec-fem-bridge">
+    <h2>第八章　總結對照：理論解析解在有限元素法（FEM）數值驗證中的核心定位</h2>
+
+    <p>
+      回顧全文，我們從一塊畫有 <span class="m-rm">5 mm</span> 方格的 <span class="m-rm">30 × 20 × 10 mm</span> 矽膠塊出發，將最初看似抽象的每一條連續介質力學公式還原為清晰的物理因果鏈。下表彙整了本講推導之核心公式體系：
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>物理環節</th>
+          <th>核心數學表示式</th>
+          <th>直觀物理意義</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>運動學映射</td>
+          <td><span class="m"><b>x</b>(<b>X</b>) = [λ<sub>1</sub>X, λ<sub>t</sub>Y, λ<sub>t</sub>Z]<sup>T</sup></span>，<span class="m"><b>F</b> = <span class="m-rm">diag</span>(λ<sub>1</sub>, λ<sub>t</sub>, λ<sub>t</sub>)</span></td>
+          <td>每個物質點沿軸向放大 λ<sub>1</sub> 倍、橫向縮放 λ<sub>t</sub> 倍</td>
+        </tr>
+        <tr>
+          <td>體積變化率</td>
+          <td><span class="m">J = <span class="m-rm">det</span>(<b>F</b>) = λ<sub>1</sub>λ<sub>t</sub><sup>2</sup> = V / V<sub>0</sub></span></td>
+          <td>微小方塊變形後與變形前的體積比值（不可壓縮時 J = 1）</td>
+        </tr>
+        <tr>
+          <td>平衡微分方程</td>
+          <td><span class="m">∇<sub>X</sub> · <b>P</b> = <b>0</b></span></td>
+          <td>均勻變形下應力處處為常數，空間偏導數自動恆等於零</td>
+        </tr>
+        <tr>
+          <td>超彈性應變能</td>
+          <td><span class="m">Ψ = ½μ(I<sub>1</sub> − 3) − μ <span class="m-rm">ln</span> J + ½λ(<span class="m-rm">ln</span> J)<sup>2</sup></span></td>
+          <td>高分子鏈拉伸形變儲能 + 自然態零應力修正 + 體積壓縮懲罰能</td>
+        </tr>
+        <tr>
+          <td>不可壓縮閉合解</td>
+          <td><span class="m">λ<sub>t</sub> = λ<sub>1</sub><sup>−1/2</sup></span>，<span class="m">P<sub>11</sub> = μ(λ<sub>1</sub> − λ<sub>1</sub><sup>−2</sup>)</span>，<span class="m">σ<sub>11</sub> = μ(λ<sub>1</sub><sup>2</sup> − λ<sub>1</sub><sup>−1</sup>)</span></td>
+          <td>嚴格體積守恆下無需迭代之純紙筆代數公式</td>
+        </tr>
+        <tr>
+          <td>可壓縮精確解</td>
+          <td><span class="m">μ(λ<sub>t</sub><sup>2</sup> − 1) + λ <span class="m-rm">ln</span>(λ<sub>1</sub>λ<sub>t</sub><sup>2</sup>) = 0</span>，<span class="m">P<sub>11</sub> = μ(λ<sub>1</sub> − λ<sub>t</sub><sup>2</sup>/λ<sub>1</sub>)</span></td>
+          <td>由側面自由零面力條件決定精確橫向收縮率與軸向應力</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      最後值得思考的是：<strong>既然我們已經能用手算把這塊矽膠長方體算得如此精確，為什麼工程界還需要有限元素法（FEM）？而這組手算解對有限元素法又有什麼無可取代的價值？</strong>
+    </p>
+    <p>
+      正如第二章圖 2.1 所示，只要把邊界條件從「光滑滾支」改成「端面強力膠黏死固支」，或是把長方體挖一個圓孔、改成複雜的矽膠按鍵與密封圈幾何形狀，變形梯度 <span class="m-vec">F</span>(<span class="m-vec">X</span>) 就會隨空間位置劇烈變化，平衡偏微分方程 <span class="m">∇<sub>X</sub> · <span class="m-vec">P</span> = <span class="m-vec">0</span></span> 再也無法靠紙筆直接積分求解。那時，我們就必須把 <span class="m-rm">30 × 20 × 10 mm</span> 的矽膠體切分成數百個微小的六面體或四面體單元，組裝離散內力殘差向量 <span class="m-vec">R</span>(<span class="m-vec">U</span>) 與切線剛度矩陣 <span class="m-vec">K</span><sub><span class="m">T</span></sub>，交由電腦進行牛頓迭代求解。
+    </p>
+    <p>
+      然而，在建構任何三維非線性有限元素求解器時，凡形函數空間導數、高斯積分權重或應力切線剛度張量存在任何符號或係數誤差，數值解皆會偏離物理真解。此時，<strong>本章所推導之「滾支邊界單軸大變形精確理論解」即為檢驗三維超彈性有限元素程式正確性的黃金試金石（Analytical Patch Test）</strong>——一個推導與實作完全無誤的三維有限元素求解器，在施加相同滾支邊界與 <span class="m">λ<sub>1</sub> = 1.40</span> 位移載荷時，無論網格劃分粗細如何，其求得之節點位移、名義應力 <span class="m">P<sub>11</sub> = 0.535684 MPa</span> 與端面總反力 <span class="m">F<sub>x</sub> = 107.1369 N</span>，皆須與本章推導所得之理論解析數值精確吻合至機器浮點數精度。
+    </p>
+  </section>
+
+  <footer class="chapter-footer">
+    超彈性體連續介質力學理論與數值方法基礎講義 · 獨立學術技術文件
+  </footer>
+
+</article>
+
+<script>
+(function () {
+  "use strict";
+
+  var LX = 30.0, LY = 20.0, LZ = 10.0;
+  var inpL1 = document.getElementById("inp-l1");
+  var inpE  = document.getElementById("inp-E");
+  var inpNu = document.getElementById("inp-nu");
+  var btnReset = document.getElementById("btn-reset");
+
+  var lblL1 = document.getElementById("lbl-l1");
+  var lblE  = document.getElementById("lbl-E");
+  var lblNu = document.getElementById("lbl-nu");
+
+  var valDims   = document.getElementById("val-dims");
+  var valLtJ    = document.getElementById("val-lt-j");
+  var valStress = document.getElementById("val-stress");
+  var valForce  = document.getElementById("val-force");
+
+  var cv3d    = document.getElementById("cv-3d");
+  var cvCurve = document.getElementById("cv-curve");
+
+  function solveCompNeoHookean(l1, E, nu) {
+    var mu = E / (2.0 * (1.0 + nu));
+    var lam = (E * nu) / ((1.0 + nu) * (1.0 - 2.0 * nu));
+    var lt = 1.0 / Math.sqrt(l1);
+    for (var k = 0; k < 30; k++) {
+      var J = l1 * lt * lt;
+      var g = mu * (lt * lt - 1.0) + lam * Math.log(J);
+      if (Math.abs(g) < 1e-14) break;
+      var gp = 2.0 * mu * lt + (2.0 * lam) / lt;
+      lt = Math.max(1e-6, lt - g / gp);
+    }
+    var Jf = l1 * lt * lt;
+    var I1 = l1 * l1 + 2.0 * lt * lt;
+    var psi = 0.5 * mu * (I1 - 3.0) - mu * Math.log(Jf) + 0.5 * lam * Math.pow(Math.log(Jf), 2);
+    var P11 = mu * (l1 - (lt * lt) / l1);
+    var sig11 = (l1 / Jf) * P11;
+    return { mu: mu, lam: lam, l1: l1, lt: lt, J: Jf, psi: psi, P11: P11, sig11: sig11 };
+  }
+
+  function viridisColor(t) {
+    t = Math.max(0, Math.min(1, t));
+    var r = Math.round(68 + t * (253 - 68));
+    var g = Math.round(1 + t * (231 - 1));
+    var b = Math.round(84 + (t < 0.5 ? t * 2 * (140 - 84) : (1 - (t - 0.5) * 2) * (140 - 37)));
+    return "rgba(" + r + "," + g + "," + b + ",0.86)";
+  }
+
+  function draw3DBlock(state) {
+    var ctx = cv3d.getContext("2d");
+    var W = cv3d.width, H = cv3d.height;
+    ctx.clearRect(0, 0, W, H);
+
+    var lxDef = LX * state.l1;
+    var lyDef = LY * state.lt;
+    var lzDef = LZ * state.lt;
+
+    var scale = 5.4;
+    var ox = 128, oy = 218;
+
+    function proj(x, y, z) {
+      var px = ox + scale * (0.86 * x - 0.52 * y);
+      var py = oy + scale * (0.26 * x + 0.36 * y - 0.92 * z);
+      return [px, py];
+    }
+
+    // 繪製三條座標軸輔助線
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    var o0 = proj(0, 0, 0), axX = proj(62, 0, 0), axY = proj(0, 28, 0), axZ = proj(0, 0, 18);
+    ctx.beginPath();
+    ctx.moveTo(o0[0], o0[1]); ctx.lineTo(axX[0], axX[1]);
+    ctx.moveTo(o0[0], o0[1]); ctx.lineTo(axY[0], axY[1]);
+    ctx.moveTo(o0[0], o0[1]); ctx.lineTo(axZ[0], axZ[1]);
+    ctx.stroke();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "12px 'Microsoft JhengHei', sans-serif";
+    ctx.fillText("X", axX[0] + 4, axX[1] + 4);
+    ctx.fillText("Y", axY[0] - 12, axY[1] + 10);
+    ctx.fillText("Z", axZ[0] - 4, axZ[1] - 6);
+
+    var maxDisp = Math.sqrt(
+      Math.pow(lxDef - LX, 2) + Math.pow(lyDef - LY, 2) + Math.pow(lzDef - LZ, 2)
+    );
+    if (maxDisp < 1e-6) maxDisp = 1.0;
+
+    var nx = 6, ny = 4, nz = 2;
+
+    function drawQuad(ptsRef) {
+      var cx = 0, cy = 0, cz = 0;
+      var p2d = [];
+      for (var i = 0; i < 4; i++) {
+        var X = ptsRef[i][0], Y = ptsRef[i][1], Z = ptsRef[i][2];
+        var x = X * state.l1, y = Y * state.lt, z = Z * state.lt;
+        cx += (x - X) * 0.25;
+        cy += (y - Y) * 0.25;
+        cz += (z - Z) * 0.25;
+        p2d.push(proj(x, y, z));
+      }
+      var dMag = Math.sqrt(cx * cx + cy * cy + cz * cz);
+      ctx.fillStyle = viridisColor(dMag / maxDisp);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(p2d[0][0], p2d[0][1]);
+      for (var k = 1; k < 4; k++) ctx.lineTo(p2d[k][0], p2d[k][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 可見三個主表面：頂面 Z = LZ、前側面 Y = LY、右端面 X = LX
+    var i, j;
+    // 1. 頂面 Z = LZ
+    for (i = 0; i < nx; i++) {
+      for (j = 0; j < ny; j++) {
+        var x0 = (LX * i) / nx, x1 = (LX * (i + 1)) / nx;
+        var y0 = (LY * j) / ny, y1 = (LY * (j + 1)) / ny;
+        drawQuad([[x0, y0, LZ], [x1, y0, LZ], [x1, y1, LZ], [x0, y1, LZ]]);
+      }
+    }
+    // 2. 前側面 Y = LY
+    for (i = 0; i < nx; i++) {
+      for (j = 0; j < nz; j++) {
+        var fx0 = (LX * i) / nx, fx1 = (LX * (i + 1)) / nx;
+        var fz0 = (LZ * j) / nz, fz1 = (LZ * (j + 1)) / nz;
+        drawQuad([[fx0, LY, fz0], [fx1, LY, fz0], [fx1, LY, fz1], [fx0, LY, fz1]]);
+      }
+    }
+    // 3. 右端載荷面 X = LX
+    for (i = 0; i < ny; i++) {
+      for (j = 0; j < nz; j++) {
+        var ry0 = (LY * i) / ny, ry1 = (LY * (i + 1)) / ny;
+        var rz0 = (LZ * j) / nz, rz1 = (LZ * (j + 1)) / nz;
+        drawQuad([[LX, ry0, rz0], [LX, ry1, rz0], [LX, ry1, rz1], [LX, ry0, rz1]]);
+      }
+    }
+
+    // 繪製未變形 30 x 20 x 10 紅色虛線參考外框
+    var c = [
+      proj(0, 0, 0), proj(LX, 0, 0), proj(LX, LY, 0), proj(0, LY, 0),
+      proj(0, 0, LZ), proj(LX, 0, LZ), proj(LX, LY, LZ), proj(0, LY, LZ)
+    ];
+    var edges = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ];
+    ctx.save();
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (var e = 0; e < edges.length; e++) {
+      var a = c[edges[e][0]], b = c[edges[e][1]];
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 色階圖例說明
+    ctx.fillStyle = "#334155";
+    ctx.font = "11.5px 'Microsoft JhengHei', sans-serif";
+    ctx.fillText("色階：位移 0 mm (深紫) → 最大角點位移 " + maxDisp.toFixed(2) + " mm (亮黃)", 14, H - 12);
+  }
+
+  function drawStressCurve(state, E, nu) {
+    var ctx = cvCurve.getContext("2d");
+    var W = cvCurve.width, H = cvCurve.height;
+    ctx.clearRect(0, 0, W, H);
+
+    var padL = 52, padR = 18, padT = 18, padB = 38;
+    var pw = W - padL - padR, ph = H - padT - padB;
+
+    var lMin = 0.65, lMax = 2.00;
+    var N = 90;
+    var pts = [];
+    var sMin = -0.5, sMax = 1.0;
+
+    for (var i = 0; i <= N; i++) {
+      var lv = lMin + ((lMax - lMin) * i) / N;
+      var st = solveCompNeoHookean(lv, E, nu);
+      var sLin = E * (lv - 1.0);
+      pts.push({ l: lv, sig: st.sig11, P: st.P11, lin: sLin });
+      sMin = Math.min(sMin, st.sig11, st.P11, sLin);
+      sMax = Math.max(sMax, st.sig11, st.P11, sLin);
+    }
+    var margin = 0.1 * (sMax - sMin);
+    sMin -= margin;
+    sMax += margin;
+
+    function mapX(l) { return padL + ((l - lMin) / (lMax - lMin)) * pw; }
+    function mapY(s) { return padT + (1.0 - (s - sMin) / (sMax - sMin)) * ph; }
+
+    // 座標網格
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var gx = 0.8; gx <= 2.01; gx += 0.2) {
+      var xp = mapX(gx);
+      ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph);
+    }
+    for (var k = 0; k <= 5; k++) {
+      var yp = padT + (ph * k) / 5;
+      ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp);
+    }
+    ctx.stroke();
+
+    // 零應力基準線
+    if (sMin < 0 && sMax > 0) {
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(padL, mapY(0)); ctx.lineTo(padL + pw, mapY(0));
+      ctx.stroke();
+    }
+
+    // 邊框
+    ctx.strokeStyle = "#475569";
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    // 線性虎克虛線
+    ctx.save();
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) {
+      if (i === 0) ctx.moveTo(mapX(pts[i].l), mapY(pts[i].lin));
+      else ctx.lineTo(mapX(pts[i].l), mapY(pts[i].lin));
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 名義應力 P11 (綠線)
+    ctx.strokeStyle = "#059669";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) {
+      if (i === 0) ctx.moveTo(mapX(pts[i].l), mapY(pts[i].P));
+      else ctx.lineTo(mapX(pts[i].l), mapY(pts[i].P));
+    }
+    ctx.stroke();
+
+    // 真實應力 sigma11 (藍線)
+    ctx.strokeStyle = "#1d4ed8";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) {
+      if (i === 0) ctx.moveTo(mapX(pts[i].l), mapY(pts[i].sig));
+      else ctx.lineTo(mapX(pts[i].l), mapY(pts[i].sig));
+    }
+    ctx.stroke();
+
+    // 當前工作點垂直標線與圓點
+    var cx = mapX(state.l1);
+    ctx.save();
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.beginPath(); ctx.arc(cx, mapY(state.sig11), 4.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#059669";
+    ctx.beginPath(); ctx.arc(cx, mapY(state.P11), 4.8, 0, Math.PI * 2); ctx.fill();
+
+    // 軸刻度文字
+    ctx.fillStyle = "#334155";
+    ctx.font = "11px 'Microsoft JhengHei', sans-serif";
+    ctx.textAlign = "center";
+    for (gx = 0.8; gx <= 2.01; gx += 0.2) {
+      ctx.fillText(gx.toFixed(1), mapX(gx), padT + ph + 15);
+    }
+    ctx.fillText("軸向主伸長率 λ₁ [-]", padL + pw / 2, H - 6);
+
+    ctx.textAlign = "right";
+    for (k = 0; k <= 5; k++) {
+      var sv = sMax - ((sMax - sMin) * k) / 5;
+      ctx.fillText(sv.toFixed(2), padL - 6, padT + (ph * k) / 5 + 4);
+    }
+
+    // 圖例小標示
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1d4ed8"; ctx.fillText("● 真實應力 σ₁₁ [MPa]", padL + 10, padT + 16);
+    ctx.fillStyle = "#059669"; ctx.fillText("● 名義應力 P₁₁ [MPa]", padL + 10, padT + 32);
+    ctx.fillStyle = "#64748b"; ctx.fillText("--- 線性虎克 E(λ₁-1)", padL + 10, padT + 48);
+  }
+
+  function updateAll() {
+    var l1 = parseFloat(inpL1.value);
+    var E  = parseFloat(inpE.value);
+    var nu = parseFloat(inpNu.value);
+
+    var pct = ((l1 - 1.0) * 100).toFixed(0);
+    var sign = l1 >= 1.0 ? "+" : "";
+    lblL1.textContent = l1.toFixed(2) + " (" + sign + pct + "%)";
+    lblE.textContent  = E.toFixed(2) + " MPa";
+    lblNu.textContent = nu.toFixed(3);
+
+    var st = solveCompNeoHookean(l1, E, nu);
+    var lxD = LX * st.l1, lyD = LY * st.lt, lzD = LZ * st.lt;
+    var Fx = st.P11 * (LY * LZ);
+    var U  = st.psi * (LX * LY * LZ);
+
+    valDims.textContent   = lxD.toFixed(2) + " × " + lyD.toFixed(2) + " × " + lzD.toFixed(2) + " mm";
+    valLtJ.textContent    = st.lt.toFixed(4) + " / " + st.J.toFixed(4);
+    valStress.textContent = st.P11.toFixed(4) + " / " + st.sig11.toFixed(4) + " MPa";
+    valForce.textContent  = Fx.toFixed(2) + " N / " + U.toFixed(1) + " mJ";
+
+    draw3DBlock(st);
+    drawStressCurve(st, E, nu);
+  }
+
+  inpL1.addEventListener("input", updateAll);
+  inpE.addEventListener("input", updateAll);
+  inpNu.addEventListener("input", updateAll);
+  btnReset.addEventListener("click", function () {
+    inpL1.value = "1.40";
+    inpE.value  = "1.80";
+    inpNu.value = "0.490";
+    updateAll();
+  });
+
+  updateAll();
+})();
+</script>
+</body>
+</html>

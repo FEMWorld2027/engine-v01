@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幾何光學系統整體傳遞計算方案之理論推導、數值實證與工程權衡</title>
+
+<style>
+    :root {
+      --bg-page: #f5f7fa;
+      --bg-paper: #ffffff;
+      --bg-sidebar: #eef2f7;
+      --ink-main: #1e293b;
+      --ink-muted: #475569;
+      --ink-heading: #0f2942;
+      --accent-primary: #1d4e89;
+      --accent-secondary: #0f766e;
+      --accent-warm: #b45309;
+      --accent-red: #b91c1c;
+      --accent-purple: #6d28d9;
+      --border-light: #dce3ec;
+      --border-strong: #cbd5e1;
+      --box-analogy-bg: #fffbeb;
+      --box-analogy-border: #d97706;
+      --box-derivation-bg: #f8fafc;
+      --box-derivation-border: #1d4e89;
+      --box-example-bg: #f0fdfa;
+      --box-example-border: #0f766e;
+      --box-warn-bg: #fef2f2;
+      --box-warn-border: #dc2626;
+      --shadow-card: 0 6px 24px rgba(15, 41, 66, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.88;
+      font-size: 16px;
+    }
+
+    .page-layout {
+      display: grid;
+      grid-template-columns: 285px minmax(0, 1fr);
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* 左側固定目錄欄 */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-light);
+      padding: 28px 20px 40px 20px;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    .sidebar-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-heading);
+      border-bottom: 2px solid var(--accent-primary);
+      padding-bottom: 8px;
+      margin: 0 0 14px 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    .toc-list li {
+      margin-bottom: 5px;
+    }
+
+    .toc-list a {
+      display: block;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background-color: #dde5f0;
+      color: var(--accent-primary);
+    }
+
+    .toc-chapter {
+      font-weight: 700;
+      color: var(--ink-heading) !important;
+      margin-top: 8px;
+    }
+
+    .toc-sub {
+      padding-left: 18px !important;
+      font-size: 0.82rem;
+    }
+
+    /* 右側正文 */
+    .content-wrapper {
+      padding: 36px 44px 76px 44px;
+    }
+
+    .paper {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      padding: 52px 60px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1040px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .content-wrapper {
+        padding: 20px 14px 48px 14px;
+      }
+      .paper {
+        padding: 28px 22px;
+      }
+    }
+
+    /* 封面標題區 */
+    .doc-header {
+      border-bottom: 3px double var(--accent-primary);
+      padding-bottom: 26px;
+      margin-bottom: 36px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: #e6f0fc;
+      padding: 4px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 2.02rem;
+      line-height: 1.34;
+      color: var(--ink-heading);
+      font-weight: 800;
+    }
+
+    .doc-subtitle {
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+      margin: 0 0 18px 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    .abstract-box {
+      background-color: #f4f7fb;
+      border-left: 4px solid var(--accent-primary);
+      padding: 18px 22px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.95rem;
+      color: #243447;
+    }
+
+    .abstract-box strong {
+      color: var(--ink-heading);
+    }
+
+    h2 {
+      margin: 50px 0 18px 0;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--border-light);
+      font-size: 1.48rem;
+      color: var(--ink-heading);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 32px 0 12px 0;
+      font-size: 1.18rem;
+      color: var(--accent-primary);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+    }
+
+    h4 {
+      margin: 22px 0 8px 0;
+      font-size: 1.02rem;
+      color: var(--ink-heading);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 16px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 18px 0;
+      padding-left: 26px;
+    }
+
+    li {
+      margin-bottom: 7px;
+      text-align: justify;
+    }
+
+    /* 功能盒 */
+    .callout {
+      margin: 24px 0;
+      padding: 18px 22px;
+      border-radius: 0 8px 8px 0;
+      border-left: 5px solid;
+    }
+
+    .callout-title {
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 0 0 10px 0;
+    }
+
+    .callout-derivation {
+      background-color: var(--box-derivation-bg);
+      border-left-color: var(--box-derivation-border);
+      border-top: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .callout-derivation .callout-title {
+      color: var(--accent-primary);
+    }
+
+    .callout-analogy {
+      background-color: var(--box-analogy-bg);
+      border-left-color: var(--box-analogy-border);
+    }
+
+    .callout-analogy .callout-title {
+      color: var(--accent-warm);
+    }
+
+    .callout-example {
+      background-color: var(--box-example-bg);
+      border-left-color: var(--box-example-border);
+    }
+
+    .callout-example .callout-title {
+      color: var(--accent-secondary);
+    }
+
+    .callout-warn {
+      background-color: var(--box-warn-bg);
+      border-left-color: var(--box-warn-border);
+    }
+
+    .callout-warn .callout-title {
+      color: var(--accent-red);
+    }
+
+    /* 公式容器 */
+    .key-equation {
+      background-color: #eef4fc;
+      border: 1px solid #bfd5ef;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+
+    .math-block {
+      overflow-x: auto;
+      padding: 6px 2px;
+      margin: 10px 0;
+    }
+
+    /* 表格樣式 */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 22px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    thead th {
+      background-color: #163a63;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid #163a63;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border: 1px solid var(--border-light);
+      vertical-align: top;
+      line-height: 1.65;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    .tag-good {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-mid {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-bad {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* 圖表容器 */
+    .figure-card {
+      margin: 28px 0;
+      padding: 20px 18px 16px 18px;
+      background-color: #fbfcfe;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .figure-card svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      margin-top: 12px;
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      text-align: left;
+      line-height: 1.65;
+    }
+
+    .figure-caption strong {
+      color: var(--ink-heading);
+    }
+
+    /* 雙欄優缺點卡片 */
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 22px 0;
+    }
+
+    @media (max-width: 720px) {
+      .pros-cons {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pc-card {
+      padding: 16px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      font-size: 0.94rem;
+    }
+
+    .pc-pros {
+      background-color: #f0fdf4;
+      border-top: 4px solid #16a34a;
+    }
+
+    .pc-cons {
+      background-color: #fef2f2;
+      border-top: 4px solid #dc2626;
+    }
+
+    .pc-card h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+
+    .pc-pros h4 {
+      color: #166534;
+    }
+
+    .pc-cons h4 {
+      color: #991b1b;
+    }
+
+    .pc-card ul {
+      margin-bottom: 0;
+      padding-left: 20px;
+    }
+
+    .footnote {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-strong);
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+  </style>
+<style>
+  /* 數學排版系統（純離線高精度印刷級數學式） */
+  .m {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .m-rm {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-style: normal;
+  }
+
+  .m-vec {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  .eq-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-formula);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+
+  .eq-content {
+    margin: 0 auto;
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.14rem;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .eq-num {
+    font-family: "STIX Two Math", "Times New Roman", serif;
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    margin-left: 16px;
+    flex-shrink: 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.25;
+  }
+
+  .frac > .num {
+    border-bottom: 1.3px solid #0f172a;
+    padding: 0 5px 2px;
+    text-align: center;
+  }
+
+  .frac > .den {
+    padding: 2px 5px 0;
+    text-align: center;
+  }
+
+  .mat-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+
+  .mat-bracket-l {
+    border-left: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-right: 3px;
+  }
+
+  .mat-bracket-r {
+    border-right: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-left: 3px;
+  }
+
+  .mat-grid {
+    display: inline-grid;
+    gap: 4px 14px;
+    padding: 4px 6px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .mat-grid.cols-1 { grid-template-columns: auto; }
+  .mat-grid.cols-3 { grid-template-columns: repeat(3, auto); }
+
+
+  /* 數學排版擴充元件（延伸 01／05 純離線數學排版系統，無需網路與腳本） */
+  .eq-content.m-display { display: block; text-align: center; margin: 2px 0; }
+  .m sub, .m sup { line-height: 0; }
+  .m-bi { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif; font-weight: 700; font-style: italic; }
+  .m-tx { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-style: normal; }
+  .m-txb { font-weight: 700; }
+  .m-txi { font-style: italic; }
+  .m-sf { font-family: Arial, Helvetica, sans-serif; font-style: normal; }
+  .m-tt { font-family: Consolas, "Courier New", monospace; font-style: normal; }
+  .m-op-name { font-style: normal; }
+  .m-sp1 { display: inline-block; width: 0.17em; }
+  .m-sp2 { display: inline-block; width: 0.22em; }
+  .m-sp3 { display: inline-block; width: 0.28em; }
+  .m-sp4 { display: inline-block; width: 1em; }
+  .m-sp5 { display: inline-block; width: 2em; }
+  .m-spn { display: inline-block; margin-left: -0.17em; }
+  .frac.frac-t { font-size: 0.84em; margin: 0 2px; }
+  .frac.m-binom > .num { border-bottom: none; }
+  .m-ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.72em; line-height: 1.05; margin-left: 0.06em; text-align: left; }
+  .m-ss-u, .m-ss-l { display: block; }
+  .m-bigop { font-size: 1.55em; line-height: 1; vertical-align: -0.18em; font-style: normal; }
+  .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.12em; line-height: 1.1; }
+  .m-lim-u, .m-lim-l { font-size: 0.72em; white-space: nowrap; }
+  .m-lim-s > .m-bigop { vertical-align: 0; }
+  .m-sqrt { display: inline-flex; align-items: stretch; line-height: 1.2; }
+  .m-sqrt.m-sqrt-t { vertical-align: middle; }
+  .m-sqrt-s { display: flex; align-items: flex-end; font-style: normal; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+  .m-sqrt-sv { display: block; width: 0.62em; flex: none; position: relative; }
+  .m-sqrt-g { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .m-sqrt-t > .m-sqrt-b { margin-top: 0; padding-top: 0.12em; }
+  .m-sqrt-b { border-top: 1.2px solid currentColor; padding: 0.06em 0.12em 0 0.04em; margin-top: 0.08em; }
+  .m-sqrt-i { font-size: 0.62em; align-self: flex-start; margin-right: -0.35em; padding-top: 0.15em; }
+  .m-fence { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.06em; }
+  .m-fb { display: block; }
+  .m-d { flex: none; }
+  .m-dp-l { width: 0.3em; border-left: 1.4px solid currentColor; border-radius: 100% 0 0 100% / 50% 0 0 50%; margin: 0.04em 0.04em 0.04em 0.06em; }
+  .m-dp-r { width: 0.3em; border-right: 1.4px solid currentColor; border-radius: 0 100% 100% 0 / 0 50% 50% 0; margin: 0.04em 0.06em 0.04em 0.04em; }
+  .m-db-l { width: 0.22em; border: 1.4px solid currentColor; border-right: none; margin: 0.04em 0.06em 0.04em 0.08em; }
+  .m-db-r { width: 0.22em; border: 1.4px solid currentColor; border-left: none; margin: 0.04em 0.08em 0.04em 0.06em; }
+  .m-dv { border-left: 1.3px solid currentColor; margin: 0.04em 0.12em; }
+  .m-dvv { border-left: 3.5px double currentColor; margin: 0.04em 0.12em; }
+  .m-dn { width: 0; }
+  .m-dg { display: inline-block; align-self: center; font-style: normal; line-height: 1; margin: 0 0.06em; }
+  .m-big1, .m-big2, .m-big3, .m-big4 { line-height: 1; vertical-align: -0.12em; font-style: normal; }
+  .m-big1 { font-size: 1.25em; }
+  .m-big2 { font-size: 1.6em; }
+  .m-big3 { font-size: 2em; }
+  .m-big4 { font-size: 2.4em; }
+  .m-ub { display: inline-flex; flex-direction: column; align-items: center; margin: 0 0.06em; }
+  .m-ub-b { display: block; }
+  .m-ub-br { align-self: stretch; height: 0.38em; border: 1.2px solid currentColor; border-top: none; border-radius: 0 0 0.5em 0.5em; margin: 0.04em 0.12em 0; }
+  .m-ub-l { display: block; font-size: 0.72em; line-height: 1.25; margin-top: 0.12em; white-space: nowrap; }
+  .m-ob { display: inline-block; text-align: center; margin: 0 0.06em; }
+  .m-ob-l { display: block; font-size: 0.72em; line-height: 1.25; }
+  .m-ob-br { display: block; height: 0.38em; border: 1.2px solid currentColor; border-bottom: none; border-radius: 0.5em 0.5em 0 0; margin: 0 0.12em 0.04em; }
+  .m-ob-b { display: block; }
+  .m-ovs { display: inline-block; text-align: center; }
+  .m-ovs-a { display: block; font-size: 0.7em; line-height: 1.15; white-space: nowrap; }
+  .m-ovs-b { display: block; }
+  .m-uns { display: inline-flex; flex-direction: column; align-items: center; }
+  .m-uns-a { display: block; font-size: 0.7em; line-height: 1.15; }
+  .m-xa { display: inline-block; text-align: center; margin: 0 0.2em; }
+  .m-xa-o { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; white-space: nowrap; }
+  .m-xa-l { display: block; line-height: 0.9; }
+  .m-xa-u { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; }
+  .m-xa-line { display: inline-block; position: relative; width: 100%; min-width: 1.8em; height: 0; border-top: 1.2px solid currentColor; vertical-align: 0.3em; }
+  .m-xa-r::after { content: ""; position: absolute; right: 0; top: -0.3em; width: 0.4em; height: 0.4em; border-top: 1.2px solid currentColor; border-right: 1.2px solid currentColor; transform: rotate(45deg); transform-origin: 100% 0; }
+  .m-acc { display: inline-block; text-align: center; line-height: 1; }
+  .m-acc-a { display: block; font-size: 0.8em; line-height: 0.55; font-style: normal; }
+  .m-acc-b { display: block; }
+  .m-ovl { border-top: 1px solid currentColor; padding-top: 0.04em; }
+  .m-align { display: inline-grid; row-gap: 0.4em; align-items: center; vertical-align: middle; text-align: left; }
+  .m-c1 { grid-template-columns: auto; }
+  .m-c2 { grid-template-columns: repeat(2, auto); }
+  .m-c3 { grid-template-columns: repeat(3, auto); }
+  .m-c4 { grid-template-columns: repeat(4, auto); }
+  .m-c5 { grid-template-columns: repeat(5, auto); }
+  .m-c6 { grid-template-columns: repeat(6, auto); }
+  .m-c7 { grid-template-columns: repeat(7, auto); }
+  .m-c8 { grid-template-columns: repeat(8, auto); }
+  .m-c9 { grid-template-columns: repeat(9, auto); }
+  .m-c10 { grid-template-columns: repeat(10, auto); }
+  .m-c11 { grid-template-columns: repeat(11, auto); }
+  .m-c12 { grid-template-columns: repeat(12, auto); }
+  .mat-grid.cols-7 { grid-template-columns: repeat(7, auto); }
+  .mat-grid.cols-8 { grid-template-columns: repeat(8, auto); }
+  .mat-grid.cols-9 { grid-template-columns: repeat(9, auto); }
+  .mat-grid.cols-10 { grid-template-columns: repeat(10, auto); }
+  .m-ar { text-align: right; }
+  .m-al { text-align: left; }
+  .m-ac { text-align: center; }
+  .m-cases { display: inline-flex; align-items: center; vertical-align: middle; }
+  .m-dg-c { font-size: 1.15em; margin-right: 0.15em; }
+  .m-cases-g { display: inline-grid; grid-template-columns: auto auto; column-gap: 1.1em; row-gap: 0.3em; align-items: center; text-align: left; }
+  .m-rows { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+  .m-row { display: block; margin: 0.15em 0; }
+  .mat-grid.cols-2 { grid-template-columns: repeat(2, auto); }
+  .mat-grid.cols-4 { grid-template-columns: repeat(4, auto); }
+  .mat-grid.cols-5 { grid-template-columns: repeat(5, auto); }
+  .mat-grid.cols-6 { grid-template-columns: repeat(6, auto); }
+</style>
+</head>
+<body>
+  <div class="page-layout">
+    <!-- 左側導覽目錄 -->
+    <aside class="sidebar">
+      <div class="sidebar-title">文件目錄</div>
+      <ul class="toc-list">
+        <li><a class="toc-chapter" href="#sec-1">第一章　問題本質與評估基準</a></li>
+        <li><a class="toc-sub" href="#sec-1-1">1.1 光學相空間映射之不可約性</a></li>
+        <li><a class="toc-sub" href="#sec-1-2">1.2 一致性近似方案的四項評量維度</a></li>
+
+        <li><a class="toc-chapter" href="#sec-2">第二章　微擾級數法（Seidel / Buchdahl）</a></li>
+        <li><a class="toc-sub" href="#sec-2-1">2.1 哈密頓特徵函數與旋轉不變量</a></li>
+        <li><a class="toc-sub" href="#sec-2-2">2.2 Seidel 三階加總與 Buchdahl 遞推</a></li>
+        <li><a class="toc-sub" href="#sec-2-3">2.3 誤差行為與非對稱系統瓶頸</a></li>
+
+        <li><a class="toc-chapter" href="#sec-3">第三章　多項式光學（相空間黑盒映射）</a></li>
+        <li><a class="toc-sub" href="#sec-3-1">3.1 截斷冪級數算術與全域切比雪夫擬合</a></li>
+        <li><a class="toc-sub" href="#sec-3-2">3.2 項數組合爆炸與浮點運算量精算</a></li>
+        <li><a class="toc-sub" href="#sec-3-3">3.3 口徑裁切、辛結構與動態參數限制</a></li>
+
+        <li><a class="toc-chapter" href="#sec-4">第四章　微分光線追跡與波前曲率傳遞</a></li>
+        <li><a class="toc-sub" href="#sec-4-1">4.1 Coddington 子午與弧矢方程</a></li>
+        <li><a class="toc-sub" href="#sec-4-2">4.2 廣義三維波前曲率矩陣傳遞</a></li>
+        <li><a class="toc-sub" href="#sec-4-3">4.3 眼鏡片實證與大孔徑成像邊界</a></li>
+
+        <li><a class="toc-chapter" href="#sec-5">第五章　定量數值實證與運算成本交叉點</a></li>
+        <li><a class="toc-sub" href="#sec-5-1">5.1 雙面厚球面鏡片之角度誤差對決</a></li>
+        <li><a class="toc-sub" href="#sec-5-2">5.2 運算複雜度隨表面數之黃金交叉點</a></li>
+        <li><a class="toc-sub" href="#sec-5-3">5.3 四大方案全維度對比矩陣</a></li>
+
+        <li><a class="toc-chapter" href="#sec-6">第六章　工程決策框架與混合引擎架構</a></li>
+        <li><a class="toc-sub" href="#sec-6-1">6.1 容許近似誤差之有效前提</a></li>
+        <li><a class="toc-sub" href="#sec-6-2">6.2 建議採用之分層混合架構</a></li>
+      </ul>
+    </aside>
+
+    <!-- 右側正文內容 -->
+    <main class="content-wrapper">
+      <article class="paper">
+        <header class="doc-header">
+          <div class="doc-badge">計算光學與幾何光學方法論專論</div>
+          <h1>幾何光學系統整體傳遞計算方案之理論推導、數值實證與工程權衡</h1>
+          <p class="doc-subtitle">深入剖析微擾級數法、多項式光學與微分光線追跡相對於精確逐面追跡之數學本質與適用邊界</p>
+          <div class="abstract-box">
+            <strong>摘要：</strong>在幾何光學模擬與視覺成像引擎設計中，常面臨一項根本疑問：是否存在某種具備全域一致性的解析或近似算子，得以將多面光學系統壓縮為單一步驟，一次性完成整束光線的傳遞計算？本專論系統性剖析現代計算光學中三類最具代表性之「整體／解析傳遞方案」——<strong>微擾像差級數法（Seidel／Buchdahl）</strong>、<strong>多項式光學（Polynomial Optics）</strong>與<strong>微分光線追跡（Coddington／廣義波前曲率傳遞）</strong>，並以<strong>精確逐面解析光線追跡</strong>為黃金基準，從哈密頓幾何結構、級數收斂性、浮點運算複雜度（FLOPs）、口徑裁切與非對稱相容性四個維度展開嚴密對照。以雙面 <span class="m"><span class="m-rm">−5.0</span><span class="m-tx"> D</span></span> 新月形厚鏡片與多片式複合鏡頭為定量案例之數值實證表明：三種方案在各自對應的數學前提下皆具高度價值，但在工程上並非「一律以微幅精度換取更高一致性與速度」；唯有釐清表面數量、視場寬度、對稱性與參數動態性之交叉邊界，方能建構兼具理論洞察力與數值精確性之混合光學計算架構。
+          </div>
+        </header>
+
+        <!-- ==================== 第一章 ==================== -->
+        <section id="sec-1">
+          <h2>第一章　問題本質與評估基準</h2>
+
+          <h3 id="sec-1-1">1.1 光學相空間映射之不可約性</h3>
+          <p>
+            任何由 <span class="m">K</span> 個折射或反射界面所構成之幾何光學系統，其物理作用在哈密頓光學（Hamiltonian Optics）的語言中，本質上是一個由入射參考面（通常取入瞳平面 <span class="m">z<span class="m-rm"> = </span>z<sub><span class="m-tx">in</span></sub></span>）映至出射參考面（如出瞳或像面 <span class="m">z<span class="m-rm"> = </span>z<sub><span class="m-tx">out</span></sub></span>）的四維（含波長時為五維）相空間映射：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="m-rm">ℳ</span><sub>λ</sub><span class="m-rm"> :</span><span class="m-sp4"></span><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>p<sub>x</sub><span class="m-rm">, </span>p<sub>y</sub><span class="m-rm">)</span><span class="m-sp3"></span><span class="m-rm"> ⟼</span><span class="m-sp3"></span><span class="m-rm">(</span>x<span class="m-rm">′</span><span class="m-rm">, </span>y<span class="m-rm">′</span><span class="m-rm">, </span>p<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">x</span></span><span class="m-rm">, </span>p<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">y</span></span><span class="m-rm">),</span><span class="m-sp5"></span><span class="m-tx">並伴隨光程 </span><span class="m-rm">ℒ</span><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>p<sub>x</sub><span class="m-rm">, </span>p<sub>y</sub><span class="m-rm">; </span>λ<span class="m-rm">)</span><span class="m-tx"> 與透過率 </span>T</span></span>
+          </div>
+          <p>
+            其中 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">)</span></span> 為光線於參考面之橫向空間位置，<span class="m"><span class="m-rm">(</span>p<sub>x</sub><span class="m-rm">, </span>p<sub>y</sub><span class="m-rm">) = (</span>n<span class="m-sp1"></span>d<sub>x</sub><span class="m-rm">, </span>n<span class="m-sp1"></span>d<sub>y</sub><span class="m-rm">)</span></span> 為光學方向餘弦（即物理上的廣義動量），<span class="m">n</span> 為該側介質折射率。由於幾何光線遵循費馬最小光程原理（Fermat's Principle），此精確映射 <span class="m"><span class="m-rm">ℳ</span><sub>λ</sub></span> 並非任意平滑函數，而必須嚴格滿足<strong>辛幾何條件（Symplectic Condition）</strong>，即其雅可比矩陣 <span class="m"><span class="m-vec">J</span><span class="m-rm"> = ∂(</span>x<span class="m-rm">′</span><span class="m-rm">, </span>y<span class="m-rm">′</span><span class="m-rm">, </span>p<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">x</span></span><span class="m-rm">, </span>p<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">y</span></span><span class="m-rm">)/∂(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>p<sub>x</sub><span class="m-rm">, </span>p<sub>y</sub><span class="m-rm">)</span></span> 處處保持龐加萊—嘉當不變量（Poincaré–Cartan Invariant）：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m"><span class="m-vec">J</span><sup>T</sup><span class="m-vec">Ω</span><span class="m-vec">J</span><span class="m-rm"> = </span><span class="m-vec">Ω</span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">Ω</span><span class="m-rm"> = </span><span class="mat-wrap"><span class="m-d m-dp-l"></span><span class="mat-grid cols-2"><span><span class="m-vec">0</span></span><span><span class="m-vec">I</span><sub><span class="m-rm">2</span></sub></span><span><span class="m-rm">−</span><span class="m-vec">I</span><sub><span class="m-rm">2</span></sub></span><span><span class="m-vec">0</span></span></span><span class="m-d m-dp-r"></span></span></span></span>
+          </div>
+          <p>
+            此辛條件在物理上對應於<strong>光學擴展量守恆（Étendue / Lagrange Invariant Conservation）</strong>與輻射亮度守恆。當系統僅包含球面與平面時，單一表面之求交（解一元二次方程）與三維向量 Snell 折射各自具有初等代數閉式解。於是，一個自然而深刻的問題隨之浮現：既然單面具閉式解，何不將 <span class="m">K</span> 個表面之算子合而為一，尋找單一的整體公式，一次性算完所有表面的光束？
+          </p>
+          <p>
+            從代數與幾何本質而言，此問題存在兩道無法以初等化簡消除的障礙：其一，光線在兩相鄰球面間的自由傳播段與各面法線方向之間呈現強烈的非線性耦合，逐面代入所產生的<strong>巢狀平方根</strong> <span class="m"><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b"><span class="m-rm">⋯</span><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b"><span class="m-rm">⋯</span></span></span></span></span></span> 無法代數約分；其二，球面本身並非無像差聚焦面（對軸上平行光無球差之單一折射面為圓錐曲面／笛卡兒卵形線，而非球面），因此即使「幾何完美」的球面厚透鏡，其精確映射 <span class="m"><span class="m-rm">ℳ</span><sub>λ</sub></span> 亦必然包含無窮高階之非線性像差項，不可能如近軸高斯光學般壓縮為單一 <span class="m"><span class="m-rm">2 × 2</span></span> 線性矩陣。
+          </p>
+
+          <h3 id="sec-1-2">1.2 一致性近似方案的四項評量維度</h3>
+          <p>
+            在實際工程與科學計算中，若某一整體化方案能提供統一的數學框架、優異的計算效率或更佳的分析結構，適度容忍微小的數值近似誤差（例如小於人眼極限角解析度 <span class="m"><span class="m-rm">1</span><span class="m-tx"> arcmin</span></span>，或小於臨床驗光步進 <span class="m"><span class="m-rm">0.05</span><span class="m-tx"> D</span></span>）在許多應用中確實是合理的工程取捨。然而，評估一種「稍微不精確但具一致性」的方法是否值得採用，絕不能僅憑直觀印象，而必須嚴格檢視以下四個正交維度：
+          </p>
+          <ol>
+            <li><strong>演算法計算複雜度（FLOPs 與記憶體存取規模）</strong>：近似模型的單光線浮點運算次數與係數儲存量，是否真的低於直接求解原物理方程？若系統表面數 <span class="m">K</span> 甚小，多變數高階近似的求值代價可能反超精確解法。</li>
+            <li><strong>全域誤差分布與大視角外推穩定性</strong>：誤差在整個工作域（特別是眼鏡片常見的 <span class="m"><span class="m-rm">3</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">4</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup></span> 大斜視角與大孔徑邊緣）是否均勻受控，抑或僅在光軸附近精確、向外迅速發散？</li>
+            <li><strong>幾何與物理結構一致性</strong>：近似模型能否處理非軸對稱結構（如鏡片偏心、前傾角、面彎、散光環曲面）、硬邊界口徑裁切（漸暈與鏡框遮蔽）、多波長色散及表面多次反射鬼影？</li>
+            <li><strong>參數動態重構成本</strong>：當系統幾何參數（曲率、中心厚度、頂點距離、偏心量）變動時，整體模型是可即時解析更新，抑或必須耗費大量前置運算重新擬合？</li>
+          </ol>
+
+          <!-- 圖 1：四種求解哲學概念對照 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="光學相空間映射與四種計算方案之架構對照">
+              <defs>
+                <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+                </marker>
+                <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/>
+                </marker>
+                <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="arr-warm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+                </marker>
+                <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/>
+                </marker>
+              </defs>
+
+              <!-- 背景分隔 -->
+              <rect x="10" y="10" width="860" height="320" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 左側輸入相空間 -->
+              <rect x="28" y="96" width="136" height="148" rx="8" fill="#eef4fc" stroke="#1d4e89" stroke-width="1.6"/>
+              <text x="96" y="128" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" font-weight="700" fill="#0f2942" text-anchor="middle">入射相空間</text>
+              <text x="96" y="154" font-family="Microsoft JhengHei, sans-serif" font-size="13" fill="#1d4e89" text-anchor="middle">(x, y, pₓ, pᵧ, λ)</text>
+              <line x1="46" y1="168" x2="146" y2="168" stroke="#bfd5ef" stroke-width="1"/>
+              <text x="96" y="190" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">N 條光線束</text>
+              <text x="96" y="210" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">或單條主光線</text>
+              <text x="96" y="230" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">+ 局域波前曲率</text>
+
+              <!-- 右側輸出相空間 -->
+              <rect x="716" y="96" width="136" height="148" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="784" y="128" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" font-weight="700" fill="#0f2942" text-anchor="middle">出射光學狀態</text>
+              <text x="784" y="154" font-family="Microsoft JhengHei, sans-serif" font-size="13" fill="#0f766e" text-anchor="middle">(x', y', p'ₓ, p'ᵧ)</text>
+              <line x1="734" y1="168" x2="834" y2="168" stroke="#99f6e4" stroke-width="1"/>
+              <text x="784" y="190" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">落點／方向／光程</text>
+              <text x="784" y="210" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">能量權重／漸暈</text>
+              <text x="784" y="230" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">或局域像散焦線</text>
+
+              <!-- 路徑 0：精確逐面 -->
+              <rect x="218" y="26" width="444" height="58" rx="7" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+              <text x="234" y="49" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#0f2942">基準：精確逐面解析追跡</text>
+              <text x="234" y="70" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569">面 1 (求交+Snell) → 傳播 → 面 2 → … → 面 K　｜　精度 10⁻¹⁵、成本 O(K)</text>
+              <path d="M 164 126 C 188 126, 188 55, 214 55" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+              <path d="M 662 55 C 688 55, 688 126, 712 126" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+
+              <!-- 路徑 1：微擾級數 -->
+              <rect x="218" y="100" width="444" height="58" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+              <text x="234" y="123" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#92400e">方案一：微擾級數法（Seidel / Buchdahl 像差展開）</text>
+              <text x="234" y="144" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#78350f">繞光軸展開為三／五／七階像差和　｜　物理洞察最強、大視角收斂惡化</text>
+              <path d="M 164 150 L 214 129" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#arr-warm)"/>
+              <path d="M 662 129 L 712 150" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#arr-warm)"/>
+
+              <!-- 路徑 2：多項式光學 -->
+              <rect x="218" y="174" width="444" height="58" rx="7" fill="#eef4fc" stroke="#1d4e89" stroke-width="1.4"/>
+              <text x="234" y="197" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#1d4e89">方案二：多項式光學（相空間黑盒代理映射）</text>
+              <text x="234" y="218" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#1e3a8a">離線擬合全系統為單一 D 階切比雪夫/泰勒多項式　｜　成本與 K 無關、固定鏡頭極快</text>
+              <path d="M 164 190 L 214 203" fill="none" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+              <path d="M 662 203 L 712 190" fill="none" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+              <!-- 路徑 3：微分光線追跡 -->
+              <rect x="218" y="248" width="444" height="58" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.4"/>
+              <text x="234" y="271" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#5b21b6">方案三：微分光線追跡（沿主光線傳遞 2×2 波前曲率）</text>
+              <text x="234" y="292" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#4c1d95">僅追跡 1 條精確主光線 + 局域曲率矩陣　｜　一步解析求斜向像散與場曲</text>
+              <path d="M 164 218 C 188 218, 188 277, 214 277" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+              <path d="M 662 277 C 688 277, 688 218, 712 218" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 1：光學相空間傳遞的四種求解範式對照。</strong>精確逐面追跡將映射分解為 <span class="m">K</span> 次低成本局部解析操作；微擾級數法與多項式光學試圖將系統壓縮為單一多項式算子，分別著重「光軸鄰域解析理論」與「全域數值代理」；微分光線追跡則保留主光線之精確性，而在垂直主光線的鄰域內以一階微分幾何解析描述整個細光束。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第二章 ==================== -->
+        <section id="sec-2">
+          <h2>第二章　微擾級數法：Seidel 與 Buchdahl 高階像差展開</h2>
+
+          <h3 id="sec-2-1">2.1 哈密頓特徵函數與旋轉不變量</h3>
+          <p>
+            微擾級數法（Perturbation Aberration Theory）是經典幾何光學的皇冠，由 Seidel（1856）奠基三階理論，並經 Schwarzschild 與 Buchdahl（1954–1970）推進至五階、七階乃至任意奇數階的系統化遞推體系。其出發點並非直接追蹤每條光線的空間坐標，而是著眼於<strong>波前像差函數（Wavefront Aberration Function）</strong> <span class="m">W<span class="m-rm">(</span><span class="m-vec">H</span><span class="m-rm">, </span><span class="m-bi">ρ</span><span class="m-rm">)</span></span>——即實際出射波前相對於理想參考球面之間的光程差（Optical Path Difference, OPD）。
+          </p>
+          <p>
+            設正規化視場向量為 <span class="m"><span class="m-vec">H</span><span class="m-rm"> = (</span>H<sub>x</sub><span class="m-rm">, </span>H<sub>y</sub><span class="m-rm">)</span></span>，正規化出瞳座標向量為 <span class="m"><span class="m-bi">ρ</span><span class="m-rm"> = (</span>ρ<sub>x</sub><span class="m-rm">, </span>ρ<sub>y</sub><span class="m-rm">)</span></span>。若光學系統嚴格具備<strong>旋轉對稱性（Axisymmetry）</strong>，則任何與座標系旋轉無關之純量函數 <span class="m">W</span> 必然只能透過三個旋轉不變量來表達：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">u<span class="m-rm"> = </span><span class="m-vec">H</span><span class="m-rm"> · </span><span class="m-vec">H</span><span class="m-rm"> = </span>H<sup><span class="m-rm">2</span></sup><span class="m-rm">,</span><span class="m-sp5"></span>v<span class="m-rm"> = </span><span class="m-vec">H</span><span class="m-rm"> · </span><span class="m-bi">ρ</span><span class="m-rm"> = </span>Hρ<span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>ϕ<span class="m-rm">,</span><span class="m-sp5"></span>w<span class="m-rm"> = </span><span class="m-bi">ρ</span><span class="m-rm"> · </span><span class="m-bi">ρ</span><span class="m-rm"> = </span>ρ<sup><span class="m-rm">2</span></sup></span></span>
+          </div>
+          <p>
+            將波前像差函數 <span class="m">W<span class="m-rm">(</span>u<span class="m-rm">, </span>v<span class="m-rm">, </span>w<span class="m-rm">)</span></span> 繞光軸原點 <span class="m"><span class="m-rm">(</span>u<span class="m-rm">, </span>v<span class="m-rm">, </span>w<span class="m-rm">) = (0, 0, 0)</span></span> 進行冪級數展開，並將總次數為 <span class="m"><span class="m-rm">2</span>m</span> 之項歸為「<span class="m"><span class="m-rm">2</span>m<span class="m-rm"> − 1</span></span> 階光線像差」（因光線橫向像差是波前像差對光瞳座標的梯度，求導後次數降 1）：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">W<span class="m-rm">(</span>H<span class="m-rm">, </span>ρ<span class="m-rm">, </span>ϕ<span class="m-rm">) = </span><span class="m-ub"><span class="m-ub-b">W<sub><span class="m-rm">040</span></sub>ρ<sup><span class="m-rm">4</span></sup><span class="m-rm"> + </span>W<sub><span class="m-rm">131</span></sub>Hρ<sup><span class="m-rm">3</span></sup><span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>ϕ<span class="m-rm"> + </span>W<sub><span class="m-rm">222</span></sub>H<sup><span class="m-rm">2</span></sup>ρ<sup><span class="m-rm">2</span></sup><span class="m-sp1"></span><span class="m-rm">cos</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>ϕ<span class="m-rm"> + </span>W<sub><span class="m-rm">220</span></sub>H<sup><span class="m-rm">2</span></sup>ρ<sup><span class="m-rm">2</span></sup><span class="m-rm"> + </span>W<sub><span class="m-rm">311</span></sub>H<sup><span class="m-rm">3</span></sup>ρ<span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>ϕ</span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">四階波前像差（對應三階 Seidel 光線像差）</span></span></span><span class="m-rm"> + </span><span class="m-ub"><span class="m-ub-b"><span class="m-lim"><span class="m-lim-u"> </span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">k<span class="m-rm">+</span>l<span class="m-rm">=6</span></span></span><span class="m-sp1"></span>W<sub>klm</sub>H<sup>k</sup>ρ<sup>l</sup><span class="m-sp1"></span><span class="m-rm">cos</span><sup>m</sup><span class="m-sp1"></span>ϕ</span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">六階波前像差（五階 Buchdahl）</span></span></span><span class="m-rm"> + ⋯</span></span></span>
+          </div>
+          <p>
+            一旦求出這些與個別光線無關、僅取決於系統結構的像差係數 <span class="m">W<sub>klm</sub></span>，任何入射光線於高斯像面上的橫向偏移量 <span class="m"><span class="m-rm">Δ</span><span class="m-vec">x</span><span class="m-rm">′</span><span class="m-rm"> = (Δ</span>x<span class="m-rm">′</span><span class="m-rm">, Δ</span>y<span class="m-rm">′</span><span class="m-rm">)</span></span> 即可由哈密頓微分關係<strong>一次性直接求值</strong>，無須再進行任何逐面求交或折射：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m"><span class="m-rm">Δ</span>x<span class="m-rm">′</span><span class="m-rm"> = −</span><span class="frac"><span class="num">R<sub><span class="m-tx">ref</span></sub></span><span class="den">n<span class="m-rm">′</span></span></span><span class="frac"><span class="num"><span class="m-rm">∂</span>W</span><span class="den"><span class="m-rm">∂</span>x<sub>p</sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-rm">Δ</span>y<span class="m-rm">′</span><span class="m-rm"> = −</span><span class="frac"><span class="num">R<sub><span class="m-tx">ref</span></sub></span><span class="den">n<span class="m-rm">′</span></span></span><span class="frac"><span class="num"><span class="m-rm">∂</span>W</span><span class="den"><span class="m-rm">∂</span>y<sub>p</sub></span></span></span></span>
+          </div>
+          <p>
+            其中 <span class="m">R<sub><span class="m-tx">ref</span></sub></span> 為出瞳至高斯像面之參考球面半徑，<span class="m">n<span class="m-rm">′</span></span> 為像空間折射率。
+          </p>
+
+          <h3 id="sec-2-2">2.2 Seidel 三階加總與 Buchdahl 準不變量遞推</h3>
+          <p>
+            微擾級數法最令人著迷的數學特性在於<strong>表面貢獻的可加性（Surface-by-Surface Additivity）</strong>。以三階 Seidel 像差為例，僅須追蹤<strong>兩條近軸線性光線</strong>——軸上邊緣光線（Marginal Ray，高度 <span class="m">y<sub>j</sub></span>、角度 <span class="m">u<sub>j</sub></span>）與軸外主光線（Chief Ray，高度 <span class="m">ȳ<sub>j</sub></span>、角度 <span class="m">ū<sub>j</sub></span>）——即可在每一表面 <span class="m">j</span> 計算折射不變量 <span class="m">A<sub>j</sub><span class="m-rm"> = </span>n<sub>j</sub><span class="m-rm">(</span>c<sub>j</sub>y<sub>j</sub><span class="m-rm"> + </span>u<sub>j</sub><span class="m-rm">)</span></span> 與 <span class="m">Ā<sub>j</sub><span class="m-rm"> = </span>n<sub>j</sub><span class="m-rm">(</span>c<sub>j</sub>ȳ<sub>j</sub><span class="m-rm"> + </span>ū<sub>j</sub><span class="m-rm">)</span></span>，再將全系統 <span class="m">K</span> 個表面直接相加即得五項初級像差總和：
+          </p>
+
+          <div class="callout callout-derivation">
+            <div class="callout-title">理論公式：Seidel 五項三階像差之逐面加總表示式</div>
+            <p>
+              定義第 <span class="m">j</span> 面之折射率倒數差 <span class="m"><span class="m-rm">Δ(1/</span>n<span class="m-rm">)</span><sub>j</sub><span class="m-rm"> = 1/</span>n<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">j</span></span><span class="m-rm"> − 1/</span>n<sub>j</sub></span>、近軸角度比值差 <span class="m"><span class="m-rm">Δ(</span>u<span class="m-rm">/</span>n<span class="m-rm">)</span><sub>j</sub><span class="m-rm"> = </span>u<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">j</span></span><span class="m-rm">/</span>n<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">j</span></span><span class="m-rm"> − </span>u<sub>j</sub><span class="m-rm">/</span>n<sub>j</sub></span>，以及拉格朗日不變量 <span class="m"><span class="m-rm">ℋ</span><span class="m-rm"> = </span>n<sub><span class="m-rm">1</span></sub><span class="m-rm">(</span>ū<sub><span class="m-rm">1</span></sub>y<sub><span class="m-rm">1</span></sub><span class="m-rm"> − </span>u<sub><span class="m-rm">1</span></sub>ȳ<sub><span class="m-rm">1</span></sub><span class="m-rm">)</span></span>，則全系統之五項三階像差和為：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-align m-c4"><span class="m-ar">S<sub><span class="m-rm">I</span></sub></span><span class="m-al"><span class="m-rm"> = −</span><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">K</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">j<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>A<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">j</span></span><span class="m-sp1"></span>y<sub>j</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">u</span><span class="den">n</span></span></span><span class="m-d m-dp-r"></span></span><sub>j</sub><span class="m-sp4"></span></span><span class="m-ar"></span><span class="m-al"><span class="m-tx">（球差 Spherical Aberration）</span></span><span class="m-ar">S<sub><span class="m-rm">II</span></sub></span><span class="m-al"><span class="m-rm"> = −</span><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">K</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">j<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>A<sub>j</sub>Ā<sub>j</sub><span class="m-sp1"></span>y<sub>j</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">u</span><span class="den">n</span></span></span><span class="m-d m-dp-r"></span></span><sub>j</sub><span class="m-sp4"></span></span><span class="m-ar"></span><span class="m-al"><span class="m-tx">（彗差 Coma）</span></span><span class="m-ar">S<sub><span class="m-rm">III</span></sub></span><span class="m-al"><span class="m-rm"> = −</span><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">K</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">j<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>Ā<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">j</span></span><span class="m-sp1"></span>y<sub>j</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">u</span><span class="den">n</span></span></span><span class="m-d m-dp-r"></span></span><sub>j</sub><span class="m-sp4"></span></span><span class="m-ar"></span><span class="m-al"><span class="m-tx">（像散 Astigmatism）</span></span><span class="m-ar">S<sub><span class="m-rm">IV</span></sub></span><span class="m-al"><span class="m-rm"> = −</span><span class="m-rm">ℋ</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">K</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">j<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>c<sub>j</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">n</span></span></span><span class="m-d m-dp-r"></span></span><sub>j</sub><span class="m-sp4"></span></span><span class="m-ar"></span><span class="m-al"><span class="m-tx">（佩茲瓦爾場曲 Petzval Curvature）</span></span><span class="m-ar">S<sub><span class="m-rm">V</span></sub></span><span class="m-al"><span class="m-rm"> = −</span><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">K</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">j<span class="m-rm">=1</span></span></span><span class="m-sp1"></span><span class="frac"><span class="num">Ā<sub>j</sub></span><span class="den">A<sub>j</sub></span></span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-db-l"></span><span class="m-fb">Ā<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">j</span></span><span class="m-sp1"></span>y<sub>j</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">u</span><span class="den">n</span></span></span><span class="m-d m-dp-r"></span></span><sub>j</sub><span class="m-rm"> + </span><span class="m-rm">ℋ</span><sup><span class="m-rm">2</span></sup>c<sub>j</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">n</span></span></span><span class="m-d m-dp-r"></span></span><sub>j</sub></span><span class="m-d m-db-r"></span></span><span class="m-sp4"></span></span><span class="m-ar"></span><span class="m-al"><span class="m-tx">（畸變 Distortion）</span></span></span></span></span>
+            </div>
+            <p style="margin-bottom:0;">
+              <strong>物理意義：</strong>上述五式完全不含三角函數與開根號，僅需兩條近軸光線即可預估全系統之像差，且能精準定位「哪一個表面貢獻了多少比例的球差或像散」。進一步地，Buchdahl 定義「準不變量」 <span class="m"><span class="m-rm">Λ</span><sub>j</sub><span class="m-rm"> = </span>n<sub>j</sub><span class="m-rm">(</span>y<sub>j</sub>ū<sub>j</sub><span class="m-rm"> − </span>ȳ<sub>j</sub>u<sub>j</sub><span class="m-rm">)</span></span> 並記錄逐面迭代產生的非線性修正量，使五階（9 項係數）與七階（14 項係數）像差得以解析地由前序表面的低階誘導項（Induced Aberrations）遞推合成，而無須直接展開龐大的巢狀根式。
+            </p>
+          </div>
+
+          <h3 id="sec-2-3">2.3 誤差行為與非對稱系統瓶頸</h3>
+          <p>
+            儘管微擾級數法在光學設計理論中具有無可替代的地位，但若將其作為「計算引擎核心」以取代逐面光線追跡，將會迅速遭遇三道嚴重的數學與物理瓶頸：
+          </p>
+          <ol>
+            <li><strong>局部泰勒展開之邊緣發散性</strong>：Seidel 與 Buchdahl 級數本質上是繞「光軸零視場、零孔徑」所做的局部泰勒展開。級數在近軸鄰域內極為準確，但其誤差隨高度與視場角呈高次冪（如 <span class="m">h<sup><span class="m-rm">5</span></sup><span class="m-rm">, </span>h<sup><span class="m-rm">7</span></sup><span class="m-rm">, </span>θ<sup><span class="m-rm">5</span></sup><span class="m-rm">, </span>θ<sup><span class="m-rm">7</span></sup></span>）急劇攀升。眼鏡配戴者在日常掃視中常透過鏡片邊緣以 <span class="m"><span class="m-rm">3</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">4</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup></span> 之大斜角視物，在此區域內折射角已遠離小角區間，三階與五階展開往往出現嚴重偏差（詳見第五章實測數據：<span class="m"><span class="m-rm">−5.0</span><span class="m-tx"> D</span></span> 鏡片於 <span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 視角下，三階 Seidel 角度誤差高達 <span class="m"><span class="m-rm">38.1</span><span class="m-tx"> arcmin</span></span>，即使推進至五階 Buchdahl 仍達 <span class="m"><span class="m-rm">9.2</span><span class="m-tx"> arcmin</span></span>，接近人眼解析極限的十倍）。</li>
+            <li><strong>旋轉對稱前提崩解</strong>：一旦光學系統出現鏡片偏心、鏡架前傾角（Pantoscopic Tilt）、面彎（Wrap Angle）、或散光處方所需之環曲面／柱面，旋轉對稱性即遭破壞。此時傳統的 <span class="m"><span class="m-rm">(</span>u<span class="m-rm">, </span>v<span class="m-rm">, </span>w<span class="m-rm">)</span></span> 三不變量不再成立，必須改採 Shack 與 Thompson 發展之<strong>節點像差理論（Nodal Aberration Theory, NAT）</strong>，每一階像差皆須為偏心向量引入額外的複數／矢量偏移項，代數複雜度呈指數級暴漲，已完全喪失簡潔優勢。</li>
+            <li><strong>無法處理拓樸不連續事件</strong>：微擾展開假設所有光線在展開域內光滑通過固定表面序列，無法原生表達全反射（TIR）臨界角突變、多次內部反射鬼影分支、以及任意鏡框形狀之硬邊界裁切（Vignetting）。</li>
+          </ol>
+
+          <div class="pros-cons">
+            <div class="pc-card pc-pros">
+              <h4>核心優勢</h4>
+              <ul>
+                <li><strong>物理可解釋性極高</strong>：可直接拆解單一表面的球差、彗差、像散與場曲貢獻，是指導鏡片彎形設計（如 Tscherning 橢圓）的理論基石。</li>
+                <li><strong>軸上與小視場運算極快</strong>：僅需預先追蹤 2 條近軸光線即可得係數，對小孔徑對稱系統能一步求得近似落點。</li>
+                <li><strong>與結構參數解析關聯</strong>：係數對曲率與折射率之偏導數易於求得，極適合初始光學結構之解析最佳化。</li>
+              </ul>
+            </div>
+            <div class="pc-card pc-cons">
+              <h4>致命局限</h4>
+              <ul>
+                <li><strong>大視場／大孔徑精度崩潰</strong>：局部泰勒展開在 <span class="m"><span class="m-rm">3</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">4</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup></span> 斜視角下殘差遠超人眼視覺分辨閾值。</li>
+                <li><strong>非對稱系統擴充困難</strong>：偏心、前傾角、散光環曲面會破壞旋轉不變量，推導與維護成本極高。</li>
+                <li><strong>缺乏完整物理覆蓋</strong>：難以原生整合全反射、任意鏡框裁切與多階鬼影能量傳遞。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第三章 ==================== -->
+        <section id="sec-3">
+          <h2>第三章　多項式光學：相空間黑盒代理模型</h2>
+
+          <h3 id="sec-3-1">3.1 截斷冪級數算術與全域切比雪夫擬合</h3>
+          <p>
+            若核心目標不在於拆解各面像差貢獻，而是希望「不論鏡頭內部有多少片透鏡與複雜非球面，都能在渲染時以單一函數一步算出出射光束」，則<strong>多項式光學（Polynomial Optics / Phase-Space Surrogate Mapping）</strong>是目前計算光學與電腦圖學領域最成熟、最具代表性的整體化方案。其核心哲學極為直接：將整套 <span class="m">K</span> 面光學系統視為黑盒映射 <span class="m"><span class="m-rm">ℳ</span></span>，直接以總次數不超過 <span class="m">D</span> 之多變數多項式（或有理函數）逼近出射座標與方向：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="m-vec">q</span><span class="m-rm">′</span><span class="m-rm">(</span><span class="m-vec">q</span><span class="m-rm">) = </span><span class="mat-wrap"><span class="m-d m-dp-l"></span><span class="mat-grid cols-1"><span>x<span class="m-rm">′</span></span><span>y<span class="m-rm">′</span></span><span>d<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">x</span></span></span><span>d<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">y</span></span></span></span><span class="m-d m-dp-r"></span></span><span class="m-sp3"></span><span class="m-rm"> ≈</span><span class="m-sp3"></span><span class="m-lim"><span class="m-lim-u"> </span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l"><span class="m-rm">|</span><span class="m-bi">α</span><span class="m-rm">|≤</span>D</span></span><span class="m-sp1"></span><span class="m-vec">c</span><sub><span class="m-bi">α</span></sub><span class="m-sp1"></span>x<sup>α<sub><span class="m-rm">1</span></sub></sup>y<sup>α<sub><span class="m-rm">2</span></sub></sup>d<span class="m-ss"><span class="m-ss-u">α<sub><span class="m-rm">3</span></sub></span><span class="m-ss-l">x</span></span>d<span class="m-ss"><span class="m-ss-u">α<sub><span class="m-rm">4</span></sub></span><span class="m-ss-l">y</span></span>λ<sup>α<sub><span class="m-rm">5</span></sub></sup><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-rm">|</span><span class="m-bi">α</span><span class="m-rm">| = </span><span class="m-lim"><span class="m-lim-u">d</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">i<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>α<sub>i</sub></span></span>
+          </div>
+          <p>
+            現代文獻中建構此係數向量 <span class="m"><span class="m-vec">c</span><sub><span class="m-bi">α</span></sub></span> 主要存在兩條技術路線，兩者在誤差特性上有天壤之別：
+          </p>
+          <ul>
+            <li><strong>路線一：截斷冪級數算術（Truncated Power Series Algebra, TPSA / Differential Algebra）</strong>（代表作如 Hullin et al. 2012 <em>Polynomial Optics</em> 及粒子束物理之 Lie Optics）。其作法是將程式中的實數浮點型別替換為「截斷至 <span class="m">D</span> 階之多變數多項式物件」，直接將多項式送入標準的逐面球面求交與 Snell 折射程式中執行四則運算與開根號（利用廣義二項式展開 <span class="m"><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b"><span class="m-rm">1 + </span>ε</span></span><span class="m-rm"> = 1 + </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>ε<span class="m-rm"> − </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">8</span></span></span>ε<sup><span class="m-rm">2</span></sup><span class="m-rm"> + ⋯</span></span>）。執行結束後，系統即自動合成從入口到出口的精確 <span class="m">D</span> 階多變數泰勒多項式。此法完全不須假設旋轉對稱，可原生處理任意傾斜與偏心，但其本質仍屬「局部泰勒展開」，在工作域邊緣的誤差表現與 Buchdahl 級數同源，容易於大視角邊緣出現翹尾誤差。</li>
+            <li><strong>路線二：全域切比雪夫／最小平方法擬合（Global Chebyshev / Minimax Surrogate Fitting）</strong>。其作法是先使用精確光線追跡器，在整個操作域（例如全瞳孔半徑 <span class="m"><span class="m-rm">×</span></span> 全視場角 <span class="m"><span class="m-rm">[−4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">]×</span></span> 可見光波段 <span class="m"><span class="m-rm">[430, 680]</span><span class="m-tx"> nm</span></span>）上依切比雪夫節點或低差異序列採樣數千至數萬條精確光線，再以正交切比雪夫多項式基底 <span class="m">T<sub>k</sub><span class="m-rm">(</span>ξ<span class="m-rm">)</span></span> 進行最小平方或 <span class="m">L<sub><span class="m-rm">∞</span></sub></span> 擬合。由於切比雪夫多項式具備<strong>近似極小極大（Near-Minimax）等波紋誤差分布特性</strong>，它會將原本集中於邊緣爆發的泰勒誤差均勻攤平至整個視場，在相同階數 <span class="m">D</span> 下，其最大誤差往往可比同階泰勒展開縮小 <strong>10 倍至 50 倍以上</strong>！</li>
+          </ul>
+
+          <div class="callout callout-analogy">
+            <div class="callout-title">關鍵洞察：為何「切比雪夫全域擬合」遠勝「泰勒展開」？</div>
+            <p style="margin-bottom:0;">
+              泰勒展開（含 Seidel、Buchdahl 與 TPSA）的數學目標是讓「原點處 <span class="m"><span class="m-rm">0</span></span> 到 <span class="m">D</span> 階導數完全精確」，代價是把所有高階截斷誤差都推往視場邊緣；相反地，切比雪夫全域擬合主動在光軸附近容許極微小的波動（例如 <span class="m"><span class="m-rm">0.1</span><span class="m-tx"> arcmin</span></span>），換取整個 <span class="m"><span class="m-rm">[</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, 4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">]</span></span> 視場上處處一致的高精度。對於「可容忍輕微但均勻受控誤差」的工程需求而言，<strong>全域切比雪夫多項式</strong>才是真正具備全域一致性的黑盒代理模型。
+            </p>
+          </div>
+
+          <h3 id="sec-3-2">3.2 項數組合爆炸與浮點運算量精算</h3>
+          <p>
+            多項式光學的吸引力顯而易見：一旦係數建構完成，不論系統有 2 個表面還是 20 個表面，求值成本與表面數 <span class="m">K</span> 完全無關，為 <span class="m">O<span class="m-rm">(1)</span></span>。然而，這項優點背後隱藏著一個極易被忽略的演算法陷阱——<strong>多變數多項式的項數組合爆炸（Combinatorial Explosion）</strong>。
+          </p>
+          <p>
+            對於 <span class="m">d</span> 個輸入變數與最高階數 <span class="m">D</span>，完全多項式的單項式（Monomial）總數由組合公式給出：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">M<span class="m-rm">(</span>d<span class="m-rm">, </span>D<span class="m-rm">) = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="frac m-binom"><span class="num">d<span class="m-rm"> + </span>D</span><span class="den">D</span></span><span class="m-d m-dp-r"></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">(</span>d<span class="m-rm"> + </span>D<span class="m-rm">)!</span></span><span class="den">d<span class="m-rm">!</span><span class="m-sp1"></span>D<span class="m-rm">!</span></span></span></span></span>
+          </div>
+          <p>
+            考慮實際光學模擬之輸入維度：若單色光線有 4 個自由度 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>d<sub>x</sub><span class="m-rm">, </span>d<sub>y</sub><span class="m-rm">)</span></span>，納入波長色散則達 5 個自由度 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>d<sub>x</sub><span class="m-rm">, </span>d<sub>y</sub><span class="m-rm">, </span>λ<span class="m-rm">)</span></span>。下表精算不同維度與階數下的項數與輸出 4 個相空間分量 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">′</span><span class="m-rm">, </span>y<span class="m-rm">′</span><span class="m-rm">, </span>d<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">x</span></span><span class="m-rm">, </span>d<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">y</span></span><span class="m-rm">)</span></span> 所需之理論最小浮點運算量（以融合乘加 FMA 與稀疏化／Horner 規則估算）：
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>多項式規格（輸入變數數 <span class="m">d</span> × 階數 <span class="m">D</span>）</th>
+                  <th class="num">完全項數 <span class="m">M<span class="m-rm">(</span>d<span class="m-rm">, </span>D<span class="m-rm">)</span></span></th>
+                  <th class="num">旋轉對稱縮減項數</th>
+                  <th class="num">4 分量總係數（非對稱）</th>
+                  <th class="num">單光線求值約略 FLOPs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>單色 4 變數、3 階 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>d<sub>x</sub><span class="m-rm">, </span>d<sub>y</sub><span class="m-rm">)</span></span></td>
+                  <td class="num">35</td>
+                  <td class="num">10（僅奇次）</td>
+                  <td class="num">140</td>
+                  <td class="num">180 – 320</td>
+                </tr>
+                <tr>
+                  <td>單色 4 變數、5 階 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>d<sub>x</sub><span class="m-rm">, </span>d<sub>y</sub><span class="m-rm">)</span></span></td>
+                  <td class="num">126</td>
+                  <td class="num">35（僅奇次）</td>
+                  <td class="num">504</td>
+                  <td class="num">650 – 1,100</td>
+                </tr>
+                <tr>
+                  <td>色散 5 變數、5 階 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>d<sub>x</sub><span class="m-rm">, </span>d<sub>y</sub><span class="m-rm">, </span>λ<span class="m-rm">)</span></span></td>
+                  <td class="num">252</td>
+                  <td class="num">~70</td>
+                  <td class="num">1,008</td>
+                  <td class="num">1,300 – 2,200</td>
+                </tr>
+                <tr>
+                  <td>色散 5 變數、7 階 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-rm">, </span>d<sub>x</sub><span class="m-rm">, </span>d<sub>y</sub><span class="m-rm">, </span>λ<span class="m-rm">)</span></span></td>
+                  <td class="num">792</td>
+                  <td class="num">~220</td>
+                  <td class="num">3,168</td>
+                  <td class="num">4,000 – 6,500</td>
+                </tr>
+                <tr>
+                  <td><strong>對照：精確逐面球面解析追跡（1 面）</strong></td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                  <td class="num">~10 幾何參數</td>
+                  <td class="num"><strong>38 – 48 / 面</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>對照：精確逐面球面解析追跡（2 面眼鏡片）</strong></td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                  <td class="num">~20 幾何參數</td>
+                  <td class="num"><strong>76 – 96（總計）</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            這組定量對比揭示了一個極具關鍵性的工程事實：<strong>單一球面的防相消解析求交與向量 Snell 折射，僅包含 2 次平方根運算與數次三維點積，總計僅約 40 FLOPs</strong>。對於由兩個球面構成之眼鏡片，精確逐面追跡全程僅需 <strong>~85 FLOPs</strong> 即可達到雙精度浮點極限（<span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−15</span></sup></span>）；反觀欲在大視場維持亞角分精度的 5 階非對稱色散多項式，光求值一次就耗費 <strong>1,300～2,200 FLOPs</strong>（即使在旋轉對稱系統中經稀疏剪枝後仍需 <strong>250～450 FLOPs</strong>），不僅需要額外佔用大量係數快取記憶體，其運算量更是直接精確追跡的 <strong>3 倍至 20 倍以上</strong>！
+          </p>
+          <p>
+            唯有當光學系統包含 <strong>10～20 個表面</strong>（例如單眼相機之廣角／變焦鏡頭組，特別是內含多個偶次非球面而每面需執行 4～6 次牛頓疊代求交，單面成本攀升至 250～400 FLOPs 時），多項式光學的「與表面數 <span class="m">K</span> 無關」特性才真正翻轉勝負，展現 5 倍至 20 倍的淨速度優勢。
+          </p>
+
+          <h3 id="sec-3-3">3.3 口徑裁切、辛結構與動態參數限制</h3>
+          <p>
+            除浮點運算成本之交叉門檻外，將多項式光學用於眼鏡與通用光學引擎時，尚須正視三項結構性限制：
+          </p>
+          <ol>
+            <li><strong>中間光闌與鏡框口徑之不連續性</strong>：多項式為處處無窮可微函數，無法直接表達銳利的邊界截斷（如光線撞擊鏡框外緣而消失）。工程實務中必須對每個關鍵口徑面額外擬合「該面交點 <span class="m"><span class="m-rm">(</span>x<sub>k</sub><span class="m-rm">, </span>y<sub>k</sub><span class="m-rm">)</span></span> 之輔助多項式」，逐一檢驗是否落於多邊形鏡框或圓形孔徑內，這會進一步成倍增加多項式求值項數。</li>
+            <li><strong>辛結構微幅破壞</strong>：直接對 <span class="m"><span class="m-rm">(</span>x<span class="m-rm">′</span><span class="m-rm">, </span>y<span class="m-rm">′</span><span class="m-rm">, </span>d<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">x</span></span><span class="m-rm">, </span>d<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">y</span></span><span class="m-rm">)</span></span> 四個分量分別做截斷多項式擬合，並不嚴格保證 <span class="m"><span class="m-vec">J</span><sup>T</sup><span class="m-vec">Ω</span><span class="m-vec">J</span><span class="m-rm"> = </span><span class="m-vec">Ω</span></span>，可能導致微弱的能量守恆偏差（雖可改為僅擬合單一純量「混合特徵函數 / 生成函數」再解析求偏導數以恢復辛性，但會犧牲直觀的顯式輸入—輸出形式）。</li>
+            <li><strong>靜態鏡頭假設與鬼影分離</strong>：每組多項式係數僅綁定「單一組固定幾何參數與單一光路拓樸」。若使用者拖動滑桿即時改變前表面度數、中心厚度、偏心量或前傾角，整個多項式係數表皆須重新採樣與最小平方求解；此外，透射主像與二次內部反射鬼影屬於不同光路，各自須維護獨立的代理多項式。</li>
+          </ol>
+
+          <div class="pros-cons">
+            <div class="pc-card pc-pros">
+              <h4>核心優勢</h4>
+              <ul>
+                <li><strong>複雜多片系統極致加速</strong>：當表面數 <span class="m">K<span class="m-rm"> ≥ 10</span></span> 或含多片高階非球面／自由曲面時，可將複雜牛頓疊代壓縮為無分支純多項式運算。</li>
+                <li><strong>切比雪夫全域精度優異</strong>：5 階全域擬合於 <span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 大視角內可達 <span class="m"><span class="m-rm">0.24</span><span class="m-tx"> arcmin</span></span> 以下，遠優於同階微擾展開。</li>
+                <li><strong>原生相容任意非對稱系統</strong>：不依賴旋轉對稱，傾斜、偏心、環曲面、自由曲面皆一視同仁納入擬合。</li>
+              </ul>
+            </div>
+            <div class="pc-card pc-cons">
+              <h4>核心局限</h4>
+              <ul>
+                <li><strong>少表面系統反而更慢</strong>：對 2 面球面鏡片，其 FLOPs 反為精確追跡之數倍至十餘倍，屬「降精度又降速」區間。</li>
+                <li><strong>動態調參成本高昂</strong>：幾何參數每次更動皆須重跑離線採樣與擬合，不適合即時參數掃描。</li>
+                <li><strong>口徑裁切與鬼影需額外封裝</strong>：每個限制光闌與每條鬼影光路皆需額外擬合對應多項式，系統複雜度升高。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第四章 ==================== -->
+        <section id="sec-4">
+          <h2>第四章　微分光線追跡與廣義波前曲率傳遞</h2>
+
+          <h3 id="sec-4-1">4.1 Coddington 子午與弧矢方程</h3>
+          <p>
+            前述兩種方案皆企圖「繞過逐面光線追跡」來獲得整束光線的映射；然而，幾何光學史上還有第三種截然不同的深刻思路——<strong>微分光線追跡（Differential Ray Tracing / Generalized Wavefront Transfer）</strong>。它的目標不是消除逐面追跡，而是消除「為了測量某個視角下的局部焦距、散光、場曲或放大率，必須在主光線周圍撒出數十至數百條鄰近光線」的龐大取樣開銷。
+          </p>
+          <p>
+            考慮一束極細的單色光束（Infinitesimal Pencil of Rays），其中心沿著一條<strong>精確追跡的主光線（Chief Ray）</strong>傳播。由於主光線是以大角度斜向入射至彎曲表面，局部波前經過折射後不再保持球面形狀，而會分裂為兩個互相垂直的主曲率半徑——位於入射面內的<strong>子午焦距（Tangential / Meridional Focus）</strong> <span class="m">t<span class="m-rm">′</span></span> 與垂直於入射面的<strong>弧矢焦距（Sagittal Focus）</strong> <span class="m">s<span class="m-rm">′</span></span>。這兩者的距離差，正是眼鏡配戴者在周邊視野感受到模糊與變形的首要元兇——<strong>斜向像散（Oblique Astigmatism）</strong>。
+          </p>
+          <p>
+            對於對稱平面內的斜向折射，英國光學家 Coddington（1829）推導出嚴格的解析傳遞方程。設主光線於曲率半徑分別為 <span class="m">R<sub>t</sub></span>（子午截面）與 <span class="m">R<sub>s</sub></span>（弧矢截面）之表面上的入射角為 <span class="m">θ</span>、折射角為 <span class="m">θ<span class="m-rm">′</span></span>，兩側折射率為 <span class="m">n</span> 與 <span class="m">n<span class="m-rm">′</span></span>，則：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="frac"><span class="num">n<span class="m-rm">′</span><span class="m-sp1"></span><span class="m-rm">cos</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>θ<span class="m-rm">′</span></span><span class="den">t<span class="m-rm">′</span></span></span><span class="m-rm"> − </span><span class="frac"><span class="num">n<span class="m-sp1"></span><span class="m-rm">cos</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>θ</span><span class="den">t</span></span><span class="m-rm"> = </span><span class="frac"><span class="num">n<span class="m-rm">′</span><span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>θ<span class="m-rm">′</span><span class="m-rm"> − </span>n<span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>θ</span><span class="den">R<sub>t</sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span><span class="frac"><span class="num">n<span class="m-rm">′</span></span><span class="den">s<span class="m-rm">′</span></span></span><span class="m-rm"> − </span><span class="frac"><span class="num">n</span><span class="den">s</span></span><span class="m-rm"> = </span><span class="frac"><span class="num">n<span class="m-rm">′</span><span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>θ<span class="m-rm">′</span><span class="m-rm"> − </span>n<span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>θ</span><span class="den">R<sub>s</sub></span></span></span></span>
+          </div>
+          <p>
+            而在兩表面之間沿主光線實際斜向路徑傳播距離 <span class="m">d<sub><span class="m-tx">ray</span></sub></span> 時，波前曲率中心之距離直接做線性平移：<span class="m">t<sub>j<span class="m-rm">+1</span></sub><span class="m-rm"> = </span>t<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">j</span></span><span class="m-rm"> − </span>d<sub><span class="m-tx">ray</span></sub></span>、<span class="m">s<sub>j<span class="m-rm">+1</span></sub><span class="m-rm"> = </span>s<span class="m-ss"><span class="m-ss-u"><span class="m-rm">′</span></span><span class="m-ss-l">j</span></span><span class="m-rm"> − </span>d<sub><span class="m-tx">ray</span></sub></span>。如此遞推通過全系統，<strong>僅靠 1 條精確主光線加上每一面僅約 15 次浮點運算</strong>，即可獲得該視角下解析精確的局部子午屈光度 <span class="m">F<sub>t</sub></span>、弧矢屈光度 <span class="m">F<sub>s</sub></span>、平均斜向屈光度 <span class="m">F<sub><span class="m-tx">mean</span></sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">(</span>F<sub>t</sub><span class="m-rm"> + </span>F<sub>s</sub><span class="m-rm">)</span></span> 與斜向像散 <span class="m">A<span class="m-rm"> = </span>F<sub>t</sub><span class="m-rm"> − </span>F<sub>s</sub></span>。
+          </p>
+
+          <h3 id="sec-4-2">4.2 廣義三維波前曲率矩陣傳遞（Gullstrand–Kneisly–Stavroudis 方程）</h3>
+          <p>
+            經典 Coddington 方程假設入射面與曲面主曲率方向重合，因而侷限於子午面內的旋轉對稱系統。當面對<strong>任意三維空間中的斜光線、偏心、前傾角、散光環曲面或自由曲面漸進多焦鏡片</strong>時，波前主軸在每個表面都會發生旋轉，此時必須升級為現代計算光學中的<strong>三維廣義波前曲率矩陣傳遞法</strong>。
+          </p>
+
+          <div class="callout callout-derivation">
+            <div class="callout-title">理論推導：三維任意曲面之 <span class="m"><span class="m-rm">2 × 2</span></span> 廣義波前曲率矩陣傳遞</div>
+            <p>
+              在垂直於入射光線方向 <span class="m"><span class="m-vec">d̂</span></span> 的局部正交切平面內，選取正交基底 <span class="m"><span class="m-rm">(</span><span class="m-vec">ê</span><sub><span class="m-rm">1</span></sub><span class="m-rm">, </span><span class="m-vec">ê</span><sub><span class="m-rm">2</span></sub><span class="m-rm">)</span></span>（其中 <span class="m"><span class="m-vec">ê</span><sub><span class="m-rm">1</span></sub></span> 位於入射面內、<span class="m"><span class="m-vec">ê</span><sub><span class="m-rm">2</span></sub></span> 垂直於入射面），並於表面切平面選取正交基底 <span class="m"><span class="m-rm">(</span><span class="m-vec">û</span><sub><span class="m-rm">1</span></sub><span class="m-rm">, </span><span class="m-vec">û</span><sub><span class="m-rm">2</span></sub><span class="m-rm">)</span></span>（<span class="m"><span class="m-vec">û</span><sub><span class="m-rm">2</span></sub><span class="m-rm"> = </span><span class="m-vec">ê</span><sub><span class="m-rm">2</span></sub></span>）。局域入射波前可由對稱 <span class="m"><span class="m-rm">2 × 2</span></span> 曲率矩陣 <span class="m"><span class="m-vec">Q</span></span> 描述，表面局域形狀則由第二基本形式之對稱 <span class="m"><span class="m-rm">2 × 2</span></span> 表面曲率矩陣 <span class="m"><span class="m-vec">C</span></span> 描述（其對角元為兩主曲率，非對角元捕捉扭轉／斜軸散光）。定義入射角與折射角之投影矩陣：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-vec">Θ</span><span class="m-rm"> = </span><span class="mat-wrap"><span class="m-d m-dp-l"></span><span class="mat-grid cols-2"><span><span class="m-rm">cos</span><span class="m-sp1"></span>θ</span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">1</span></span></span><span class="m-d m-dp-r"></span></span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">Θ</span><span class="m-rm">′</span><span class="m-rm"> = </span><span class="mat-wrap"><span class="m-d m-dp-l"></span><span class="mat-grid cols-2"><span><span class="m-rm">cos</span><span class="m-sp1"></span>θ<span class="m-rm">′</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">1</span></span></span><span class="m-d m-dp-r"></span></span></span></span>
+            </div>
+            <p>
+              依波前於界面處之二階相容性（費馬原理二階變分），出射波前曲率矩陣 <span class="m"><span class="m-vec">Q</span><span class="m-rm">′</span></span> 滿足精確的三維廣義折射矩陣方程：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m">n<span class="m-rm">′</span><span class="m-sp1"></span><span class="m-vec">Θ</span><span class="m-rm">′</span><sup>T</sup><span class="m-vec">Q</span><span class="m-rm">′</span><span class="m-vec">Θ</span><span class="m-rm">′</span><span class="m-sp3"></span><span class="m-rm"> =</span><span class="m-sp3"></span>n<span class="m-sp1"></span><span class="m-vec">Θ</span><sup>T</sup><span class="m-vec">Q</span><span class="m-vec">Θ</span><span class="m-sp3"></span><span class="m-rm">+</span><span class="m-sp3"></span><span class="m-rm">(</span>n<span class="m-rm">′</span><span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>θ<span class="m-rm">′</span><span class="m-rm"> − </span>n<span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>θ<span class="m-rm">)</span><span class="m-sp1"></span><span class="m-vec">C</span></span></span>
+            </div>
+            <p style="margin-bottom:0;">
+              <strong>自由空間傳播：</strong>沿主光線傳播距離 <span class="m">d<sub><span class="m-tx">ray</span></sub></span> 至下一表面時，波前曲率矩陣依精確雙曲線律更新為 <span class="m"><span class="m-vec">Q</span><sub><span class="m-tx">next</span></sub><span class="m-rm"> = (</span><span class="m-vec">I</span><span class="m-rm"> − </span>d<sub><span class="m-tx">ray</span></sub><span class="m-vec">Q</span><span class="m-rm">′</span><span class="m-rm">)</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">Q</span><span class="m-rm">′</span></span>，並於下一界面以二維旋轉矩陣 <span class="m"><span class="m-vec">R</span><span class="m-rm">(</span>ψ<span class="m-rm">)</span></span> 對齊新的入射面基底（<span class="m"><span class="m-vec">Q</span><span class="m-rm"> ← </span><span class="m-vec">R</span><sup>T</sup><span class="m-vec">Q</span><span class="m-vec">R</span></span>）。最終對出射矩陣 <span class="m"><span class="m-vec">Q</span><sub><span class="m-tx">out</span></sub></span> 求 <span class="m"><span class="m-rm">2 × 2</span></span> 特徵值 <span class="m"><span class="m-rm">(</span>κ<sub><span class="m-rm">1</span></sub><span class="m-rm">, </span>κ<sub><span class="m-rm">2</span></sub><span class="m-rm">)</span></span> 與特徵向量，即可同時得到任意三維自由曲面在任何斜視角下的<strong>兩個主焦距、平均屈光度、像散量及精確像散軸度</strong>。
+            </p>
+          </div>
+
+          <p>
+            與此完全等價的另一種表述方式，是在相空間中沿主光線累積 <span class="m"><span class="m-rm">4 × 4</span></span> 微分轉移矩陣（Ray Jacobian <span class="m"><span class="m-vec">J</span></span>）。由於該矩陣直接源自精確 Snell 定律與曲面二階幾何的一階線性化，它<strong>在數值上嚴格滿足辛條件 <span class="m"><span class="m-vec">J</span><sup>T</sup><span class="m-vec">Ω</span><span class="m-vec">J</span><span class="m-rm"> = </span><span class="m-vec">Ω</span></span></strong>，且不僅能求得焦線，還可直接給出該視線方向上的局域輻射通量放大率（用以解析計算焦散強度與能量密度）。
+          </p>
+
+          <!-- 圖 4：廣義微分波前曲率傳遞示意圖 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 860 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="廣義三維微分光線追跡與波前曲率矩陣傳遞幾何示意">
+              <defs>
+                <marker id="arr-chief" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                </marker>
+                <marker id="arr-norm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="8" width="844" height="294" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 彎曲光學表面 -->
+              <path d="M 380 42 Q 445 155 380 268" fill="none" stroke="#0369a1" stroke-width="3"/>
+              <path d="M 380 42 Q 445 155 380 268 L 465 268 Q 525 155 465 42 Z" fill="#bae6fd" fill-opacity="0.32"/>
+              <text x="444" y="58" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="700" fill="#0369a1">表面曲率矩陣 C</text>
+              <text x="444" y="76" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#0369a1">(主曲率 1/Rₜ, 1/Rₛ)</text>
+              <text x="348" y="282" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#475569">介質 n</text>
+              <text x="442" y="282" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#0369a1">介質 n'</text>
+
+              <!-- 表面交點法線 -->
+              <line x1="305" y1="155" x2="505" y2="155" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arr-norm)"/>
+              <text x="512" y="159" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569">法向量 n̂</text>
+
+              <!-- 入射主光線與波前 -->
+              <line x1="62" y1="90" x2="412" y2="155" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arr-chief)"/>
+              <path d="M 188 64 Q 170 112 162 162" fill="none" stroke="#1d4e89" stroke-width="2.4"/>
+              <path d="M 250 76 Q 232 124 224 174" fill="none" stroke="#1d4e89" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="95" y="68" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="700" fill="#1d4e89">入射局域波前 Q</text>
+              <text x="95" y="85" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569">(通常為平面 Q=0 或球面)</text>
+              <text x="330" y="128" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#dc2626">θ</text>
+
+              <!-- 折射主光線與像散出射波前 -->
+              <line x1="412" y1="155" x2="800" y2="205" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arr-chief)"/>
+              <text x="478" y="177" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#dc2626">θ'</text>
+
+              <!-- 細光束子午包絡線（收斂於 Ft） -->
+              <line x1="406" y1="114" x2="646" y2="185" stroke="#6d28d9" stroke-width="1.4" stroke-dasharray="4,3"/>
+              <line x1="416" y1="196" x2="646" y2="185" stroke="#6d28d9" stroke-width="1.4" stroke-dasharray="4,3"/>
+              <!-- 細光束弧矢包絡線（收斂於 Fs） -->
+              <line x1="406" y1="126" x2="742" y2="197" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2,3"/>
+              <line x1="416" y1="184" x2="742" y2="197" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="2,3"/>
+
+              <!-- 出射雙曲率波前示意 -->
+              <path d="M 526 114 Q 548 168 518 220" fill="none" stroke="#6d28d9" stroke-width="2.4"/>
+              <text x="536" y="102" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="700" fill="#5b21b6">出射像散波前 Q'</text>
+              <text x="536" y="119" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#4c1d95">(兩正交主曲率分離)</text>
+
+              <!-- 子午焦點 Ft -->
+              <circle cx="646" cy="185" r="5" fill="#6d28d9"/>
+              <line x1="646" y1="168" x2="646" y2="202" stroke="#6d28d9" stroke-width="2.2"/>
+              <text x="646" y="230" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">子午焦線 Fₜ</text>
+              <text x="646" y="247" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#5b21b6" text-anchor="middle">(距離 t')</text>
+
+              <!-- 弧矢焦點 Fs -->
+              <circle cx="742" cy="197" r="5" fill="#0f766e"/>
+              <ellipse cx="742" cy="197" rx="10" ry="3.5" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="742" y="230" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">弧矢焦線 Fₛ</text>
+              <text x="742" y="247" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#0f766e" text-anchor="middle">(距離 s')</text>
+
+              <!-- 像散區間標示 -->
+              <line x1="646" y1="262" x2="742" y2="262" stroke="#b45309" stroke-width="1.8"/>
+              <line x1="646" y1="256" x2="646" y2="268" stroke="#b45309" stroke-width="1.6"/>
+              <line x1="742" y1="256" x2="742" y2="268" stroke="#b45309" stroke-width="1.6"/>
+              <text x="694" y="280" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#b45309" text-anchor="middle">像散間距 Δ = Fₜ − Fₛ</text>
+
+              <!-- 交點標記 -->
+              <circle cx="412" cy="155" r="4" fill="#dc2626"/>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 2：三維廣義微分光線追跡之波前曲率傳遞幾何。</strong>精確追跡單一條紅色主光線並於交點處執行 <span class="m"><span class="m-rm">2 × 2</span></span> 曲率矩陣更新，即可在無須發射大量周圍光線的前提下，解析獲得因斜向入射所產生之子午焦線 <span class="m">F<sub>t</sub></span> 與弧矢焦線 <span class="m">F<sub>s</sub></span> 及其像散間距。
+            </div>
+          </div>
+
+          <h3 id="sec-4-3">4.3 眼鏡片實證與大孔徑成像邊界</h3>
+          <p>
+            為具體展示微分光線追跡在眼視光學中的威力，以下以一組標準雙面球面負度新月形厚鏡片作為基準模型（前表面 <span class="m">F<sub><span class="m-rm">1</span></sub><span class="m-rm"> = +2.0</span><span class="m-tx"> D</span></span>、<span class="m">R<sub><span class="m-rm">1</span></sub><span class="m-rm"> = +300.0</span><span class="m-tx"> mm</span></span>；後表面 <span class="m">F<sub><span class="m-rm">2</span></sub><span class="m-rm"> = −7.0</span><span class="m-tx"> D</span></span>、<span class="m">R<sub><span class="m-rm">2</span></sub><span class="m-rm"> = +85.714</span><span class="m-tx"> mm</span></span>；中心厚度 <span class="m">t<sub>c</sub><span class="m-rm"> = 1.5</span><span class="m-tx"> mm</span></span>；折射率 <span class="m">n<sub>d</sub><span class="m-rm"> = 1.60</span></span>；後頂點屈光度 <span class="m"><span class="m-tx">BVP</span><span class="m-rm"> = −4.9962</span><span class="m-tx"> D</span></span>），假設眼球轉動中心位於鏡片後頂點後方 <span class="m"><span class="m-rm">27.0</span><span class="m-tx"> mm</span></span> 處（對應常見頂點距離 <span class="m"><span class="m-rm">13</span><span class="m-tx"> mm</span></span> 加眼球半徑約 <span class="m"><span class="m-rm">14</span><span class="m-tx"> mm</span></span>）。沿不同轉眼視角 <span class="m">α</span> 僅各追跡 <strong>1 條主光線</strong>並執行 Coddington 波前曲率傳遞，所得相對於頂點參考球面（Vertex Sphere）之精確局部屈光度結果如下表所示：
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">轉眼視角 <span class="m">α</span></th>
+                  <th class="num">後表面交點高度 <span class="m">y<sub><span class="m-rm">2</span></sub></span> (mm)</th>
+                  <th class="num">子午屈光度 <span class="m">F<sub>t</sub></span> (D)</th>
+                  <th class="num">弧矢屈光度 <span class="m">F<sub>s</sub></span> (D)</th>
+                  <th class="num">平均斜向屈光度 <span class="m">F<sub><span class="m-tx">mean</span></sub></span> (D)</th>
+                  <th class="num">斜向像散 <span class="m">F<sub>t</sub><span class="m-rm"> − </span>F<sub>s</sub></span> (D)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num"><span class="m"><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span></td>
+                  <td class="num">0.000</td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9962</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9962</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9962</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+0.0000</span></span></td>
+                </tr>
+                <tr>
+                  <td class="num"><span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span></td>
+                  <td class="num">4.738</td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.0558</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9992</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.0275</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.0566</span></span></td>
+                </tr>
+                <tr>
+                  <td class="num"><span class="m"><span class="m-rm">2</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span></td>
+                  <td class="num">9.630</td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.2258</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.0033</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.1146</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.2225</span></span></td>
+                </tr>
+                <tr>
+                  <td class="num"><span class="m"><span class="m-rm">3</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span></td>
+                  <td class="num">14.841</td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.4715</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9926</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.2321</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.4789</span></span></td>
+                </tr>
+                <tr>
+                  <td class="num"><span class="m"><span class="m-rm">3</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup></span></td>
+                  <td class="num">17.623</td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.5968</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9722</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.2845</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.6245</span></span></td>
+                </tr>
+                <tr>
+                  <td class="num"><span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span></td>
+                  <td class="num">20.557</td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.6964</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.9333</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−5.3148</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.7630</span></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            由表可見，在整個 <span class="m"><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 轉眼範圍內，該 <span class="m"><span class="m-rm">+2.0</span><span class="m-tx"> D</span></span> 基彎之球面負度鏡片的弧矢屈光度 <span class="m">F<sub>s</sub></span> 幾乎維持在 <span class="m"><span class="m-rm">−5.00</span><span class="m-tx"> D</span></span> 附近，而子午屈光度 <span class="m">F<sub>t</sub></span> 則劇烈負移至 <span class="m"><span class="m-rm">−5.70</span><span class="m-tx"> D</span></span>，於 <span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 處累積高達 <strong><span class="m"><span class="m-rm">−0.763</span><span class="m-tx"> D</span></span> 之斜向像散</strong>與 <span class="m"><span class="m-rm">−0.319</span><span class="m-tx"> D</span></span> 之平均過矯正誤差。此一結果與現代眼視光學對高折球面鏡片邊緣像質退化的經典認知完全吻合，且全表僅消耗 6 條光線的計算量。
+          </p>
+          <p>
+            然而，微分光線追跡亦有極為明確的物理邊界：它本質上是<strong>繞主光線之二階波前（一階光線微分）局部近似</strong>。當人眼瞳孔較小（例如日間 <span class="m"><span class="m-rm">2</span><span class="m-tx">–</span><span class="m-rm">3</span><span class="m-tx"> mm</span></span> 瞳孔）時，局域像散與離焦幾乎主導整個點擴散函數（PSF），此時以單條微分主光線配合橢圓解析模糊核即可逼近真實模糊影像；但當處於<strong>大瞳孔（如夜間 <span class="m"><span class="m-rm">6</span><span class="m-tx">–</span><span class="m-rm">8</span><span class="m-tx"> mm</span></span>）、非球面／漸進多焦鏡片曲率劇變區、鏡框邊緣造成瞳孔半截斷（不對稱漸暈）、或需呈現高階彗差曳尾與多次反射鬼影</strong>時，局域二階波前近似便不足以描述真實光束分布，仍須回歸多孔徑精確光線取樣。
+          </p>
+
+          <div class="pros-cons">
+            <div class="pc-card pc-pros">
+              <h4>核心優勢</h4>
+              <ul>
+                <li><strong>單光線解析求局域像質</strong>：每視角僅需 1 條精確主光線，免去數十條光線之數值有限差分與雜訊誤差。</li>
+                <li><strong>大視角與非對稱皆精確</strong>：主光線走精確 Snell 路徑，於 <span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">5</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>、前傾角、散光環曲面與自由曲面上皆嚴格成立。</li>
+                <li><strong>嚴格保持辛結構</strong>：局域微分傳遞滿足光學不變量，為現代鏡片設計（度數／像散雲圖）之工業標準演算法。</li>
+              </ul>
+            </div>
+            <div class="pc-card pc-cons">
+              <h4>核心局限</h4>
+              <ul>
+                <li><strong>僅捕捉二階波前像差</strong>：無法描述大瞳孔下之高階局域球差、彗差曳尾或高頻表面起伏。</li>
+                <li><strong>無法原生處理部分口徑截斷</strong>：當瞳孔一半落在鏡框內、一半落在鏡框外時，細光束近似失效。</li>
+                <li><strong>本質屬分析與加速輔助工具</strong>：無法獨立取代寬光束成像與多分支鬼影渲染引擎。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第五章 ==================== -->
+        <section id="sec-5">
+          <h2>第五章　定量數值實證與運算成本交叉點</h2>
+
+          <h3 id="sec-5-1">5.1 雙面厚球面鏡片之角度誤差對決</h3>
+          <p>
+            為客觀檢驗「微幅近似誤差是否可接受」此一核心命題，本章沿用前述 <span class="m"><span class="m-rm">−5.0</span><span class="m-tx"> D</span></span> 新月形厚鏡片（<span class="m">R<sub><span class="m-rm">1</span></sub><span class="m-rm"> = +300.0</span><span class="m-tx"> mm</span></span>、<span class="m">R<sub><span class="m-rm">2</span></sub><span class="m-rm"> = +85.714</span><span class="m-tx"> mm</span></span>、<span class="m">t<sub>c</sub><span class="m-rm"> = 1.5</span><span class="m-tx"> mm</span></span>、<span class="m">n<sub>d</sub><span class="m-rm"> = 1.60</span></span>），以精確逐面球面解析光線追跡所得之主光線出射偏折角為真值，在 <span class="m"><span class="m-rm">[</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, 4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">]</span></span> 轉眼視角區間內，定量比較<strong>近軸線性近似（1 階）</strong>、<strong>局部泰勒展開（Seidel 3 階與 Buchdahl 5 階）</strong>以及<strong>全域切比雪夫多項式擬合（3 階與 5 階）</strong>之最大角誤差，並以人眼正常視力極限（<span class="m"><span class="m-rm">1.0</span><span class="m-tx"> arcmin</span><span class="m-rm"> = 1/6</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>）作為視覺可察覺門檻：
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>近似方案</th>
+                  <th class="num"><span class="m"><span class="m-rm">2</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 視角誤差 (arcmin)</th>
+                  <th class="num"><span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 最大誤差 (arcmin)</th>
+                  <th class="num">與人眼 <span class="m"><span class="m-rm">1</span><span class="m-rm">′</span></span> 極限比值</th>
+                  <th>視覺一致性評價</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>近軸線性矩陣（1 階 ABCD）</td>
+                  <td class="num">16.060'</td>
+                  <td class="num">158.889'</td>
+                  <td class="num">158.9×</td>
+                  <td><span class="tag tag-bad">完全失真</span>（無法表現畸變與大視角偏折）</td>
+                </tr>
+                <tr>
+                  <td>局部泰勒 3 階（Seidel 等效）</td>
+                  <td class="num">0.957'</td>
+                  <td class="num">38.067'</td>
+                  <td class="num">38.1×</td>
+                  <td><span class="tag tag-bad">邊緣發散</span>（<span class="m"><span class="m-rm">2</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 內可用，<span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 嚴重偏離）</td>
+                </tr>
+                <tr>
+                  <td>局部泰勒 5 階（Buchdahl 等效）</td>
+                  <td class="num">0.055'</td>
+                  <td class="num">9.201'</td>
+                  <td class="num">9.2×</td>
+                  <td><span class="tag tag-mid">中視場佳</span>（<span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 邊緣仍超出視力極限 9 倍）</td>
+                </tr>
+                <tr>
+                  <td>全域切比雪夫擬合 3 階</td>
+                  <td class="num"><span class="m"><span class="m-rm">≤ 3.15</span><span class="m-rm">0</span><span class="m-rm">′</span></span></td>
+                  <td class="num">3.150'</td>
+                  <td class="num">3.2×</td>
+                  <td><span class="tag tag-mid">全域均勻</span>（比同階泰勒於邊緣精準 12 倍）</td>
+                </tr>
+                <tr>
+                  <td>全域切比雪夫擬合 5 階</td>
+                  <td class="num"><span class="m"><span class="m-rm">≤ 0.23</span><span class="m-rm">7</span><span class="m-rm">′</span></span></td>
+                  <td class="num">0.237'</td>
+                  <td class="num">0.24×</td>
+                  <td><span class="tag tag-good">亞像素級</span>（全視場低於人眼分辨極限，優於泰勒 39 倍）</td>
+                </tr>
+                <tr>
+                  <td>精確逐面解析追跡（基準）</td>
+                  <td class="num"><span class="m"><span class="m-rm">&lt; 1</span><span class="m-rm">0</span><sup><span class="m-rm">−11</span></sup><span class="m-tx">'</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">&lt; 1</span><span class="m-rm">0</span><sup><span class="m-rm">−11</span></sup><span class="m-tx">'</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">≈ 0</span></span></td>
+                  <td><span class="tag tag-good">機器精度</span>（無階數截斷，任何視角一致精確）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            同時檢視軸上平行光束於不同入射高度 <span class="m">h</span> 下之球差（實際追跡後頂點屈光度相對於近軸 <span class="m"><span class="m-tx">BVP</span><span class="m-rm"> = −4.9962</span><span class="m-tx"> D</span></span> 之偏移量）：於 <span class="m">h<span class="m-rm"> = 5</span><span class="m-tx"> mm</span></span> 處偏移僅 <span class="m"><span class="m-rm">−0.020</span><span class="m-tx"> D</span></span>（相對誤差 <span class="m"><span class="m-rm">0.40%</span></span>），至 <span class="m">h<span class="m-rm"> = 15</span><span class="m-tx"> mm</span></span> 增至 <span class="m"><span class="m-rm">−0.187</span><span class="m-tx"> D</span></span>（<span class="m"><span class="m-rm">3.74%</span></span>），而於鏡片近邊緣 <span class="m">h<span class="m-rm"> = 24</span><span class="m-tx"> mm</span></span> 處則達 <strong><span class="m"><span class="m-rm">−0.516</span><span class="m-tx"> D</span></span>（相對誤差 <span class="m"><span class="m-rm">10.32%</span></span>）</strong>；此時三階球差項的截斷殘差已達 <span class="m"><span class="m-rm">0.058</span><span class="m-tx"> D</span></span>，五階項殘差則降至 <span class="m"><span class="m-rm">0.007</span><span class="m-tx"> D</span></span>。此實證清楚說明：<strong>局部微擾級數在中小孔徑內極佳，但一旦涵蓋大視場與全通光口徑，欲維持全域視覺級一致性，唯有 5 階以上之全域切比雪夫多項式或精確逐面追跡得以勝任。</strong>
+          </p>
+
+          <!-- 圖 3：誤差隨視角變化圖 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 860 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="各近似方案於 0 至 40 度視角之角誤差對數比較圖">
+              <rect x="8" y="8" width="844" height="334" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 繪圖座標區 x: 95..790 (0..40 deg), y: 40..275 (log10 err: -2 to +2.4, i.e., 0.01 to 250 arcmin) -->
+              <!-- y_map(v) = 275 - (log10(v) + 2) / 4.4 * 235 -->
+              <!-- v=0.01 -> 275; v=0.1 -> 221.6; v=1 -> 168.2; v=10 -> 114.8; v=100 -> 61.4 -->
+              <rect x="95" y="40" width="695" height="235" fill="#fafcff" stroke="#cbd5e1" stroke-width="1"/>
+
+              <!-- 水平網格線 -->
+              <line x1="95" y1="221.6" x2="790" y2="221.6" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="168.2" x2="790" y2="168.2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6,4"/>
+              <line x1="95" y1="114.8" x2="790" y2="114.8" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="61.4" x2="790" y2="61.4" stroke="#e2e8f0" stroke-width="1"/>
+
+              <!-- 垂直網格線 (10, 20, 30, 40 deg) -->
+              <!-- x_map(a) = 95 + a/40 * 695 -->
+              <line x1="268.8" y1="40" x2="268.8" y2="275" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="442.5" y1="40" x2="442.5" y2="275" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="616.3" y1="40" x2="616.3" y2="275" stroke="#e2e8f0" stroke-width="1"/>
+
+              <!-- 人眼解析極限標註帶 -->
+              <rect x="95" y="168.2" width="695" height="106.8" fill="#16a34a" fill-opacity="0.06"/>
+              <text x="106" y="162" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">人眼 20/20 極限角解析度 (1.0 arcmin)</text>
+              <text x="106" y="264" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#15803d">▲ 視覺不可察覺區間（誤差 &lt; 1 arcmin）</text>
+
+              <!-- 曲線 1：近軸 1 階 (alpha=5:0.25, 10:2.0, 20:16.06, 30:57, 40:158.9) -->
+              <polyline fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="5,4"
+                points="182,200 269,152 442.5,103.8 616,74.5 790,50.7"/>
+              <circle cx="790" cy="50.7" r="4" fill="#64748b"/>
+              <text x="645" y="55" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#475569">1 階近軸 (158.9')</text>
+
+              <!-- 曲線 2：局部泰勒 3 階 Seidel (10:0.03, 20:0.957, 30:7.8, 40:38.07) -->
+              <polyline fill="none" stroke="#d97706" stroke-width="2.6"
+                points="269,249.5 356,207 442.5,169.2 616,120.6 790,83.8"/>
+              <circle cx="442.5" cy="169.2" r="4" fill="#d97706"/>
+              <circle cx="790" cy="83.8" r="4" fill="#d97706"/>
+              <text x="625" y="96" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#b45309">3 階局部泰勒 Seidel (38.1')</text>
+
+              <!-- 曲線 3：局部泰勒 5 階 Buchdahl (15:0.009, 20:0.055, 30:1.15, 40:9.20) -->
+              <polyline fill="none" stroke="#b91c1c" stroke-width="2.6"
+                points="356,275 442.5,235.5 529,198 616,165 790,116.7"/>
+              <circle cx="442.5" cy="235.5" r="4" fill="#b91c1c"/>
+              <circle cx="790" cy="116.7" r="4" fill="#b91c1c"/>
+              <text x="605" y="135" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#b91c1c">5 階局部泰勒 Buchdahl (9.2')</text>
+
+              <!-- 曲線 4：全域切比雪夫 3 階包絡線 (max 3.15') -->
+              <line x1="95" y1="141.6" x2="790" y2="141.6" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="8,4"/>
+              <circle cx="790" cy="141.6" r="4" fill="#2563eb"/>
+              <text x="278" y="136" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">3 階全域切比雪夫上界 (3.15')</text>
+
+              <!-- 曲線 5：全域切比雪夫 5 階包絡線 (max 0.237') -->
+              <line x1="95" y1="201.6" x2="790" y2="201.6" stroke="#0f766e" stroke-width="2.8"/>
+              <circle cx="790" cy="201.6" r="4.5" fill="#0f766e"/>
+              <text x="278" y="195" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">5 階全域切比雪夫上界 (0.237'，全程低於人眼極限)</text>
+
+              <!-- 座標軸標籤 -->
+              <text x="86" y="279" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">0.01'</text>
+              <text x="86" y="225" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">0.1'</text>
+              <text x="86" y="172" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#dc2626" text-anchor="end">1.0'</text>
+              <text x="86" y="119" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">10'</text>
+              <text x="86" y="65" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">100'</text>
+
+              <text x="95" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">0°</text>
+              <text x="268.8" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">10°</text>
+              <text x="442.5" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">20°</text>
+              <text x="616.3" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">30°</text>
+              <text x="790" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">40°</text>
+
+              <text x="442.5" y="322" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942" text-anchor="middle">轉眼視角 α（度）</text>
+              <text x="28" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942" text-anchor="middle" transform="rotate(-90, 28, 158)">出射光線角誤差（arcmin，對數尺度）</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 3：<span class="m"><span class="m-rm">−5.0</span><span class="m-tx"> D</span></span> 新月形厚鏡片之角誤差隨視角變化比較（對數縱軸）。</strong>局部泰勒級數（3 階與 5 階）在 <span class="m"><span class="m-rm">2</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 以內極其精準，但於 <span class="m"><span class="m-rm">2</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 大視角區急遽攀升並突破人眼 <span class="m"><span class="m-rm">1</span><span class="m-rm">′</span></span> 解析門檻；相較之下，全域切比雪夫 5 階擬合將誤差均勻壓制於 <span class="m"><span class="m-rm">0.2</span><span class="m-rm">4</span><span class="m-rm">′</span></span> 以內，展現截然不同的全域誤差結構。
+            </div>
+          </div>
+
+          <h3 id="sec-5-2">5.2 運算複雜度隨表面數之黃金交叉點</h3>
+          <p>
+            精度僅是決策的一半；另一半決定性的工程判準在於<strong>演算法運算成本隨光學表面數 <span class="m">K</span> 之縮放規律</strong>。精確逐面追跡的單光線 FLOPs 與表面數成線性正比（<span class="m"><span class="m-tx">Cost</span><sub><span class="m-tx">exact</span></sub><span class="m-rm">(</span>K<span class="m-rm">) ≈ </span>c<sub><span class="m-tx">surf</span></sub><span class="m-rm"> · </span>K</span>），其中球面／平面之解析閉式單面成本約為 <span class="m">c<sub><span class="m-tx">sphere</span></sub><span class="m-rm"> ≈ 42</span><span class="m-tx"> FLOPs</span></span>，而高階非球面／自由曲面因須以牛頓法疊代 4～6 次求交，單面成本約為 <span class="m">c<sub><span class="m-tx">asphere</span></sub><span class="m-rm"> ≈ 260</span><span class="m-tx"> FLOPs</span></span>。相較之下，多項式光學的求值成本與 <span class="m">K</span> 無關，僅由多項式維度與階數決定（例如旋轉對稱 5 階約 350 FLOPs、一般非對稱色散 5 階約 1,500 FLOPs）。
+          </p>
+
+          <!-- 圖 4：FLOPs 隨表面數 K 交叉點圖 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 860 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="單光線浮點運算量隨光學表面數 K 變化之交叉點分析圖">
+              <rect x="8" y="8" width="844" height="334" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 座標區 x: 95..790 (K = 1..24), y: 40..275 (FLOPs = 0..3200) -->
+              <!-- x(K) = 95 + (K-1)/23 * 695 -->
+              <!-- y(F) = 275 - F/3200 * 235 -->
+              <rect x="95" y="40" width="695" height="235" fill="#fafcff" stroke="#cbd5e1" stroke-width="1"/>
+
+              <!-- 眼鏡片區間底色 (K=2..4) -->
+              <rect x="118" y="40" width="76" height="235" fill="#0f766e" fill-opacity="0.08"/>
+              <text x="156" y="57" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">眼鏡片區</text>
+              <text x="156" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#0f766e" text-anchor="middle">(K = 2~4)</text>
+
+              <!-- 相機鏡頭區間底色 (K=12..20) -->
+              <rect x="427" y="40" width="242" height="235" fill="#1d4e89" fill-opacity="0.06"/>
+              <text x="548" y="57" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1d4e89" text-anchor="middle">多片複合鏡頭區 (K = 12~20)</text>
+
+              <!-- 水平網格線 (500, 1000, 1500, 2000, 2500, 3000) -->
+              <line x1="95" y1="238.3" x2="790" y2="238.3" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="201.6" x2="790" y2="201.6" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="164.8" x2="790" y2="164.8" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="128.1" x2="790" y2="128.1" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="91.4" x2="790" y2="91.4" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="95" y1="54.7" x2="790" y2="54.7" stroke="#e2e8f0" stroke-width="1"/>
+
+              <!-- 線 1：全非球面牛頓逐面追跡 (260*K，於 K=12.3 達 3200) -->
+              <line x1="95" y1="255.9" x2="436.5" y2="40" stroke="#b91c1c" stroke-width="2.5"/>
+              <text x="348" y="92" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#b91c1c" text-anchor="end">精確非球面牛頓追跡</text>
+              <text x="348" y="108" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#b91c1c" text-anchor="end">(~260 FLOPs/面)</text>
+
+              <!-- 線 2：非對稱色散 5 階多項式光學 (~1500 FLOPs 水平線) -->
+              <line x1="95" y1="164.8" x2="790" y2="164.8" stroke="#1d4e89" stroke-width="2.5" stroke-dasharray="7,4"/>
+              <text x="782" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#1d4e89" text-anchor="end">多項式光學：非對稱色散 5 階 (~1,500 FLOPs)</text>
+
+              <!-- 線 3：對稱稀疏 5 階多項式光學 (~380 FLOPs 水平線) -->
+              <line x1="95" y1="247.1" x2="790" y2="247.1" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="4,3"/>
+              <text x="782" y="241" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#2563eb" text-anchor="end">多項式光學：旋轉對稱 5 階 (~380 FLOPs)</text>
+
+              <!-- 線 4：精確球面解析逐面追跡 (42*K: K=1->42, K=2->84, K=9->378, K=24->1008) -->
+              <line x1="95" y1="271.9" x2="790" y2="201.0" stroke="#0f766e" stroke-width="3"/>
+              <text x="782" y="195" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="end">精確球面解析逐面追跡 (~42 FLOPs/面)</text>
+
+              <!-- 關鍵交點與標註 -->
+              <!-- K=2 精確球面 (x=125.2, y=268.8) -->
+              <circle cx="125.2" cy="268.8" r="5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="135" y="268" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" font-weight="700" fill="#0f766e">K=2: ~84 FLOPs</text>
+
+              <!-- 交點 A：非球面 vs 非對稱 5 階多項式 (K=5.8, F=1500 -> x=240, y=164.8) -->
+              <circle cx="240" cy="164.8" r="5.5" fill="#b45309" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="250" y="157" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#b45309">交叉點 A (K ≈ 6 非球面)</text>
+
+              <!-- 交點 B：球面 vs 對稱 5 階多項式 (K=9, F=380 -> x=336.7, y=247.1) -->
+              <circle cx="336.7" cy="247.1" r="5.5" fill="#6d28d9" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="346" y="264" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#5b21b6">交叉點 B (K ≈ 9 球面)</text>
+
+              <!-- Y 軸刻度 -->
+              <text x="86" y="279" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">0</text>
+              <text x="86" y="242" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">500</text>
+              <text x="86" y="205" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">1,000</text>
+              <text x="86" y="168" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">1,500</text>
+              <text x="86" y="132" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">2,000</text>
+              <text x="86" y="95" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">2,500</text>
+              <text x="86" y="58" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#475569" text-anchor="end">3,000</text>
+
+              <!-- X 軸刻度 (K=2, 6, 10, 14, 18, 22) -->
+              <text x="125.2" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">2</text>
+              <text x="246.1" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">6</text>
+              <text x="367.0" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">10</text>
+              <text x="487.8" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">14</text>
+              <text x="608.7" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">18</text>
+              <text x="729.6" y="296" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">22</text>
+
+              <text x="442.5" y="322" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942" text-anchor="middle">光學系統表面總數 K</text>
+              <text x="28" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942" text-anchor="middle" transform="rotate(-90, 28, 158)">單條光線理論浮點運算量 (FLOPs)</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 4：單光線浮點運算成本隨光學表面數 <span class="m">K</span> 變化之交叉點分析。</strong>在眼鏡片區間（<span class="m">K<span class="m-rm"> = 2</span><span class="m-tx">–</span><span class="m-rm">4</span></span>），精確球面解析逐面追跡位於最底端，其成本遠低於任何 5 階多項式黑盒模型；直至多片複合鏡頭區間（約 <span class="m">K<span class="m-rm"> ≥ 6</span></span> 片非球面，或 <span class="m">K<span class="m-rm"> ≥ 9</span></span> 片球面）後方跨越黃金交叉點，多項式光學始取得淨運算優勢。
+            </div>
+          </div>
+
+          <h3 id="sec-5-3">5.3 四大方案全維度對比矩陣</h3>
+          <p>
+            綜合前述理論推導與數值實證，將精確逐面光線追跡與三種進階整體／解析計算方案於七項核心工程指標下並列對照如下：
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>評估維度</th>
+                  <th>精確逐面解析追跡（基準）</th>
+                  <th>方案一：微擾級數法（Seidel / Buchdahl）</th>
+                  <th>方案二：多項式光學（切比雪夫黑盒）</th>
+                  <th>方案三：微分光線追跡（廣義波前傳遞）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>核心數學對象</strong></td>
+                  <td>精確幾何求交與向量 Snell 定律</td>
+                  <td>光軸鄰域之波前像差冪級數和</td>
+                  <td>全域相空間多變數正交多項式代理</td>
+                  <td>精確主光線 + 局域 <span class="m"><span class="m-rm">2 × 2</span></span> 曲率矩陣</td>
+                </tr>
+                <tr>
+                  <td><strong>大視角精度（<span class="m"><span class="m-rm">4</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>）</strong></td>
+                  <td><span class="tag tag-good">機器精度 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−15</span></sup></span></span></td>
+                  <td><span class="tag tag-bad">嚴重退化（<span class="m"><span class="m-rm">9</span><span class="m-rm">′</span><span class="m-tx">–</span><span class="m-rm">3</span><span class="m-rm">8</span><span class="m-rm">′</span></span>）</span></td>
+                  <td><span class="tag tag-good">5 階可達 <span class="m"><span class="m-rm">0.2</span><span class="m-rm">4</span><span class="m-rm">′</span></span></span></td>
+                  <td><span class="tag tag-good">局域像散精確解析</span></td>
+                </tr>
+                <tr>
+                  <td><strong>2 面鏡片單光線成本</strong></td>
+                  <td><span class="tag tag-good">極低（~85 FLOPs）</span></td>
+                  <td><span class="tag tag-good">低（對稱約 40 FLOPs）</span></td>
+                  <td><span class="tag tag-bad">偏高（350–1,800 FLOPs）</span></td>
+                  <td><span class="tag tag-good">極低（每視角僅 1 光線）</span></td>
+                </tr>
+                <tr>
+                  <td><strong>15 面複雜鏡頭成本</strong></td>
+                  <td><span class="tag tag-bad">偏高（650–4,000 FLOPs）</span></td>
+                  <td><span class="tag tag-mid">低（但大視場失準）</span></td>
+                  <td><span class="tag tag-good">恆定 <span class="m">O<span class="m-rm">(1)</span></span>（大勝）</span></td>
+                  <td><span class="tag tag-good">每視角 1 條線即得像質</span></td>
+                </tr>
+                <tr>
+                  <td><strong>偏心／傾斜／散光支援</strong></td>
+                  <td><span class="tag tag-good">原生完美支援</span></td>
+                  <td><span class="tag tag-bad">須改用複雜 NAT 理論</span></td>
+                  <td><span class="tag tag-mid">可支援（但項數翻倍）</span></td>
+                  <td><span class="tag tag-good">廣義矩陣原生完美支援</span></td>
+                </tr>
+                <tr>
+                  <td><strong>口徑漸暈與多次鬼影</strong></td>
+                  <td><span class="tag tag-good">原生完整精確</span></td>
+                  <td><span class="tag tag-bad">無法原生表達</span></td>
+                  <td><span class="tag tag-bad">須逐面逐光路另擬合</span></td>
+                  <td><span class="tag tag-bad">不適用大瞳孔漸暈成像</span></td>
+                </tr>
+                <tr>
+                  <td><strong>動態修改鏡片參數</strong></td>
+                  <td><span class="tag tag-good">即時零延遲</span></td>
+                  <td><span class="tag tag-good">即時重算 2 條近軸線</span></td>
+                  <td><span class="tag tag-bad">須離線重新採樣擬合</span></td>
+                  <td><span class="tag tag-good">即時零延遲</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== 第六章 ==================== -->
+        <section id="sec-6">
+          <h2>第六章　工程決策框架與混合引擎架構</h2>
+
+          <h3 id="sec-6-1">6.1 容許近似誤差之有效前提</h3>
+          <p>
+            在數值計算與物理模擬領域，「以可接受的微小精度損失換取更高的一致性或速度」是一項經典且正當的工程原則——前提是該項交換必須落在<strong>帕累托最優（Pareto Optimal）邊界</strong>上，也就是犧牲一點精度之後，確實換得了顯著的運算加速、架構簡化或功能突破。
+          </p>
+          <p>
+            依據前五章之理論與定量結果，可明確劃定上述三類方法之「合理妥協區間」與「無效妥協區間」：
+          </p>
+
+          <div class="callout callout-example">
+            <div class="callout-title">合理採用整體／近似方案之三大黃金場景</div>
+            <ol style="margin-bottom:0;">
+              <li><strong>多片複雜固定鏡頭渲染（<span class="m">K<span class="m-rm"> ≥ 8</span></span>，尤含多片非球面或自由曲面）→ 採用「全域切比雪夫多項式光學」</strong>：當單光線逐面牛頓求交需耗費數千 FLOPs、且鏡頭幾何固定不變時，以 <span class="m"><span class="m-rm">0.2</span><span class="m-tx"> arcmin</span></span> 的視覺不可察覺誤差，換取數倍至數十倍的純多項式渲染加速，是極具價值的工程交換。</li>
+              <li><strong>眼鏡片全視場處方品質評估（度數／像散／場曲雲圖）→ 採用「廣義微分光線追跡」</strong>：若目的是掃描 <span class="m"><span class="m-rm">100 × 100</span></span> 個視線方向以繪製自由曲面或球面眼鏡片的斜向像散分布圖，使用 1 條微分主光線取代每視角 50～200 條瞳孔光線，不僅速度提升兩個數量級，更是<strong>解析精確、完全消除數值差分雜訊</strong>的最佳解。</li>
+              <li><strong>光學系統初始結構選型與像差成因診斷 → 採用「Seidel／Buchdahl 微擾分解」</strong>：當設計者需要理解「為何此彎度組會在邊緣產生過大像散，應如何調整基彎以消除彗差」時，微擾級數的逐面貢獻表具有不可替代的物理洞察價值。</li>
+            </ol>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">應避免以近似法取代精確追跡之典型情境（雙輸區間）</div>
+            <p style="margin-bottom:0;">
+              當系統屬於<strong>少表面配置（例如 2～4 面之眼鏡片或簡單雙合透鏡）</strong>，且應用需求包含<strong>即時調整鏡片幾何／偏心／前傾角、大視角（<span class="m"><span class="m-rm">3</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-tx">–</span><span class="m-rm">4</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup></span>）成像、任意多邊形鏡框硬邊界裁切、多波長色散以及雙面多次反射鬼影</strong>時，以多項式黑盒或微擾級數取代精確逐面追跡反而會落入<strong>「精度較低、速度更慢、實作更複雜、且喪失動態調參彈性」</strong>的全面劣勢區間。在此情境下，向量化的精確逐面解析追跡本身即是最簡潔、最快速且全域一致的終極解法。
+            </p>
+          </div>
+
+          <h3 id="sec-6-2">6.2 建議採用之分層混合架構</h3>
+          <p>
+            真正成熟的工業級光學計算引擎，從不將上述方案視為「非此即彼」的對立選項，而是將其依據各自不可取代的數學定位，自然安置於同一套解耦引擎的不同層級之中：
+          </p>
+          <ol>
+            <li><strong>核心光線傳遞層（底層真相來源）：精確逐面向量化光線追跡</strong>。統一以三維剛體姿態（偏心＋傾斜）、局部座標面形求交（球面／平面採防相消解析解，非球面／環曲面／自由曲面採安全牛頓求交）、局部口徑裁切、波長相依材料與雙向 Fresnel 物理交互作為核心。舉凡有限瞳孔寬光束視覺成像、漸暈、色散與鬼影疊加，一律由此層以機器精度直接計算。</li>
+            <li><strong>解析像質診斷層（上層分析模組）：廣義微分光線追跡 ＋ 近軸／Seidel 分解</strong>。直接複用底層完全相同的表面幾何與二階導數（表面曲率矩陣 <span class="m"><span class="m-vec">C</span></span>），於不增加核心複雜度的前提下，提供「單主光線解析計算全視場子午／弧矢屈光度與斜向像散雲圖」以及「軸上近軸與初級像差診斷」，並可與底層大量光線追跡之點列圖相互交叉驗證。</li>
+            <li><strong>可選高階代理加速層（外掛擴充模組）：切比雪夫相空間多項式編譯器</strong>。僅於未來擴充至多片式複合光學鏡頭（<span class="m">K<span class="m-rm"> ≥ 8</span></span>）且須針對固定結構進行海量光線渲染時，以底層精確追跡器作為採樣器，於外層將多面子系統編譯為獨立的切比雪夫多項式代理節點，實現「開發期精確靈活、量產期多面加速」的雙重優勢。</li>
+          </ol>
+          <p>
+            總結而言，放棄在少表面系統中強行追求「單一解析大公式」，轉而以<strong>精確逐面向量化追跡為骨幹、微分波前傳遞為分析利器、全域切比雪夫代理為多面系統之可選加速插件</strong>，方為在數學嚴密性、物理一致性與計算效率三者間取得最佳平衡的現代計算光學架構。
+          </p>
+        </section>
+
+        <footer class="footnote">
+          <strong>附註：</strong>本專論所列之雙面厚球面鏡片基準案例（<span class="m">F<sub><span class="m-rm">1</span></sub><span class="m-rm"> = +2.0</span><span class="m-tx"> D</span></span>、<span class="m">F<sub><span class="m-rm">2</span></sub><span class="m-rm"> = −7.0</span><span class="m-tx"> D</span></span>、<span class="m">t<sub>c</sub><span class="m-rm"> = 1.5</span><span class="m-tx"> mm</span></span>、<span class="m">n<sub>d</sub><span class="m-rm"> = 1.60</span></span>、轉眼中心距後頂點 <span class="m"><span class="m-rm">27.0</span><span class="m-tx"> mm</span></span>）之球差偏移量、Coddington 子午與弧矢屈光度，以及各階局部泰勒與切比雪夫擬合角誤差數值，皆經雙精度向量幾何光學計算實測驗證；各方案浮點運算量估算均以標準雙精度四則運算與開根號演算法操作次數計。
+        </footer>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

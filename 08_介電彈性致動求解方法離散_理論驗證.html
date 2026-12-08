@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>介電彈性致動求解方法（離散＋理論驗證）：從物理直覺到三維機電全耦合有限元素與連續理論檢核</title>
+
+<style>
+    :root {
+      --bg-page: #f6f8fb;
+      --bg-paper: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-analogy: #fffbeb;
+      --border-analogy: #d97706;
+      --bg-derivation: #f0f9ff;
+      --border-derivation: #0284c7;
+      --bg-theorem: #f5f3ff;
+      --border-theorem: #6d28d9;
+      --bg-demo: #ecfdf5;
+      --border-demo: #059669;
+      --bg-warn: #fef2f2;
+      --border-warn: #dc2626;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent-navy: #0f172a;
+      --accent-blue: #1d4ed8;
+      --border-light: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.92;
+      font-size: 16.5px;
+    }
+
+    .page-layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+      }
+      .toc-sidebar {
+        position: static !important;
+      }
+    }
+
+    /* 側邊章節目錄 */
+    .toc-sidebar {
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 20px 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    .toc-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-navy);
+      letter-spacing: 0.04em;
+      margin: 0 0 12px 0;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--accent-blue);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .toc-list li {
+      margin-bottom: 7px;
+    }
+
+    .toc-list li.sub {
+      padding-left: 14px;
+      font-size: 0.81rem;
+      margin-bottom: 4px;
+    }
+
+    .toc-list a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+      display: block;
+    }
+
+    .toc-list a:hover {
+      color: var(--accent-blue);
+    }
+
+    /* 主教材紙張容器 */
+    .textbook-paper {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 48px 56px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (max-width: 768px) {
+      .textbook-paper {
+        padding: 28px 20px;
+      }
+    }
+
+    /* 章首標題區 */
+    .chapter-header {
+      border-bottom: 3px double var(--border-light);
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+      background: #dbeafe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1.chapter-title {
+      font-size: 2.02rem;
+      line-height: 1.38;
+      color: var(--accent-navy);
+      margin: 0 0 14px 0;
+      font-weight: 800;
+    }
+
+    .chapter-subtitle {
+      font-size: 1.03rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.75;
+    }
+
+    h2 {
+      font-size: 1.46rem;
+      color: var(--accent-navy);
+      margin-top: 52px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #cbd5e1;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.18rem;
+      color: #1e3a8a;
+      margin-top: 32px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    h4 {
+      font-size: 1.03rem;
+      color: var(--accent-navy);
+      margin-top: 22px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 18px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 18px 0;
+      padding-left: 26px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    /* 教科書專欄方塊 */
+    .callout {
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      border-left: 5px solid;
+    }
+
+    .callout-title {
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout-analogy {
+      background: var(--bg-analogy);
+      border-left-color: var(--border-analogy);
+    }
+    .callout-analogy .callout-title {
+      color: #92400e;
+    }
+
+    .callout-origin {
+      background: var(--bg-derivation);
+      border-left-color: var(--border-derivation);
+    }
+    .callout-origin .callout-title {
+      color: #075985;
+    }
+
+    .callout-math {
+      background: var(--bg-theorem);
+      border-left-color: var(--border-theorem);
+    }
+    .callout-math .callout-title {
+      color: #5b21b6;
+    }
+
+    .callout-demo {
+      background: var(--bg-demo);
+      border-left-color: var(--border-demo);
+    }
+    .callout-demo .callout-title {
+      color: #065f46;
+    }
+
+    .callout-warn {
+      background: var(--bg-warn);
+      border-left-color: var(--border-warn);
+    }
+    .callout-warn .callout-title {
+      color: #991b1b;
+    }
+
+    /* 方程式區塊與編號 */
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+
+    .eq-label {
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 0.82rem;
+      color: #64748b;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* 符號字典小表 */
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 10px 18px;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0 24px 0;
+      font-size: 0.93rem;
+    }
+
+    .symbol-item strong {
+      color: #1e3a8a;
+    }
+
+    /* 圖表與 SVG 容器 */
+    figure.textbook-fig {
+      margin: 30px 0;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    figure.textbook-fig svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      text-align: left;
+      padding: 0 10px;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    /* 學術表格 */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 22px 0 26px 0;
+    }
+
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    table.academic-table th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 2px solid #334155;
+    }
+
+    table.academic-table td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    table.academic-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    table.academic-table td.num,
+    table.academic-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-pass {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-key {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .step-list {
+      counter-reset: step-counter;
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .step-list li {
+      counter-increment: step-counter;
+      position: relative;
+      padding-left: 38px;
+      margin-bottom: 14px;
+    }
+
+    .step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .summary-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 2px solid var(--border-light);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+  </style>
+<style>
+  /* 數學排版系統（純離線高精度印刷級數學式） */
+  .m {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .m-rm {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-style: normal;
+  }
+
+  .m-vec {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  .eq-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-formula);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+
+  .eq-content {
+    margin: 0 auto;
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.14rem;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .eq-num {
+    font-family: "STIX Two Math", "Times New Roman", serif;
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    margin-left: 16px;
+    flex-shrink: 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.25;
+  }
+
+  .frac > .num {
+    border-bottom: 1.3px solid #0f172a;
+    padding: 0 5px 2px;
+    text-align: center;
+  }
+
+  .frac > .den {
+    padding: 2px 5px 0;
+    text-align: center;
+  }
+
+  .mat-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+
+  .mat-bracket-l {
+    border-left: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-right: 3px;
+  }
+
+  .mat-bracket-r {
+    border-right: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-left: 3px;
+  }
+
+  .mat-grid {
+    display: inline-grid;
+    gap: 4px 14px;
+    padding: 4px 6px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .mat-grid.cols-1 { grid-template-columns: auto; }
+  .mat-grid.cols-3 { grid-template-columns: repeat(3, auto); }
+
+
+  /* 數學排版擴充元件（延伸 01／05 純離線數學排版系統，無需網路與腳本） */
+  .eq-content.m-display { display: block; text-align: center; margin: 2px 0; }
+  .m sub, .m sup { line-height: 0; }
+  .m-bi { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif; font-weight: 700; font-style: italic; }
+  .m-tx { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-style: normal; }
+  .m-txb { font-weight: 700; }
+  .m-txi { font-style: italic; }
+  .m-sf { font-family: Arial, Helvetica, sans-serif; font-style: normal; }
+  .m-tt { font-family: Consolas, "Courier New", monospace; font-style: normal; }
+  .m-op-name { font-style: normal; }
+  .m-sp1 { display: inline-block; width: 0.17em; }
+  .m-sp2 { display: inline-block; width: 0.22em; }
+  .m-sp3 { display: inline-block; width: 0.28em; }
+  .m-sp4 { display: inline-block; width: 1em; }
+  .m-sp5 { display: inline-block; width: 2em; }
+  .m-spn { display: inline-block; margin-left: -0.17em; }
+  .frac.frac-t { font-size: 0.84em; margin: 0 2px; }
+  .frac.m-binom > .num { border-bottom: none; }
+  .m-ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.72em; line-height: 1.05; margin-left: 0.06em; text-align: left; }
+  .m-ss-u, .m-ss-l { display: block; }
+  .m-bigop { font-size: 1.55em; line-height: 1; vertical-align: -0.18em; font-style: normal; }
+  .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.12em; line-height: 1.1; }
+  .m-lim-u, .m-lim-l { font-size: 0.72em; white-space: nowrap; }
+  .m-lim-s > .m-bigop { vertical-align: 0; }
+  .m-sqrt { display: inline-flex; align-items: stretch; line-height: 1.2; }
+  .m-sqrt.m-sqrt-t { vertical-align: middle; }
+  .m-sqrt-s { display: flex; align-items: flex-end; font-style: normal; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+  .m-sqrt-sv { display: block; width: 0.62em; flex: none; position: relative; }
+  .m-sqrt-g { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .m-sqrt-t > .m-sqrt-b { margin-top: 0; padding-top: 0.12em; }
+  .m-sqrt-b { border-top: 1.2px solid currentColor; padding: 0.06em 0.12em 0 0.04em; margin-top: 0.08em; }
+  .m-sqrt-i { font-size: 0.62em; align-self: flex-start; margin-right: -0.35em; padding-top: 0.15em; }
+  .m-fence { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.06em; }
+  .m-fb { display: block; }
+  .m-d { flex: none; }
+  .m-dp-l { width: 0.3em; border-left: 1.4px solid currentColor; border-radius: 100% 0 0 100% / 50% 0 0 50%; margin: 0.04em 0.04em 0.04em 0.06em; }
+  .m-dp-r { width: 0.3em; border-right: 1.4px solid currentColor; border-radius: 0 100% 100% 0 / 0 50% 50% 0; margin: 0.04em 0.06em 0.04em 0.04em; }
+  .m-db-l { width: 0.22em; border: 1.4px solid currentColor; border-right: none; margin: 0.04em 0.06em 0.04em 0.08em; }
+  .m-db-r { width: 0.22em; border: 1.4px solid currentColor; border-left: none; margin: 0.04em 0.08em 0.04em 0.06em; }
+  .m-dv { border-left: 1.3px solid currentColor; margin: 0.04em 0.12em; }
+  .m-dvv { border-left: 3.5px double currentColor; margin: 0.04em 0.12em; }
+  .m-dn { width: 0; }
+  .m-dg { display: inline-block; align-self: center; font-style: normal; line-height: 1; margin: 0 0.06em; }
+  .m-big1, .m-big2, .m-big3, .m-big4 { line-height: 1; vertical-align: -0.12em; font-style: normal; }
+  .m-big1 { font-size: 1.25em; }
+  .m-big2 { font-size: 1.6em; }
+  .m-big3 { font-size: 2em; }
+  .m-big4 { font-size: 2.4em; }
+  .m-ub { display: inline-flex; flex-direction: column; align-items: center; margin: 0 0.06em; }
+  .m-ub-b { display: block; }
+  .m-ub-br { align-self: stretch; height: 0.38em; border: 1.2px solid currentColor; border-top: none; border-radius: 0 0 0.5em 0.5em; margin: 0.04em 0.12em 0; }
+  .m-ub-l { display: block; font-size: 0.72em; line-height: 1.25; margin-top: 0.12em; white-space: nowrap; }
+  .m-ob { display: inline-block; text-align: center; margin: 0 0.06em; }
+  .m-ob-l { display: block; font-size: 0.72em; line-height: 1.25; }
+  .m-ob-br { display: block; height: 0.38em; border: 1.2px solid currentColor; border-bottom: none; border-radius: 0.5em 0.5em 0 0; margin: 0 0.12em 0.04em; }
+  .m-ob-b { display: block; }
+  .m-ovs { display: inline-block; text-align: center; }
+  .m-ovs-a { display: block; font-size: 0.7em; line-height: 1.15; white-space: nowrap; }
+  .m-ovs-b { display: block; }
+  .m-uns { display: inline-flex; flex-direction: column; align-items: center; }
+  .m-uns-a { display: block; font-size: 0.7em; line-height: 1.15; }
+  .m-xa { display: inline-block; text-align: center; margin: 0 0.2em; }
+  .m-xa-o { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; white-space: nowrap; }
+  .m-xa-l { display: block; line-height: 0.9; }
+  .m-xa-u { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; }
+  .m-xa-line { display: inline-block; position: relative; width: 100%; min-width: 1.8em; height: 0; border-top: 1.2px solid currentColor; vertical-align: 0.3em; }
+  .m-xa-r::after { content: ""; position: absolute; right: 0; top: -0.3em; width: 0.4em; height: 0.4em; border-top: 1.2px solid currentColor; border-right: 1.2px solid currentColor; transform: rotate(45deg); transform-origin: 100% 0; }
+  .m-acc { display: inline-block; text-align: center; line-height: 1; }
+  .m-acc-a { display: block; font-size: 0.8em; line-height: 0.55; font-style: normal; }
+  .m-acc-b { display: block; }
+  .m-ovl { border-top: 1px solid currentColor; padding-top: 0.04em; }
+  .m-align { display: inline-grid; row-gap: 0.4em; align-items: center; vertical-align: middle; text-align: left; }
+  .m-c1 { grid-template-columns: auto; }
+  .m-c2 { grid-template-columns: repeat(2, auto); }
+  .m-c3 { grid-template-columns: repeat(3, auto); }
+  .m-c4 { grid-template-columns: repeat(4, auto); }
+  .m-c5 { grid-template-columns: repeat(5, auto); }
+  .m-c6 { grid-template-columns: repeat(6, auto); }
+  .m-c7 { grid-template-columns: repeat(7, auto); }
+  .m-c8 { grid-template-columns: repeat(8, auto); }
+  .m-c9 { grid-template-columns: repeat(9, auto); }
+  .m-c10 { grid-template-columns: repeat(10, auto); }
+  .m-c11 { grid-template-columns: repeat(11, auto); }
+  .m-c12 { grid-template-columns: repeat(12, auto); }
+  .mat-grid.cols-7 { grid-template-columns: repeat(7, auto); }
+  .mat-grid.cols-8 { grid-template-columns: repeat(8, auto); }
+  .mat-grid.cols-9 { grid-template-columns: repeat(9, auto); }
+  .mat-grid.cols-10 { grid-template-columns: repeat(10, auto); }
+  .m-ar { text-align: right; }
+  .m-al { text-align: left; }
+  .m-ac { text-align: center; }
+  .m-cases { display: inline-flex; align-items: center; vertical-align: middle; }
+  .m-dg-c { font-size: 1.15em; margin-right: 0.15em; }
+  .m-cases-g { display: inline-grid; grid-template-columns: auto auto; column-gap: 1.1em; row-gap: 0.3em; align-items: center; text-align: left; }
+  .m-rows { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+  .m-row { display: block; margin: 0.15em 0; }
+  .mat-grid.cols-2 { grid-template-columns: repeat(2, auto); }
+  .mat-grid.cols-4 { grid-template-columns: repeat(4, auto); }
+  .mat-grid.cols-5 { grid-template-columns: repeat(5, auto); }
+  .mat-grid.cols-6 { grid-template-columns: repeat(6, auto); }
+</style>
+</head>
+
+<body>
+  <div class="page-layout">
+    <!-- 左側章節目錄 -->
+    <aside class="toc-sidebar" aria-label="章節目錄">
+      <div class="toc-title">教材章節目錄</div>
+      <ul class="toc-list">
+        <li><a href="#preface">前言：用靜電擠壓一塊軟糖</a></li>
+        <li><a href="#ch1">第一章 物理直覺與馬克士威爾應力</a></li>
+        <li class="sub"><a href="#ch1-1">1.1 法拉第力線與應力張量起源</a></li>
+        <li class="sub"><a href="#ch1-2">1.2 破解「1/2 與 1」係數迷思</a></li>
+        <li class="sub"><a href="#ch1-3">1.3 機電正回饋與失穩現象</a></li>
+        <li><a href="#ch2">第二章 連續介質電彈性理論推導</a></li>
+        <li class="sub"><a href="#ch2-1">2.1 參考構形、變形梯度與真實電場</a></li>
+        <li class="sub"><a href="#ch2-2">2.2 統一總自由能泛函與負號意義</a></li>
+        <li class="sub"><a href="#ch2-3">2.3 逐項推導應力張量與電位移</a></li>
+        <li class="sub"><a href="#ch2-4">2.4 強形式方程與鞍點弱形式</a></li>
+        <li><a href="#ch3">第三章 理想電極與局部覆蓋邊界</a></li>
+        <li class="sub"><a href="#ch3-1">3.1 無質量無剛性電極的數學定義</a></li>
+        <li class="sub"><a href="#ch3-2">3.2 局部電極與邊緣場滲透</a></li>
+        <li><a href="#ch4">第四章 有限元素空間離散與一致切線</a></li>
+        <li class="sub"><a href="#ch4-1">4.1 H8 耦合單元與四自由度架構</a></li>
+        <li class="sub"><a href="#ch4-2">4.2 四分塊切線矩陣與空間化簡</a></li>
+        <li class="sub"><a href="#ch4-3">4.3 病態條件數與對稱縮放技巧</a></li>
+        <li><a href="#ch5">第五章 分層解耦與極限驗證哲學</a></li>
+        <li class="sub"><a href="#ch5-1">5.1 四階段純馬克士威爾驗證法</a></li>
+        <li class="sub"><a href="#ch5-2">5.2 理想剛體與純空氣極限檢驗</a></li>
+        <li><a href="#ch6">第六章 薄型局部電極之連續理論解</a></li>
+        <li class="sub"><a href="#ch6-1">6.1 等效圓盤與 Lamé 閉式公式</a></li>
+        <li class="sub"><a href="#ch6-2">6.2 大變形軸對稱薄膜精確 ODE</a></li>
+        <li><a href="#ch7">第七章 實戰練習 Demo 與數值檢核</a></li>
+        <li class="sub"><a href="#demo1">Demo 1：純馬克士威爾四階段驗證</a></li>
+        <li class="sub"><a href="#demo2">Demo 2：三維自由塊體 1 kV vs 5 kV</a></li>
+        <li class="sub"><a href="#demo3">Demo 3：局部電極與被動外框擠壓</a></li>
+        <li class="sub"><a href="#demo4">Demo 4：薄型結構理論 ODE 檢核</a></li>
+        <li><a href="#ch8">第八章 公式速查與實作檢核清單</a></li>
+      </ul>
+    </aside>
+
+    <!-- 右側主教材 -->
+    <main class="textbook-paper">
+      <header class="chapter-header">
+        <span class="chapter-badge">計算電彈性力學與有限元素專論</span>
+        <h1 class="chapter-title">介電彈性致動求解方法（離散＋理論驗證）</h1>
+        <p class="chapter-subtitle">
+          從具象物理直覺出發，逐步推導大變形超彈性介電體之連續介質電彈性控制方程、理想電極邊界條件、三維八節點六面體（H8）全耦合有限元素離散與一致切線剛度矩陣，並建構無網格連續理論解析解（Lamé 閉式解與大變形軸對稱薄膜微分方程）對多組三維數值實戰案例進行系統化驗證。
+        </p>
+      </header>
+
+      <!-- ================================================================ -->
+      <!-- 前言 -->
+      <!-- ================================================================ -->
+      <section id="preface">
+        <h2>前言：如何理解一塊「通電就會自己壓扁」的軟矽膠？</h2>
+        <p>
+          當我們面對介電彈性體致動器（Dielectric Elastomer Actuator, DEA）的學術論文或數值模擬程式時，映入眼簾的往往是一連串令人望而生畏的張量符號：變形梯度 <span class="m"><span class="m-vec">F</span></span>、第一 Piola–Kirchhoff 應力張量 <span class="m"><span class="m-vec">P</span></span>、馬克士威爾應力張量 <span class="m"><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub></span>、四階一致切線模數 <span class="m"><span class="m-rm">𝔸</span></span>，以及龐大的四分塊鞍點剛度矩陣。許多工程師與研究者在尚未看清這些符號背後的物理畫面之前，就已經迷失在繁雜的指標運算之中。
+        </p>
+        <p>
+          然而，介電彈性體致動器的物理本質其實極其純粹，甚至可以用廚房裡隨手可得的物品在十秒鐘內完全講明白。這份技術教材的核心目標，便是將每一個艱深方程式還原為具體可感的物理圖像，講清楚「<strong>這條方程式最早是為了解決什麼問題而誕生？</strong>」、「<strong>每一個正負號與係數背後代表什麼物理現象？</strong>」以及「<strong>我們如何把連續的微積分方程，安全且精確地轉譯成電腦能算的矩陣，再回頭用獨立的理論解證明電腦沒有算錯？</strong>」
+        </p>
+
+        <div class="callout callout-analogy">
+          <div class="callout-title">具象化比喻：兩片隱形導電膜夾住一塊軟糖</div>
+          <p style="margin-bottom: 10px;">
+            想像桌面上平放著一塊極其柔軟、透明的矽膠軟糖，我們在它的頂面與底面各刷上一層幾乎沒有厚度、也沒有硬度的「隱形導電墨水」（即理想順應性電極）。這塊軟糖本身是不導電的絕緣體，因此「上導電膜—矽膠—下導電膜」合起來就是一個<strong>可以變形的平行板電容器</strong>。
+          </p>
+          <p style="margin-bottom: 0;">
+            當我們在上下兩層導電膜之間接上高壓直流電源，上表面聚集大量正電荷，下表面聚集等量負電荷。同性相斥、異性相吸的庫侖靜電力會同時做兩件事：第一，上下兩片帶異性電荷的表面會拚命互相吸引，把軟糖沿垂直方向「壓扁」；第二，同一表面上的同性電荷彼此排斥，連同軟糖本身幾乎不可壓縮的特性（體積幾乎不變），迫使被壓扁的軟糖往水平四周「橫向攤開」。這就是介電彈性體致動器能像生物肌肉般伸縮運動的全部起點。
+          </p>
+        </div>
+
+        <p>
+          如果故事只停在這裡，這個問題不過是把一個已知壓力貼在矽膠表面罷了。真正讓介電彈性致動器在數學上變得迷人且充滿挑戰的，是<strong>「雙向耦合（Two-way Coupling）」</strong>：當軟糖被靜電力壓薄之後，上下正負電荷之間的距離縮短了；距離一縮短，同樣電壓下的電場強度立刻變強，靜電吸引力隨之呈平方暴增，又把軟糖壓得更薄！這種「變形改變電場、電場反過來放大變形」的循環，決定了我們必須同時求解位移場 <span class="m"><span class="m-vec">u</span></span> 與電位場 <span class="m">ϕ</span>，並嚴格區分連續理論方程與有限元素離散方程。
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第一章 -->
+      <!-- ================================================================ -->
+      <section id="ch1">
+        <h2>第一章：物理直覺與馬克士威爾應力張量的誕生</h2>
+
+        <h3 id="ch1-1">1.1 歷史起源：從法拉第的「彈性橡皮筋」到馬克士威爾應力張量</h3>
+        <p>
+          要看懂馬克士威爾應力張量 <span class="m"><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub></span>，必須先回到十九世紀電磁學面臨的一道根本難題。當時物理學家已經知道兩個相隔一段距離的電荷會依庫侖定律互相吸引，但牛頓式的「超距作用（Action at a Distance）」讓法拉第（Michael Faraday）深感不安：兩個電荷中間明明空無一物（或只隔著一塊絕緣矽膠），力量究竟是如何穿越空間傳遞過去的？
+        </p>
+
+        <div class="callout callout-origin">
+          <div class="callout-title">方程式的物理起源：法拉第力線圖像與馬克士威爾的數學翻譯</div>
+          <p style="margin-bottom: 10px;">
+            法拉第提出了一個極具天才直覺的機械圖像：他把充滿空間的電場線想像成無數根<strong>「縱向緊繃、橫向彼此推擠」的無形橡皮筋</strong>。沿著電場線的方向，這些橡皮筋處於受拉狀態，試圖把兩端的正負電荷拉近；而在垂直於電場線的側面方向，相鄰的橡皮筋彼此排斥，試圖把空間往外推開。
+          </p>
+          <p style="margin-bottom: 0;">
+            馬克士威爾（James Clerk Maxwell）將法拉第的直覺翻譯成嚴格的連續介質應力張量。他證明了：任意體積內電荷所受的總洛倫茲靜電力 <span class="m"><span class="m-rm">∫</span><sub><span class="m-rm">Ω</span></sub><span class="m-sp1"></span>ρ<sub>e</sub><span class="m-vec">e</span><span class="m-sp1"></span>dv</span>，完全可以改寫為該體積表面上某個對稱二階張量的面積分 <span class="m"><span class="m-rm">∮</span><sub><span class="m-rm">∂Ω</span></sub><span class="m-sp1"></span><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub><span class="m-rm"> · </span><span class="m-vec">n</span><span class="m-sp1"></span>da</span>。這意味著我們不必去追蹤每一個微觀極化分子的受力，只需要知道空間各處的電場 <span class="m"><span class="m-vec">e</span></span>，就能像計算彈性體內部應力一樣，直接寫出電場在介質中傳遞的「靜電應力」。
+          </p>
+        </div>
+
+        <p>
+          在各向同性線性介電質（介電常數 <span class="m">ε<span class="m-rm"> = </span>ε<sub><span class="m-rm">0</span></sub>ε<sub>r</sub></span>）中，馬克士威爾應力張量的柯西（Cauchy，即當前變形構形下之真實應力）形式極為簡潔：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub><span class="m-rm"> = </span>ε<span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-vec">e</span><span class="m-rm"> ⊗ </span><span class="m-vec">e</span><span class="m-rm"> − </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">‖</span><span class="m-vec">e</span><span class="m-rm">‖</span><sup><span class="m-rm">2</span></sup><span class="m-vec">I</span></span><span class="m-d m-dp-r"></span></span></span></span>
+          <div class="eq-label">(1.1) 馬克士威爾柯西應力張量</div>
+        </div>
+
+        <p>
+          不要被外積符號 <span class="m"><span class="m-rm">⊗</span></span> 嚇到。假設我們的矽膠平板平放在水平面上，電場筆直向下（沿 <span class="m">z</span> 軸方向），也就是 <span class="m"><span class="m-vec">e</span><span class="m-rm"> = (0, 0, −</span>e<span class="m-rm">)</span><sup>T</sup></span>。把它直接代進式 (1.1)，這整張 <span class="m"><span class="m-rm">3 × 3</span></span> 矩陣瞬間退化成一個只有對角線元素的簡單矩陣：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub><span class="m-rm"> = </span><span class="mat-wrap"><span class="mat-bracket-l"></span><span class="mat-grid cols-3"><span><span class="m-rm">−</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">−</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">+</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span></span><span class="mat-bracket-r"></span></span></span></span>
+          <div class="eq-label">(1.2) 單向均勻電場下之馬克士威爾應力矩陣</div>
+        </div>
+
+        <p>
+          請對照剛剛法拉第的橡皮筋比喻來看這個對角矩陣的每一個正負號！在固體力學慣例中，<strong>正號代表張應力（把兩端往內拉緊），負號代表壓應力（把兩側往外推開）</strong>：
+        </p>
+        <ul>
+          <li>沿電場方向（<span class="m">z</span> 軸）：<span class="m">σ<sub><span class="m-rm">Max</span><span class="m-rm">,</span>zz</sub><span class="m-rm"> = +</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup><span class="m-rm"> &gt; 0</span></span>。這是「張應力」，如同拉緊的橡皮筋把上下兩個電極面死命往內拉近，因而試圖把夾在中間的矽膠壓扁。</li>
+          <li>垂直電場方向（<span class="m">x<span class="m-rm">, </span>y</span> 軸）：<span class="m">σ<sub><span class="m-rm">Max</span><span class="m-rm">,</span>xx</sub><span class="m-rm"> = </span>σ<sub><span class="m-rm">Max</span><span class="m-rm">,</span>yy</sub><span class="m-rm"> = −</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup><span class="m-rm"> &lt; 0</span></span>。這是「壓應力」，如同電場線彼此橫向推擠，把矽膠的左右與前後側面往外撐開。</li>
+        </ul>
+
+        <h3 id="ch1-2">1.2 關鍵迷思破解：為什麼工程上寫 <span class="m">εe<sup><span class="m-rm">2</span></sup></span>，而應力分量卻是 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span>？</h3>
+        <p>
+          這是介電彈性體領域最容易令初學者困惑的經典問題：在大學普物裡，平行板電容器兩板之間的靜電吸引力明明是每單位面積 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span>；可是翻開介電彈性體致動器（DEA）的文獻，第一頁卻清清楚楚寫著「等效馬克士威爾壓強為 <span class="m">p<sub><span class="m-rm">eff</span></sub><span class="m-rm"> = </span>ε<sub><span class="m-rm">0</span></sub>ε<sub>r</sub>e<sup><span class="m-rm">2</span></sup></span>」，係數整整大了兩倍！難道其中一個寫錯了嗎？
+        </p>
+        <p>
+          答案是<strong>兩個都完全正確，差別在於「有沒有把側向推力計入不可壓縮材料的靜水壓平衡」</strong>。我們用短短三行代數就能徹底看透這個機制。對一塊四面自由（無外加機械力）的近不可壓縮矽膠，材料內部總應力等於「機械應力＋馬克士威爾應力」，且在四個自由邊界上總應力都必須歸零：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-cases"><span class="m-dg m-dg-c" style="transform:scaleY(3.15)">{</span><span class="m-cases-g"><span class="m-al"><span class="m-tx">側面自由條件 </span><span class="m-rm">(</span>x<span class="m-rm">, </span>y<span class="m-tx"> 向</span><span class="m-rm">) :</span></span><span class="m-al">σ<sub><span class="m-rm">mech</span><span class="m-rm">,</span>xx</sub><span class="m-rm"> + </span>σ<sub><span class="m-rm">Max</span><span class="m-rm">,</span>xx</sub><span class="m-rm"> = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb">σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">dev</span></span><span class="m-ss-l"><span class="m-rm">mech</span><span class="m-rm">,</span>xx</span></span><span class="m-rm"> − </span>p</span><span class="m-d m-dp-r"></span></span><span class="m-rm"> − </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup><span class="m-rm"> = 0</span></span><span class="m-al"><span class="m-tx">頂底面自由條件 </span><span class="m-rm">(</span>z<span class="m-tx"> 向</span><span class="m-rm">) :</span></span><span class="m-al">σ<sub><span class="m-rm">mech</span><span class="m-rm">,</span>zz</sub><span class="m-rm"> + </span>σ<sub><span class="m-rm">Max</span><span class="m-rm">,</span>zz</sub><span class="m-rm"> = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb">σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">dev</span></span><span class="m-ss-l"><span class="m-rm">mech</span><span class="m-rm">,</span>zz</span></span><span class="m-rm"> − </span>p</span><span class="m-d m-dp-r"></span></span><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup><span class="m-rm"> = 0</span></span></span></span></span></span>
+          <div class="eq-label">(1.3) 自由邊界條件下之總應力平衡</div>
+        </div>
+
+        <p>
+          將第二式減去第一式，未知的內部靜水壓 <span class="m">p</span> 立刻消去，留下驅動矽膠形狀改變的偏應力差（Deviatoric Stress Difference）：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m">σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">dev</span></span><span class="m-ss-l"><span class="m-rm">mech</span><span class="m-rm">,</span>zz</span></span><span class="m-rm"> − </span>σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">dev</span></span><span class="m-ss-l"><span class="m-rm">mech</span><span class="m-rm">,</span>xx</span></span><span class="m-rm"> = −</span>εe<sup><span class="m-rm">2</span></sup></span></span>
+          <div class="eq-label">(1.4) 不可壓縮彈性體之等效壓縮驅動力（兩倍放大來源）</div>
+        </div>
+
+        <p>
+          這就是全部的秘密！在剛性平行板電容器裡，側面是空氣不會變形，所以我們只感受到垂直向的 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span> 吸引力；但在柔軟、近似不可壓縮的矽膠裡，<strong>垂直向的「上下吸扁（<span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span>）」與水平向的「左右往外拉開（<span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span>）」都在幫矽膠變薄擴張</strong>，兩股力量透過近不可壓縮性同向疊加，讓矽膠表現得就像頂面被人施加了整整一倍的機械壓力 <span class="m">p<sub><span class="m-rm">eff</span></sub><span class="m-rm"> = </span>εe<sup><span class="m-rm">2</span></sup></span>！
+        </p>
+
+        <!-- SVG 圖 1：雙向 Maxwell 應力張量與靜水壓疊加物理圖解 -->
+        <figure class="textbook-fig">
+          <svg viewBox="0 0 820 275" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, sans-serif">
+            <!-- 背景框架 -->
+            <rect x="10" y="10" width="380" height="255" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <rect x="430" y="10" width="380" height="255" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+
+            <!-- 左圖標題 -->
+            <text x="200" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">（左）真實馬克士威爾應力分量作用</text>
+
+            <!-- 左圖矽膠塊 -->
+            <rect x="105" y="95" width="190" height="85" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <!-- 上下電極 -->
+            <line x1="105" y1="95" x2="295" y2="95" stroke="#dc2626" stroke-width="5"/>
+            <line x1="105" y1="180" x2="295" y2="180" stroke="#2563eb" stroke-width="5"/>
+            <text x="200" y="142" text-anchor="middle" font-size="13" fill="#0369a1" font-weight="700">矽膠介電層 (ε = ε₀εᵣ)</text>
+
+            <!-- 頂部向下箭頭 (吸引力) -->
+            <g stroke="#dc2626" stroke-width="2.5" fill="#dc2626">
+              <line x1="145" y1="56" x2="145" y2="87"/><polygon points="145,91 140,82 150,82"/>
+              <line x1="200" y1="56" x2="200" y2="87"/><polygon points="200,91 195,82 205,82"/>
+              <line x1="255" y1="56" x2="255" y2="87"/><polygon points="255,91 250,82 260,82"/>
+            </g>
+            <!-- 底部向上箭頭 -->
+            <g stroke="#dc2626" stroke-width="2.5" fill="#dc2626">
+              <line x1="145" y1="219" x2="145" y2="188"/><polygon points="145,184 140,193 150,193"/>
+              <line x1="200" y1="219" x2="200" y2="188"/><polygon points="200,184 195,193 205,193"/>
+              <line x1="255" y1="219" x2="255" y2="188"/><polygon points="255,184 250,193 260,193"/>
+            </g>
+            <text x="200" y="242" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="700">上下電極互相吸引：½ ε e²</text>
+
+            <!-- 左右向外推箭頭 -->
+            <g stroke="#2563eb" stroke-width="2.5" fill="#2563eb">
+              <line x1="100" y1="122" x2="62" y2="122"/><polygon points="57,122 66,117 66,127"/>
+              <line x1="100" y1="153" x2="62" y2="153"/><polygon points="57,153 66,148 66,158"/>
+              <line x1="300" y1="122" x2="338" y2="122"/><polygon points="343,122 334,117 334,127"/>
+              <line x1="300" y1="153" x2="338" y2="153"/><polygon points="343,153 334,148 334,158"/>
+            </g>
+            <text x="55" y="108" text-anchor="middle" font-size="11.5" fill="#1d4ed8" font-weight="700">側推 ½εe²</text>
+            <text x="345" y="108" text-anchor="middle" font-size="11.5" fill="#1d4ed8" font-weight="700">側推 ½εe²</text>
+
+            <!-- 中間等價號 -->
+            <text x="410" y="143" text-anchor="middle" font-size="22" font-weight="800" fill="#334155">⇒</text>
+
+            <!-- 右圖標題 -->
+            <text x="620" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">（右）近不可壓縮體積守恆下之等效壓強</text>
+
+            <!-- 右圖變形前後示意 -->
+            <rect x="525" y="95" width="190" height="85" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <rect x="495" y="112" width="250" height="51" fill="#bbf7d0" stroke="#059669" stroke-width="2"/>
+            <text x="620" y="142" text-anchor="middle" font-size="12.5" fill="#065f46" font-weight="700">壓薄並橫向擴張（J ≈ 1）</text>
+
+            <!-- 右圖等效整倍壓強箭頭 -->
+            <g stroke="#047857" stroke-width="3" fill="#047857">
+              <line x1="560" y1="62" x2="560" y2="103"/><polygon points="560,108 554,98 566,98"/>
+              <line x1="620" y1="62" x2="620" y2="103"/><polygon points="620,108 614,98 626,98"/>
+              <line x1="680" y1="62" x2="680" y2="103"/><polygon points="680,108 674,98 686,98"/>
+              <line x1="560" y1="213" x2="560" y2="172"/><polygon points="560,167 554,177 566,177"/>
+              <line x1="620" y1="213" x2="620" y2="172"/><polygon points="620,167 614,177 626,177"/>
+              <line x1="680" y1="213" x2="680" y2="172"/><polygon points="680,167 674,177 686,177"/>
+            </g>
+            <text x="620" y="242" text-anchor="middle" font-size="12.5" fill="#065f46" font-weight="700">等效單軸壓縮應力：p_eff = ½εe² + ½εe² = ε e²</text>
+          </svg>
+          <figcaption>
+            <strong>圖 1.1｜馬克士威爾應力雙向作用與等效壓強兩倍關係之物理機制。</strong>
+            左圖顯示連續介質內部馬克士威爾應力張量的真實分量：垂直方向為吸引力（張應力 <span class="m"><span class="m-rm">+</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span>），水平側面為推開力（壓應力 <span class="m"><span class="m-rm">−</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span>）。右圖顯示在近不可壓縮矽膠（體積比 <span class="m">J<span class="m-rm"> ≈ 1</span></span>）中，兩股效應經由靜水壓平衡同向疊加，使整體形變等價於承受 <span class="m">p<sub><span class="m-rm">eff</span></sub><span class="m-rm"> = </span>εe<sup><span class="m-rm">2</span></sup></span> 的單軸壓強。
+          </figcaption>
+        </figure>
+
+        <h3 id="ch1-3">1.3 機電正回饋與失穩現象（Electromechanical / Pull-in Instability）</h3>
+        <p>
+          當我們逐步調高施加在上下電極的電壓 <span class="m">V</span>，矽膠厚度由初始值 <span class="m">H<sub><span class="m-rm">0</span></sub></span> 縮減至當前厚度 <span class="m">h<span class="m-rm"> = </span>λ<sub>z</sub>H<sub><span class="m-rm">0</span></sub></span>（其中 <span class="m">λ<sub>z</sub><span class="m-rm"> &lt; 1</span></span> 稱為厚度伸長率）。此時矽膠內部的真實電場強度為 <span class="m">e<span class="m-rm"> = </span>V<span class="m-rm">/</span>h<span class="m-rm"> = (</span>V<span class="m-rm">/</span>H<sub><span class="m-rm">0</span></sub><span class="m-rm">)/</span>λ<sub>z</sub></span>，因此等效壓強與厚度的<strong>平方成反比</strong>：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m">p<sub><span class="m-rm">eff</span></sub><span class="m-rm"> = </span>ε<span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">V</span><span class="den">h</span></span></span><span class="m-d m-dp-r"></span></span><sup><span class="m-rm">2</span></sup><span class="m-rm"> = </span><span class="frac"><span class="num">εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span><span class="den">λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z</span></span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>E<sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num">V</span><span class="den">H<sub><span class="m-rm">0</span></sub></span></span></span></span>
+          <div class="eq-label">(1.5) 厚度變薄引發之電場與壓強正回饋放大</div>
+        </div>
+
+        <p>
+          這導致一個戲劇性的物理現象：矽膠靠彈性恢復力頂住靜電壓力，但隨著厚度變薄，靜電壓力增長的速度會越來越快。當電壓超過某個臨界門檻——稱為<strong>機電失穩電壓（Pull-in Voltage, <span class="m">V<sub><span class="m-rm">pi</span></sub></span>）</strong>——彈性體的切線剛度再也跟不上靜電壓力的增長速度，總有效剛度歸零，薄膜會瞬間發生不可控的劇烈壓薄甚至電擊穿（崩潰）。在最簡化的一維線性彈簧平行板模型中，這個臨界點精確發生在壓縮三分之一厚度（<span class="m">h<sub><span class="m-rm">crit</span></sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">2</span></span><span class="den"><span class="m-rm">3</span></span></span>H<sub><span class="m-rm">0</span></sub></span>）；而在不可壓縮 Neo-Hookean 自由薄膜中，臨界點則發生在壓縮約 <span class="m"><span class="m-rm">42.3%</span></span> 厚度（<span class="m">λ<sub>z<span class="m-rm">,</span><span class="m-rm">crit</span></sub><span class="m-rm"> = </span><span class="m-rm">3</span><sup><span class="m-rm">−1/2</span></sup><span class="m-rm"> ≈ 0.577</span></span>）。
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第二章 -->
+      <!-- ================================================================ -->
+      <section id="ch2">
+        <h2>第二章：連續介質電彈性理論推導</h2>
+        <p>
+          為了能處理任意三維形狀（例如只有部分面積貼上電極的矽膠薄膜），我們不能再依賴平板均勻壓強的簡化假設，而必須建立一套完全嚴謹的三維大變形連續介質電彈性理論。本章將把所有張量與變分推導拆解成平易近人的步驟。
+        </p>
+
+        <h3 id="ch2-1">2.1 參考構形、變形梯度與電場的拉回變換</h3>
+
+        <div class="callout callout-analogy">
+          <div class="callout-title">具象化比喻：原始地圖座標 <span class="m"><span class="m-vec">X</span></span> vs 變形後實際位置 <span class="m"><span class="m-vec">x</span></span></div>
+          <p style="margin-bottom: 0;">
+            想像我們先在尚未通電的矽膠塊上，用細筆畫上整齊的毫米方格網，每個質點的原始座標記為 <span class="m"><span class="m-vec">X</span></span>（稱為<strong>參考構形 <span class="m"><span class="m-rm">Ω</span><sub><span class="m-rm">0</span></sub></span></strong>）。通電變形之後，這塊矽膠被壓扁拉寬，原先位於 <span class="m"><span class="m-vec">X</span></span> 的質點移動到了新位置 <span class="m"><span class="m-vec">x</span><span class="m-rm"> = </span><span class="m-vec">X</span><span class="m-rm"> + </span><span class="m-vec">u</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">)</span></span>（稱為<strong>當前構形 <span class="m"><span class="m-rm">Ω</span></span></strong>）。在有限元素分析裡，由於未變形的原始網格是已知且固定不動的，把所有積分與控制方程都寫回原始座標 <span class="m"><span class="m-vec">X</span></span> 來計算，就稱為<strong>完全拉格朗日（Total Lagrangian）描述法</strong>。
+          </p>
+        </div>
+
+        <div class="symbol-grid">
+          <div class="symbol-item"><strong><span class="m"><span class="m-vec">X</span><span class="m-rm">, </span><span class="m-vec">x</span></span></strong>：參考座標與變形後當前座標</div>
+          <div class="symbol-item"><strong><span class="m"><span class="m-vec">u</span><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">)</span></span></strong>：質點位移向量 <span class="m"><span class="m-vec">x</span><span class="m-rm"> − </span><span class="m-vec">X</span></span></div>
+          <div class="symbol-item"><strong><span class="m"><span class="m-vec">F</span><span class="m-rm"> = </span><span class="m-vec">I</span><span class="m-rm"> + </span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub><span class="m-vec">u</span></span></strong>：變形梯度張量（局部拉伸與旋轉）</div>
+          <div class="symbol-item"><strong><span class="m">J<span class="m-rm"> = </span><span class="m-rm">det</span><span class="m-sp1"></span><span class="m-vec">F</span></span></strong>：局部體積變化比（<span class="m">dV<span class="m-rm">/</span>dV<sub><span class="m-rm">0</span></sub></span>）</div>
+          <div class="symbol-item"><strong><span class="m">ϕ<span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">)</span></span></strong>：節點純量電位場（電壓）</div>
+          <div class="symbol-item"><strong><span class="m"><span class="m-vec">E</span><span class="m-rm"> = −</span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub>ϕ</span></strong>：名義電場（對參考座標求梯度）</div>
+          <div class="symbol-item"><strong><span class="m"><span class="m-vec">e</span><span class="m-rm"> = −∇</span>ϕ</span></strong>：真實電場（對變形後座標求梯度）</div>
+          <div class="symbol-item"><strong><span class="m"><span class="m-vec">C</span><span class="m-rm"> = </span><span class="m-vec">F</span><sup>T</sup><span class="m-vec">F</span></span></strong>：右 Cauchy–Green 變形張量</div>
+        </div>
+
+        <p>
+          許多讀者第一次看到真實電場 <span class="m"><span class="m-vec">e</span></span> 與名義電場 <span class="m"><span class="m-vec">E</span></span> 的轉換關係 <span class="m"><span class="m-vec">e</span><span class="m-rm"> = </span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-vec">E</span></span> 時，總會納悶為什麼上面掛著「逆矩陣再轉置（<span class="m"><span class="m-rm">−</span>T</span>）」。其實這只是微積分裡最基本的連鎖律（Chain Rule）！對於同一個電位場 <span class="m">ϕ</span>，對參考座標 <span class="m">X<sub>I</sub></span> 微分與對當前座標 <span class="m">x<sub>i</sub></span> 微分滿足：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="frac"><span class="num"><span class="m-rm">∂</span>ϕ</span><span class="den"><span class="m-rm">∂</span>X<sub>I</sub></span></span><span class="m-rm"> = </span><span class="m-lim"><span class="m-lim-u"><span class="m-rm">3</span></span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">i<span class="m-rm">=1</span></span></span><span class="m-sp1"></span><span class="frac"><span class="num"><span class="m-rm">∂</span>ϕ</span><span class="den"><span class="m-rm">∂</span>x<sub>i</sub></span></span><span class="frac"><span class="num"><span class="m-rm">∂</span>x<sub>i</sub></span><span class="den"><span class="m-rm">∂</span>X<sub>I</sub></span></span><span class="m-rm"> = </span><span class="m-lim"><span class="m-lim-u"><span class="m-rm">3</span></span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">i<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>F<sub>iI</sub><span class="frac"><span class="num"><span class="m-rm">∂</span>ϕ</span><span class="den"><span class="m-rm">∂</span>x<sub>i</sub></span></span><span class="m-sp4"></span><span class="m-rm"> ⟹</span><span class="m-sp4"></span><span class="m-vec">E</span><span class="m-rm"> = </span><span class="m-vec">F</span><sup>T</sup><span class="m-vec">e</span><span class="m-sp4"></span><span class="m-rm"> ⟺</span><span class="m-sp4"></span><span class="m-vec">e</span><span class="m-rm"> = </span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-vec">E</span></span></span>
+          <div class="eq-label">(2.1) 真實電場與名義電場之連鎖律轉換</div>
+        </div>
+
+        <p>
+          立刻用一維壓縮來驗證這個公式：假設矽膠厚度壓縮了一半，也就是變形梯度在厚度方向的分量為 <span class="m">F<sub>zz</sub><span class="m-rm"> = </span>λ<sub>z</sub><span class="m-rm"> = 0.5</span></span>，那麼它的倒數就是 <span class="m">F<span class="m-ss"><span class="m-ss-u"><span class="m-rm">−1</span></span><span class="m-ss-l">zz</span></span><span class="m-rm"> = 2</span></span>。如果上下電壓維持 <span class="m">V</span> 不變，名義電場 <span class="m">E<sub>z</sub><span class="m-rm"> = −</span>V<span class="m-rm">/</span>H<sub><span class="m-rm">0</span></sub></span> 沒變，而真實電場 <span class="m">e<sub>z</sub><span class="m-rm"> = </span>F<span class="m-ss"><span class="m-ss-u"><span class="m-rm">−1</span></span><span class="m-ss-l">zz</span></span>E<sub>z</sub><span class="m-rm"> = 2</span>E<sub>z</sub></span> 立刻翻倍！這完美印證了 <span class="m"><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup></span> 正是「厚度變薄、電場增強」的數學載體。
+        </p>
+
+        <h3 id="ch2-2">2.2 統一總自由能泛函：為何靜電能前面有一個負號？</h3>
+        <p>
+          現代計算電彈性力學最優雅的基石，是將「超彈性力學」與「靜電場」統一放進同一個單位參考體積之總自由能密度函數 <span class="m"><span class="m-rm">Ψ(</span><span class="m-vec">F</span><span class="m-rm">, </span><span class="m-vec">E</span><span class="m-rm">)</span></span> 之中。其結構為機械彈性儲能與靜電場項的直接相加：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-rm">Ψ(</span><span class="m-vec">F</span><span class="m-rm">, </span><span class="m-vec">E</span><span class="m-rm">) = </span><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">) + </span><span class="m-rm">Ψ</span><sub><span class="m-rm">elec</span></sub><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">, </span><span class="m-vec">E</span><span class="m-rm">)</span></span></span>
+          <span class="eq-content m-display"><span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">) = </span><span class="frac"><span class="num">μ</span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">(</span><span class="m-rm">tr</span><span class="m-rm">(</span><span class="m-vec">F</span><sup>T</sup><span class="m-vec">F</span><span class="m-rm">) − 3</span><span class="m-rm">)</span><span class="m-rm"> − </span>μ<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-sp1"></span>J<span class="m-rm"> + </span><span class="frac"><span class="num">λ</span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">(</span><span class="m-rm">ln</span><span class="m-sp1"></span>J<span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span></span>
+          <span class="eq-content m-display"><span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">elec</span></sub><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">, </span><span class="m-vec">E</span><span class="m-rm">) = −</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εJ<span class="m-rm">(</span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-vec">e</span><span class="m-rm">) = −</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εJ<span class="m-sp1"></span><span class="m-vec">E</span><sup>T</sup><span class="m-vec">C</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">E</span></span></span>
+          <div class="eq-label">(2.2) 可壓縮 Neo-Hookean ＋ 馬克士威爾總自由能密度</div>
+        </div>
+
+        <p>
+          先看機械能 <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">)</span></span>：這正是經典的<strong>可壓縮 Neo-Hookean 超彈性模型</strong>。其物理起源來自高分子物理中「高斯隨機遊走長鏈網絡」的熵彈性統計理論——拉伸橡膠或矽膠時，本質上是把捲曲凌亂的聚合物分子鏈拉直，使系統熵減少而產生恢復力。其中兩個拉梅常數（Lamé Constants）直接由實驗可測的楊氏模數 <span class="m">E</span> 與柏松比 <span class="m">ν</span> 換算：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m">μ<span class="m-rm"> = </span><span class="frac"><span class="num">E</span><span class="den"><span class="m-rm">2(1 + </span>ν<span class="m-rm">)</span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>λ<span class="m-rm"> = </span><span class="frac"><span class="num">Eν</span><span class="den"><span class="m-rm">(1 + </span>ν<span class="m-rm">)(1 − 2</span>ν<span class="m-rm">)</span></span></span></span></span>
+          <div class="eq-label">(2.3) 剪切模數與第一拉梅常數</div>
+        </div>
+
+        <p>
+          當柏松比 <span class="m">ν</span> 接近 <span class="m"><span class="m-rm">0.5</span></span>（例如軟矽膠取 <span class="m">ν<span class="m-rm"> = 0.45</span></span>）時，分母 <span class="m"><span class="m-rm">1 − 2</span>ν</span> 很小，<span class="m">λ</span> 會比 <span class="m">μ</span> 大上將近十倍，使得能量中的 <span class="m"><span class="frac frac-t"><span class="num">λ</span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">(</span><span class="m-rm">ln</span><span class="m-sp1"></span>J<span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span> 項像一道嚴厲的罰款，強力阻止體積膨脹或壓縮（迫使 <span class="m">J<span class="m-rm"> ≈ 1</span></span>）。
+        </p>
+
+        <div class="callout callout-math">
+          <div class="callout-title">關鍵提問：靜電能量明明是正的 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>CV<sup><span class="m-rm">2</span></sup></span>，為什麼 <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">elec</span></sub></span> 前面卻是負號？</div>
+          <p style="margin-bottom: 10px;">
+            這是電彈性推導中最容易卡關的地方，原因來自熱力學中的<strong>勒讓德變換（Legendre Transform）</strong>。如果我們控制的是「固定電荷量 <span class="m">Q</span>」（孤立電容器），內部儲存電能是 <span class="m"><span class="m-rm">+</span>U<sub>e</sub><span class="m-rm"> = +</span><span class="frac frac-t"><span class="num">Q<sup><span class="m-rm">2</span></sup></span><span class="den"><span class="m-rm">2</span>C</span></span></span>；當厚度變薄、電容 <span class="m">C</span> 變大時，能量下降，符合「自然界往總能量最低處移動」的原則。
+          </p>
+          <p style="margin-bottom: 0;">
+            但在實際實驗中，我們把電容器接在<strong>固定電壓 <span class="m">V</span> 的高壓電源</strong>上！當矽膠變薄、電容增加 <span class="m"><span class="m-rm">Δ</span>C</span> 時，電容器儲存的電能雖增加了 <span class="m"><span class="m-rm">+</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">Δ</span>C<span class="m-sp1"></span>V<sup><span class="m-rm">2</span></sup></span>，但高壓電源同時必須額外送出 <span class="m"><span class="m-rm">Δ</span>Q<span class="m-rm"> = Δ</span>C<span class="m-sp1"></span>V</span> 的電荷，也就是電源對系統做了 <span class="m"><span class="m-rm">−Δ</span>Q<span class="m-sp1"></span>V<span class="m-rm"> = −Δ</span>C<span class="m-sp1"></span>V<sup><span class="m-rm">2</span></sup></span> 的功！將「內部儲能變化」與「電源所做的功」加總，整個「系統＋電源」的淨位能變化為：
+            <span class="eq-content m-display"><span class="m"><span class="m-rm">+</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">Δ</span>C<span class="m-sp1"></span>V<sup><span class="m-rm">2</span></sup><span class="m-rm"> − Δ</span>C<span class="m-sp1"></span>V<sup><span class="m-rm">2</span></sup><span class="m-rm"> = −</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">Δ</span>C<span class="m-sp1"></span>V<sup><span class="m-rm">2</span></sup></span></span>
+            因此在固定電壓（以電場 <span class="m"><span class="m-vec">E</span></span> 為自變數）的變分框架下，對應的熱力學位勢必須是帶負號的<strong>電焓（Electric Enthalpy / Co-energy）</strong> <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">elec</span></sub><span class="m-rm"> = −</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εJ<span class="m-rm">‖</span><span class="m-vec">e</span><span class="m-rm">‖</span><sup><span class="m-rm">2</span></sup></span>。只有帶上這個負號，矽膠往「壓薄、電容變大」的方向變形時，總位能才會下降，求導出來的馬克士威爾力方向才會正確！
+          </p>
+        </div>
+
+        <h3 id="ch2-3">2.3 逐項推導第一 Piola–Kirchhoff 應力與名義電位移</h3>
+        <p>
+          有了統一的自由能密度 <span class="m"><span class="m-rm">Ψ(</span><span class="m-vec">F</span><span class="m-rm">, </span><span class="m-vec">E</span><span class="m-rm">)</span></span>，熱力學共軛關係立刻規定了應力與電位移都只是對 <span class="m"><span class="m-rm">Ψ</span></span> 求偏微分而已：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">P</span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">∂Ψ</span></span><span class="den"><span class="m-rm">∂</span><span class="m-vec">F</span></span></span><span class="m-rm"> = </span><span class="m-vec">P</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> + </span><span class="m-vec">P</span><sub><span class="m-rm">Max</span></sub><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">D</span><span class="m-rm"> = −</span><span class="frac"><span class="num"><span class="m-rm">∂Ψ</span></span><span class="den"><span class="m-rm">∂</span><span class="m-vec">E</span></span></span></span></span>
+          <div class="eq-label">(2.4) 熱力學共軛本構關係</div>
+        </div>
+
+        <p>
+          為了讓讀者不再覺得張量微分像變魔術，我們只需用到矩陣微積分的三條基礎恆等式（可在任何二階矩陣上手算驗證）：
+        </p>
+        <ol class="step-list">
+          <li><strong>行列式微分</strong>：<span class="m">δJ<span class="m-rm"> = </span>J<span class="m-sp1"></span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm"> : </span>δ<span class="m-vec">F</span></span>（體積變化率等於 <span class="m"><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup></span> 與變形微增量的內積）。</li>
+          <li><strong>逆矩陣微分</strong>：從 <span class="m"><span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">F</span><span class="m-rm"> = </span><span class="m-vec">I</span></span> 兩邊取微分得 <span class="m">δ<span class="m-rm">(</span><span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup><span class="m-rm">) = −</span><span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup><span class="m-rm">(</span>δ<span class="m-vec">F</span><span class="m-rm">)</span><span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup></span>。</li>
+          <li><strong>真實電場微分</strong>：對 <span class="m"><span class="m-vec">e</span><span class="m-rm"> = </span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-vec">E</span></span> 在固定 <span class="m"><span class="m-vec">E</span></span> 下取微分，代入上式轉置即得 <span class="m">δ<span class="m-vec">e</span><span class="m-rm"> = −</span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm">(</span>δ<span class="m-vec">F</span><span class="m-rm">)</span><sup>T</sup><span class="m-vec">e</span></span>。</li>
+        </ol>
+
+        <p>
+          將這三條恆等式套入 <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">elec</span></sub><span class="m-rm"> = −</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εJ<span class="m-rm">(</span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-vec">e</span><span class="m-rm">)</span></span> 的變分中，逐步展開：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-align m-c2"><span class="m-ar">δ<sub><span class="m-vec">F</span></sub><span class="m-rm">Ψ</span><sub><span class="m-rm">elec</span></sub></span><span class="m-al"><span class="m-rm"> = −</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>ε<span class="m-rm">(</span>δJ<span class="m-rm">)(</span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-vec">e</span><span class="m-rm">) − </span>εJ<span class="m-sp1"></span><span class="m-vec">e</span><span class="m-rm"> · (</span>δ<span class="m-vec">e</span><span class="m-rm">)</span></span><span class="m-ar"></span><span class="m-al"><span class="m-rm"> = −</span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εJ<span class="m-rm">(</span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-vec">e</span><span class="m-rm">)</span><span class="m-sp1"></span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm"> : </span>δ<span class="m-vec">F</span><span class="m-rm"> + </span>εJ<span class="m-sp1"></span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-rm">(</span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm">(</span>δ<span class="m-vec">F</span><span class="m-rm">)</span><sup>T</sup><span class="m-vec">e</span><span class="m-rm">)</span></span><span class="m-ar"></span><span class="m-al"><span class="m-rm"> = </span>εJ<span class="m-fence"><span class="m-d m-db-l"></span><span class="m-fb"><span class="m-vec">e</span><span class="m-rm"> ⊗ (</span><span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">e</span><span class="m-rm">) − </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">(</span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-vec">e</span><span class="m-rm">)</span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup></span><span class="m-d m-db-r"></span></span><span class="m-rm"> : </span>δ<span class="m-vec">F</span></span></span></span></span>
+          <div class="eq-label">(2.5) 馬克士威爾第一 Piola–Kirchhoff 應力逐步推導</div>
+        </div>
+
+        <p>
+          把右邊的 <span class="m"><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup></span> 提取出來，奇蹟出現了！我們得到：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">P</span><sub><span class="m-rm">Max</span></sub><span class="m-rm"> = </span>J<span class="m-ub"><span class="m-ub-b">ε<span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-vec">e</span><span class="m-rm"> ⊗ </span><span class="m-vec">e</span><span class="m-rm"> − </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">‖</span><span class="m-vec">e</span><span class="m-rm">‖</span><sup><span class="m-rm">2</span></sup><span class="m-vec">I</span></span><span class="m-d m-dp-r"></span></span></span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub></span></span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm"> = </span>J<span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup></span></span>
+          <div class="eq-label">(2.6) 馬克士威爾應力之 Piola 變換</div>
+        </div>
+
+        <p>
+          這正與第一章馬克士威爾從法拉第力線導出的柯西應力張量 <span class="m"><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub></span> 完全吻合！而對 <span class="m"><span class="m-vec">P</span><sub><span class="m-rm">mech</span></sub></span> 與 <span class="m"><span class="m-vec">D</span></span> 同樣直接求導，即得完整的三維電彈性本構方程：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">P</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> = </span>μ<span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm"> − </span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm">) + </span>λ<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-sp1"></span>J<span class="m-sp1"></span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">D</span><span class="m-rm"> = </span>εJ<span class="m-vec">C</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">E</span><span class="m-rm"> = </span>εJ<span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">e</span></span></span>
+          <div class="eq-label">(2.7) 超彈性機械應力與名義電位移</div>
+        </div>
+
+        <h3 id="ch2-4">2.4 控制方程（強形式）與虛功原理（鞍點弱形式）</h3>
+        <p>
+          在準靜態且介電質內部沒有自由體電荷（<span class="m">Q<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 0</span></span>）的情況下，矽膠內部每一點都必須同時滿足<strong>牛頓力學靜平衡</strong>與<strong>靜電高斯定律</strong>，這稱為問題的<strong>強形式（Strong Form）</strong>：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-cases"><span class="m-dg m-dg-c" style="transform:scaleY(2.15)">{</span><span class="m-cases-g"><span class="m-al"><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> · </span><span class="m-vec">P</span><span class="m-rm"> + </span><span class="m-vec">B</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-vec">0</span></span><span class="m-al"><span class="m-tx">in </span><span class="m-rm">Ω</span><sub><span class="m-rm">0</span></sub><span class="m-sp4"></span><span class="m-rm">(</span><span class="m-tx">力學靜平衡</span><span class="m-rm">)</span></span><span class="m-al"><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> · </span><span class="m-vec">D</span><span class="m-rm"> = 0</span></span><span class="m-al"><span class="m-tx">in </span><span class="m-rm">Ω</span><sub><span class="m-rm">0</span></sub><span class="m-sp4"></span><span class="m-rm">(</span><span class="m-tx">靜電高斯定律</span><span class="m-rm">)</span></span></span></span></span></span>
+          <div class="eq-label">(2.8) 參考構形下之機電耦合控制方程（強形式）</div>
+        </div>
+
+        <p>
+          直接讓電腦在複雜三維區域內求解這組二階非線性偏微分方程非常困難，因為強形式要求解函數處處二階可微。有限元素法的核心策略，是改以<strong>總位能泛函駐值條件（虛功原理）</strong>來表述：給系統施加任意微小的容許虛位移 <span class="m">δ<span class="m-vec">u</span></span> 與虛電位 <span class="m">δϕ</span>，對強形式乘上權函數並做分部積分（高斯散度定理），即可得到只需一階導數的<strong>耦合弱形式（Weak Form）</strong>：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-cases"><span class="m-dg m-dg-c" style="transform:scaleY(3.48)">{</span><span class="m-cases-g"><span class="m-al"><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0</span></sub></sub><span class="m-sp1"></span><span class="m-vec">P</span><span class="m-rm">(</span><span class="m-vec">u</span><span class="m-rm">, </span>ϕ<span class="m-rm">) : </span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub>δ<span class="m-vec">u</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub><span class="m-rm"> − </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0</span></sub></sub><span class="m-sp1"></span><span class="m-vec">B</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> · </span>δ<span class="m-vec">u</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub><span class="m-rm"> − </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Γ</span><sub><span class="m-rm">0,</span>t</sub></sub><span class="m-sp1"></span><span class="m-vec">T̄</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> · </span>δ<span class="m-vec">u</span><span class="m-sp1"></span>dA<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 0</span></span><span class="m-al"></span><span class="m-al"><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0</span></sub></sub><span class="m-sp1"></span><span class="m-vec">D</span><span class="m-rm">(</span><span class="m-vec">u</span><span class="m-rm">, </span>ϕ<span class="m-rm">) · </span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub>δϕ<span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub><span class="m-rm"> + </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Γ</span><sub><span class="m-rm">0,</span>q</sub></sub><span class="m-sp1"></span>ω̄<sub><span class="m-rm">0</span></sub><span class="m-sp1"></span>δϕ<span class="m-sp1"></span>dA<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 0</span></span><span class="m-al"></span></span></span></span></span>
+          <div class="eq-label">(2.9) 機電耦合虛功原理（弱形式）</div>
+        </div>
+
+        <p>
+          請特別留意第二式裡表面自由電荷項 <span class="m">ω̄<sub><span class="m-rm">0</span></sub></span> 的正負號：因為矽膠內部的電位移從高電位指向低電位，在上電極（高電位 <span class="m">ϕ<span class="m-rm"> = +</span>V</span>，外法向量 <span class="m"><span class="m-vec">N</span></span> 朝上）處滿足 <span class="m"><span class="m-vec">D</span><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = −</span>ω̄<sub><span class="m-rm">0</span></sub><span class="m-rm"> &lt; 0</span></span>。這意味著當我們計算上電極節點靜電殘差的加總時，會得到 <span class="m"><span class="m-rm">∑</span><sub>a<span class="m-rm">∈</span><span class="m-tx">top</span></sub><span class="m-sp1"></span>R<sub>ϕ<span class="m-rm">,</span>a</sub><span class="m-rm"> = −</span>Q<sub><span class="m-rm">top</span></sub></span>，也就是取個負號就自然還原出上電極累積的總正電荷 <span class="m">Q<sub><span class="m-rm">top</span></sub><span class="m-rm"> &gt; 0</span></span>！同時，因為總能量對位移 <span class="m"><span class="m-vec">u</span></span> 是「向下凹（極小化）」，但對電位 <span class="m">ϕ</span>（因負號）卻是「向上凸（極大化）」，整個機電耦合問題在數學上呈現精妙的<strong>鞍點結構（Saddle-point Problem）</strong>。
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第三章 -->
+      <!-- ================================================================ -->
+      <section id="ch3">
+        <h2>第三章：理想電極與局部覆蓋邊界的數學處理</h2>
+
+        <h3 id="ch3-1">3.1 「無質量、無剛性」理想電極在數學上如何表達？</h3>
+        <p>
+          真實的介電彈性體致動器通常在矽膠表面塗佈極薄的碳脂（Carbon Grease）、導電水凝膠或奈米銀線作為順應性電極。相較於矽膠本體，這層電極厚度極小且幾乎不阻礙拉伸，因此在基礎理論與數值模擬中，常將其抽象化為<strong>理想電極（Ideal Compliant Electrode）</strong>：無厚度、無質量、無機械剛度、電導率無窮大。
+        </p>
+        <p>
+          在有限元素模型中，這種理想化帶來極其乾淨的數學處理方式，完全<strong>不需要額外建立電極實體單元或殼單元</strong>，而是透過四條精確的邊界條件體現：
+        </p>
+        <ol class="step-list">
+          <li><strong>等電位隨動邊界（Dirichlet 電位約束）</strong>：在參考構形的電極覆蓋表面 <span class="m"><span class="m-rm">Γ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">+</span></span><span class="m-ss-l"><span class="m-rm">0,</span><span class="m-rm">elec</span></span></span></span> 與 <span class="m"><span class="m-rm">Γ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">−</span></span><span class="m-ss-l"><span class="m-rm">0,</span><span class="m-rm">elec</span></span></span></span> 上，直接對該區域所有矽膠表面節點強制指定電位 <span class="m">ϕ<span class="m-rm"> = </span>V</span> 與 <span class="m">ϕ<span class="m-rm"> = 0</span></span>。因為節點是附著在材料質點上的，當矽膠拉伸變薄時，電極會自動跟著擴張與下沉。</li>
+          <li><strong>無剛性與無質量（自由位移）</strong>：電極本身對總自由能不貢獻任何機械彈性項（<span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">elec−layer</span></sub><span class="m-rm"> = 0</span></span>），也不在電極區域鎖定任何位移自由度；電極表面節點的位移 <span class="m"><span class="m-vec">u</span></span> 完全自由。</li>
+          <li><strong>表面自由電荷自然湧現</strong>：如同固定支座會產生支座反力，被固定電位的電極節點會自動產生靜電反作用量，其加總 <span class="m">Q<span class="m-rm"> = −</span><span class="m-sp1"></span><span class="m-rm">∑</span><sub>a<span class="m-rm">∈</span><span class="m-rm">Γ</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">+</span></span><span class="m-ss-l"><span class="m-rm">0,</span><span class="m-rm">elec</span></span></span></sub><span class="m-sp1"></span>R<sub>ϕ<span class="m-rm">,</span>a</sub></span> 即為該電極累積的真實自由電荷，進而直接求得變形後的即時電容 <span class="m">C<span class="m-rm"> = </span>Q<span class="m-rm">/</span>V</span>。</li>
+          <li><strong>機械自由面的奧妙（<span class="m"><span class="m-vec">P</span><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = </span><span class="m-vec">0</span></span>）</strong>：若忽略外部空氣的微弱電場，電極表面的外力邊界條件就是「零外力」<span class="m"><span class="m-vec">P</span><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = (</span><span class="m-vec">P</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> + </span><span class="m-vec">P</span><sub><span class="m-rm">Max</span></sub><span class="m-rm">) · </span><span class="m-vec">N</span><span class="m-rm"> = </span><span class="m-vec">0</span></span>。初學者常誤以為「零外力代表沒人壓它」，其實這式子代表 <span class="m"><span class="m-vec">P</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = −</span><span class="m-vec">P</span><sub><span class="m-rm">Max</span></sub><span class="m-rm"> · </span><span class="m-vec">N</span></span>——也就是說，<strong>馬克士威爾應力已經藏在 <span class="m"><span class="m-vec">P</span></span> 裡面，自動對矽膠產生了壓縮作用，絕不可再額外重複貼一層外加壓力載荷！</strong></li>
+        </ol>
+
+        <h3 id="ch3-2">3.2 局部電極覆蓋：無電極區域為何會自動出現邊緣場與束縛效應？</h3>
+        <p>
+          在實際元件製造中，為了避免上下電極在試片側邊直接放電短路（閃絡擊穿），設計者絕不會將電極一路刷到矽膠的最外緣，而是會在四周保留一圈沒有覆蓋電極的<strong>被動矽膠邊框（Passive Rim）</strong>——例如在 <span class="m"><span class="m-rm">6 × 6</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 的矽膠上，僅於中央 <span class="m"><span class="m-rm">5 × 5</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 或 <span class="m"><span class="m-rm">4 × 4</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 區域塗佈電極。
+        </p>
+        <p>
+          在我們的全耦合模型裡，處理局部電極幾乎不費吹灰之力：我們只在中央覆蓋區的表面節點施加 <span class="m">ϕ<span class="m-rm"> = </span>V</span> 與 <span class="m">ϕ<span class="m-rm"> = 0</span></span>，而四周無電極外框的上下表面與側面全部保持為<strong>自然絕緣邊界（<span class="m"><span class="m-vec">D</span><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = 0</span></span>）</strong>。只要放進統一求解器，兩大真實三維物理效應便會自動浮現：
+        </p>
+        <ul>
+          <li><strong>內部邊緣電場滲透（Internal Fringing Field）</strong>：在電極邊界線上，電位等位線會自然向外彎曲並滲入無電極矽膠內部，在厚度尺度 <span class="m">O<span class="m-rm">(</span>L<sub>z</sub><span class="m-rm">)</span></span> 的範圍內迅速衰減，同時在電極邊緣處產生局部電場峰值。</li>
+          <li><strong>被動邊框機械束縛與環向張力（Passive Rim Restraint &amp; Hoop Tension）</strong>：中央活性區受壓變薄後拚命向四周膨脹，但外圍無電極矽膠沒有電場驅動、並不想主動擴張，於是像一圈緊繃的橡皮筋箍在外面反向頂住活性區。結果是外框承受強烈的<strong>環向拉應力（Hoop Tension）</strong>與<strong>徑向壓應力</strong>，進而因高柏松比效應使外框自身產生輕微拉薄，同時讓中央活性區的壓縮量低於無邊框的理論上限。</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第四章 -->
+      <!-- ================================================================ -->
+      <section id="ch4">
+        <h2>第四章：有限元素空間離散與一致切線剛度矩陣</h2>
+        <p>
+          理解了連續世界的弱形式 (2.9) 之後，我們現在跨入離散計算層面。電腦不懂無窮維的連續函數，因此我們把三維矽膠體切割成有限個八節點六面體（Hexahedral 8-node, H8）小積木，每個節點配置四個未知數：<span class="m"><span class="m-rm">(</span>u<sub>x</sub><span class="m-rm">, </span>u<sub>y</sub><span class="m-rm">, </span>u<sub>z</sub><span class="m-rm">, </span>ϕ<span class="m-rm">)</span></span>。
+        </p>
+
+        <h3 id="ch4-1">4.1 H8 耦合單元插值與非線性殘差方程</h3>
+        <p>
+          在每一個 H8 六面體單元內部，位移場與電位場都以相同的三線性形函數 <span class="m">N<sub>a</sub><span class="m-rm">(</span>ξ<span class="m-rm">, </span>η<span class="m-rm">, </span>ζ<span class="m-rm">)</span></span>（<span class="m">a<span class="m-rm"> = 1, …, 8</span></span>）由 8 個頂點的節點值內插得到：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">u</span><sup>h</sup><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) = </span><span class="m-lim"><span class="m-lim-u"><span class="m-rm">8</span></span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">a<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>N<sub>a</sub><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">)</span><span class="m-sp1"></span><span class="m-vec">u</span><sub>a</sub><span class="m-rm">,</span><span class="m-sp5"></span>ϕ<sup>h</sup><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">) = </span><span class="m-lim"><span class="m-lim-u"><span class="m-rm">8</span></span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">a<span class="m-rm">=1</span></span></span><span class="m-sp1"></span>N<sub>a</sub><span class="m-rm">(</span><span class="m-vec">X</span><span class="m-rm">)</span><span class="m-sp1"></span>ϕ<sub>a</sub></span></span>
+          <div class="eq-label">(4.1) 三維 H8 等參耦合單元形函數插值</div>
+        </div>
+
+        <p>
+          每個單元共有 <span class="m"><span class="m-rm">8 × 3 = 24</span></span> 個位移自由度與 <span class="m"><span class="m-rm">8</span></span> 個電位自由度，合計 <span class="m"><span class="m-rm">32</span></span> 個自由度。利用 <span class="m"><span class="m-rm">2 × 2 × 2 = 8</span></span> 個高斯積分點在各單元內做數值積分並疊加至全域向量，連續弱形式 (2.9) 即轉化為一組龐大的<strong>非線性代數殘差方程組</strong>（無外部機械載荷與外加自由電荷時）：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">R</span><sub>u</sub><span class="m-rm">(</span><span class="m-vec">U</span><span class="m-rm">, </span><span class="m-vec">Φ</span><span class="m-rm">) = </span><span class="m-lim"><span class="m-lim-u"> </span><span class="m-lim-s"><span class="m-rm m-bigop">⋀</span></span><span class="m-lim-l">e</span></span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0,</span>e</sub></sub><span class="m-sp1"></span><span class="m-vec">g</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">P</span><sup>T</sup><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-vec">0</span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">R</span><sub>ϕ</sub><span class="m-rm">(</span><span class="m-vec">U</span><span class="m-rm">, </span><span class="m-vec">Φ</span><span class="m-rm">) = </span><span class="m-lim"><span class="m-lim-u"> </span><span class="m-lim-s"><span class="m-rm m-bigop">⋀</span></span><span class="m-lim-l">e</span></span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0,</span>e</sub></sub><span class="m-sp1"></span><span class="m-vec">g</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">D</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-vec">0</span></span></span>
+          <div class="eq-label">(4.2) 離散機電耦合殘差向量（<span class="m"><span class="m-vec">g</span><sub>a</sub><span class="m-rm"> = </span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub>N<sub>a</sub></span>）</div>
+        </div>
+
+        <h3 id="ch4-2">4.2 Newton–Raphson 線性化與四分塊一致切線剛度矩陣</h3>
+        <p>
+          由於 <span class="m"><span class="m-vec">P</span></span> 與 <span class="m"><span class="m-vec">D</span></span> 皆高度非線性地依賴位移 <span class="m"><span class="m-vec">U</span></span> 與電位 <span class="m"><span class="m-vec">Φ</span></span>，我們採用 <strong>Newton–Raphson 迭代法</strong>。這好比在漆黑的山谷裡尋找殘差歸零的谷底：在目前猜測點 <span class="m"><span class="m-rm">(</span><span class="m-vec">U</span><sup><span class="m-rm">(</span>k<span class="m-rm">)</span></sup><span class="m-rm">, </span><span class="m-vec">Φ</span><sup><span class="m-rm">(</span>k<span class="m-rm">)</span></sup><span class="m-rm">)</span></span> 算出殘差向量後，我們計算該處精確的切線斜率（即雅可比矩陣／一致切線剛度矩陣），沿切線跨出修正步 <span class="m"><span class="m-rm">(Δ</span><span class="m-vec">U</span><span class="m-rm">, Δ</span><span class="m-vec">Φ</span><span class="m-rm">)</span></span>：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="mat-wrap"><span class="mat-bracket-l"></span><span class="mat-grid cols-2"><span><span class="m-vec">K</span><sub>uu</sub></span><span><span class="m-vec">K</span><sub>uϕ</sub></span><span><span class="m-vec">K</span><sub>ϕu</sub></span><span><span class="m-vec">K</span><sub>ϕϕ</sub></span></span><span class="mat-bracket-r"></span></span><sup><span class="m-rm">(</span>k<span class="m-rm">)</span></sup><span class="mat-wrap"><span class="mat-bracket-l"></span><span class="mat-grid cols-1"><span><span class="m-rm">Δ</span><span class="m-vec">U</span></span><span><span class="m-rm">Δ</span><span class="m-vec">Φ</span></span></span><span class="mat-bracket-r"></span></span><span class="m-rm"> = −</span><span class="mat-wrap"><span class="mat-bracket-l"></span><span class="mat-grid cols-1"><span><span class="m-vec">R</span><sub>u</sub></span><span><span class="m-vec">R</span><sub>ϕ</sub></span></span><span class="mat-bracket-r"></span></span><sup><span class="m-rm">(</span>k<span class="m-rm">)</span></sup></span></span>
+          <div class="eq-label">(4.3) 全耦合 Newton–Raphson 線性化系統</div>
+        </div>
+
+        <!-- SVG 圖 2：H8 耦合單元與四分塊切線矩陣架構 -->
+        <figure class="textbook-fig">
+          <svg viewBox="0 0 820 265" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, sans-serif">
+            <!-- 左側：H8 單元示意 -->
+            <rect x="12" y="12" width="335" height="240" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="180" y="36" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">三維 H8 耦合有限元素單元（32 DOFs）</text>
+
+            <!-- 繪製 3D 六面體 -->
+            <!-- 後面虛線 -->
+            <line x1="130" y1="80" x2="250" y2="80" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="130" y1="80" x2="130" y2="165" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="130" y1="165" x2="250" y2="165" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="130" y1="165" x2="85" y2="205" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <!-- 前面與頂面實線 -->
+            <polygon points="85,120 205,120 250,80 130,80" fill="#fef3c7" fill-opacity="0.7" stroke="#d97706" stroke-width="2"/>
+            <polygon points="85,120 205,120 205,205 85,205" fill="#dbeafe" fill-opacity="0.65" stroke="#1d4ed8" stroke-width="2"/>
+            <polygon points="205,120 250,80 250,165 205,205" fill="#bfdbfe" fill-opacity="0.65" stroke="#1d4ed8" stroke-width="2"/>
+
+            <!-- 8 個節點 -->
+            <g fill="#0f172a">
+              <circle cx="85" cy="120" r="4.5"/><circle cx="205" cy="120" r="4.5"/>
+              <circle cx="250" cy="80" r="4.5"/><circle cx="130" cy="80" r="4.5"/>
+              <circle cx="85" cy="205" r="4.5"/><circle cx="205" cy="205" r="4.5"/>
+              <circle cx="250" cy="165" r="4.5"/><circle cx="130" cy="165" r="4.5" fill="#64748b"/>
+            </g>
+            <!-- 標註單一節點自由度 -->
+            <line x1="250" y1="80" x2="285" y2="62" stroke="#dc2626" stroke-width="1.4"/>
+            <rect x="218" y="45" width="120" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+            <text x="278" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">(uₓ, uᵧ, u_z, φ)</text>
+
+            <text x="180" y="234" text-anchor="middle" font-size="11.8" fill="#475569">每單元 8 節點 × 4 自由度 = 24 位移 + 8 電位</text>
+
+            <!-- 中間箭頭 -->
+            <text x="372" y="138" text-anchor="middle" font-size="22" font-weight="800" fill="#1d4ed8">⇒</text>
+
+            <!-- 右側：四分塊鞍點切線矩陣 -->
+            <rect x="400" y="12" width="408" height="240" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="604" y="36" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">全域一致切線剛度矩陣（對稱不定鞍點結構）</text>
+
+            <!-- K_uu 區塊 -->
+            <rect x="435" y="52" width="195" height="105" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
+            <text x="532" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">K_uu = K_uu^(mech) + K_uu^(Max)</text>
+            <text x="532" y="114" text-anchor="middle" font-size="11" fill="#1e40af">超彈性剛度 + 幾何剛度</text>
+            <text x="532" y="132" text-anchor="middle" font-size="11" fill="#b91c1c" font-weight="700">+ 電致軟化項（失穩來源）</text>
+
+            <!-- K_uphi 區塊 -->
+            <rect x="638" y="52" width="142" height="105" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+            <text x="709" y="98" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">K_uφ</text>
+            <text x="709" y="120" text-anchor="middle" font-size="11" fill="#92400e">電壓改變應力</text>
+
+            <!-- K_phiu 區塊 -->
+            <rect x="435" y="165" width="195" height="72" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+            <text x="532" y="196" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">K_φu = (K_uφ)ᵀ</text>
+            <text x="532" y="216" text-anchor="middle" font-size="11" fill="#92400e">變形改變電場與電容（精確對稱）</text>
+
+            <!-- K_phiphi 區塊 -->
+            <rect x="638" y="165" width="142" height="72" rx="6" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
+            <text x="709" y="196" text-anchor="middle" font-size="14" font-weight="800" fill="#5b21b6">K_φφ (&lt; 0)</text>
+            <text x="709" y="216" text-anchor="middle" font-size="11" fill="#5b21b6">負定介電剛度矩陣</text>
+          </svg>
+          <figcaption>
+            <strong>圖 4.1｜三維 H8 機電全耦合單元自由度配置與全域四分塊一致切線剛度矩陣結構。</strong>
+            由於系統源自統一自由能泛函，非對角耦合塊精確滿足 <span class="m"><span class="m-vec">K</span><sub>ϕu</sub><span class="m-rm"> = </span><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">uϕ</span></span></span>；但因 <span class="m"><span class="m-vec">K</span><sub>ϕϕ</sub></span> 為負定，整體矩陣屬於對稱不定系統，線性求解器必須選用支援不定系統之稀疏直接分解法（如稀疏 LU / SuperLU）。
+          </figcaption>
+        </figure>
+
+        <p>
+          若直接以四階張量對四重迴圈組裝 <span class="m"><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">Max</span></span><span class="m-ss-l">uu</span></span></span>，不但推導繁冗、程式執行速度也極慢。但只要引進「推前至當前構形的空間形函數梯度」<span class="m"><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> = </span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-vec">g</span><sub>a</sub></span> 以及標量投影 <span class="m">s<sub>a</sub><span class="m-rm"> = </span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">e</span></span>，三個馬克士威爾切線子塊會瞬間坍縮為極度精簡、完全向量化的三維空間形式：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">mech</span></span><span class="m-ss-l">uu<span class="m-rm">,</span>ab</span></span><span class="m-rm"> = </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0,</span>e</sub></sub><span class="m-rm m-big2">[</span>μ<span class="m-rm">(</span><span class="m-vec">g</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">g</span><sub>b</sub><span class="m-rm">)</span><span class="m-vec">I</span><span class="m-rm"> + </span>λ<span class="m-rm">(</span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> ⊗ </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm">) + (</span>μ<span class="m-rm"> − </span>λ<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-sp1"></span>J<span class="m-rm">)(</span><span class="m-vec">h</span><sub>b</sub><span class="m-rm"> ⊗ </span><span class="m-vec">h</span><sub>a</sub><span class="m-rm">)</span><span class="m-rm m-big2">]</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub></span></span>
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">Max</span></span><span class="m-ss-l">uu<span class="m-rm">,</span>ab</span></span><span class="m-rm"> = </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0,</span>e</sub></sub><span class="m-sp1"></span>εJ<span class="m-rm m-big2">[</span>s<sub>a</sub><span class="m-rm">(</span><span class="m-vec">e</span><span class="m-rm"> ⊗ </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm"> − </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm"> ⊗ </span><span class="m-vec">e</span><span class="m-rm">) + </span>s<sub>b</sub><span class="m-rm">(</span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> ⊗ </span><span class="m-vec">e</span><span class="m-rm"> − </span><span class="m-vec">e</span><span class="m-rm"> ⊗ </span><span class="m-vec">h</span><sub>a</sub><span class="m-rm">) − (</span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm">)(</span><span class="m-vec">e</span><span class="m-rm"> ⊗ </span><span class="m-vec">e</span><span class="m-rm">) + </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">‖</span><span class="m-vec">e</span><span class="m-rm">‖</span><sup><span class="m-rm">2</span></sup><span class="m-rm">(</span><span class="m-vec">h</span><sub>b</sub><span class="m-rm"> ⊗ </span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> − </span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> ⊗ </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm">)</span><span class="m-rm m-big2">]</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub></span></span>
+          <span class="eq-content m-display"><span class="m"><span class="m-vec">K</span><sub>uϕ<span class="m-rm">,</span>ab</sub><span class="m-rm"> = </span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0,</span>e</sub></sub><span class="m-sp1"></span>εJ<span class="m-rm m-big2">[</span>s<sub>b</sub><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> − </span>s<sub>a</sub><span class="m-vec">h</span><sub>b</sub><span class="m-rm"> − (</span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm">)</span><span class="m-vec">e</span><span class="m-rm m-big2">]</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub><span class="m-rm">,</span><span class="m-sp5"></span>K<sub>ϕϕ<span class="m-rm">,</span>ab</sub><span class="m-rm"> = −</span><span class="m-sp1"></span><span class="m-rm m-bigop">∫</span><sub><span class="m-rm">Ω</span><sub><span class="m-rm">0,</span>e</sub></sub><span class="m-sp1"></span>εJ<span class="m-rm">(</span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm">)</span><span class="m-sp1"></span>dV<sub><span class="m-rm">0</span></sub></span></span>
+          <div class="eq-label">(4.4) 三維 H8 單元精簡空間形式一致切線子矩陣</div>
+        </div>
+
+        <p>
+          請欣賞 <span class="m"><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">Max</span></span><span class="m-ss-l">uu<span class="m-rm">,</span>ab</span></span></span> 中最核心的一項：<span class="m"><span class="m-rm">−(</span><span class="m-vec">h</span><sub>a</sub><span class="m-rm"> · </span><span class="m-vec">h</span><sub>b</sub><span class="m-rm">)(</span><span class="m-vec">e</span><span class="m-rm"> ⊗ </span><span class="m-vec">e</span><span class="m-rm">)</span></span>。它是一個負半定項，方向沿著電場 <span class="m"><span class="m-vec">e</span></span>。這正是第一章提到的<strong>電致軟化（Electromechanical Softening）</strong>在矩陣裡的真身——隨著電場愈大，這個負項會不斷扣減 <span class="m"><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">mech</span></span><span class="m-ss-l">uu</span></span></span> 的正定剛度，直到在 Pull-in 臨界點將總切線剛度的最小特徵值壓至零！
+        </p>
+
+        <h3 id="ch4-3">4.3 數值實作的隱藏陷阱：量級懸殊與對稱變數縮放</h3>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">數值警示：直接以原始 SI 單位組裝會造成 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">15</span></sup></span> 倍的嚴重病態！</div>
+          <p style="margin-bottom: 10px;">
+            若在標準 SI 單位（公尺 m、伏特 V、牛頓 N）下直接求解式 (4.3)，力學分塊的量級約為 <span class="m">K<sub>uu</sub><span class="m-rm"> ∼ </span>EL<span class="m-rm"> ∼ 1</span><span class="m-rm">0</span><sup><span class="m-rm">2</span></sup><span class="m-tx"> N/m</span></span>，而介電分塊的量級卻只有 <span class="m">K<sub>ϕϕ</sub><span class="m-rm"> ∼ </span>εL<span class="m-rm"> ∼ 1</span><span class="m-rm">0</span><sup><span class="m-rm">−14</span></sup><span class="m-tx"> F</span></span>。兩者相差高達 <strong>16 個數量級</strong>，已經逼近雙精度浮點數（IEEE 754 float64）的極限，會導致線性求解器嚴重失準、Newton 迭代喪失二階收斂。
+          </p>
+          <p style="margin-bottom: 0;">
+            <strong>解決方案（對稱對角縮放）</strong>：引入特徵長度尺度 <span class="m">L<sub>s</sub><span class="m-rm"> = </span>L<sub>z</sub></span> 與特徵電壓尺度 <span class="m">V<sub>s</sub><span class="m-rm"> = </span>V<sub><span class="m-rm">ref</span></sub></span>，構成對角縮放矩陣 <span class="m"><span class="m-vec">D</span><sub>s</sub><span class="m-rm"> = </span><span class="m-rm">diag</span><span class="m-rm">(</span>L<sub>s</sub><span class="m-rm">, …, </span>L<sub>s</sub><span class="m-rm">, </span>V<sub>s</sub><span class="m-rm">, …, </span>V<sub>s</sub><span class="m-rm">)</span></span>。在每次迭代中改解縮放系統：
+            <span class="eq-content m-display"><span class="m"><span class="m-rm">(</span><span class="m-vec">D</span><sub>s</sub><span class="m-vec">K</span><span class="m-vec">D</span><sub>s</sub><span class="m-rm">)</span><span class="m-rm">Δ</span><span class="m-vec">q̃</span><span class="m-rm"> = −</span><span class="m-vec">D</span><sub>s</sub><span class="m-vec">R</span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-rm">Δ</span><span class="m-vec">q</span><span class="m-rm"> = </span><span class="m-vec">D</span><sub>s</sub><span class="m-rm">Δ</span><span class="m-vec">q̃</span></span></span>
+            此變換在數學上完全不改變精確解且維持矩陣對稱性，卻能讓縮放後的殘差 <span class="m"><span class="m-vec">D</span><sub>s</sub><span class="m-vec">R</span></span> 與切線矩陣 <span class="m"><span class="m-vec">D</span><sub>s</sub><span class="m-vec">K</span><span class="m-vec">D</span><sub>s</sub></span> 全部統一為「無因次化能量量級」，條件數瞬間下降逾十個數量級，穩定呈現 2～4 步直降 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−14</span></sup></span> 的完美二階收斂！
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第五章 -->
+      <!-- ================================================================ -->
+      <section id="ch5">
+        <h2>第五章：科學驗證哲學——分層解耦與極限測試</h2>
+        <p>
+          當程式包含數百行張量公式時，最危險的習慣是一開始就把「三維複雜幾何＋超彈性大變形＋馬克士威爾耦合」全部混在一起跑。一旦算出來的位移看起來「有點怪」，根本無從判斷究竟是馬克士威爾應力寫漏了負號、超彈性本構打錯係數，還是網格發生鎖死。嚴謹的計算力學驗證必須採用<strong>分層解耦（Decoupled Verification）</strong>與<strong>物理極限退化（Limiting-Case Testing）</strong>。
+        </p>
+
+        <h3 id="ch5-1">5.1 四階段純馬克士威爾驗證路徑（先拿掉超彈性矽膠）</h3>
+        <ol class="step-list">
+          <li><strong>階段一｜固定幾何純靜電場（<span class="m"><span class="m-vec">u</span><span class="m-rm"> ≡ </span><span class="m-vec">0</span></span>）</strong>：關閉所有力學自由度，先在內部故意畸變的非正交平行板網格上跑 Patch Test（誤差須達機器精度 <span class="m"><span class="m-rm">∼ 1</span><span class="m-rm">0</span><sup><span class="m-rm">−15</span></sup></span>），再以同心圓環非均勻徑向場 <span class="m">ϕ<span class="m-rm">(</span>r<span class="m-rm">) = </span>V<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-rm">(</span>r<sub>b</sub><span class="m-rm">/</span>r<span class="m-rm">)/</span><span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-rm">(</span>r<sub>b</sub><span class="m-rm">/</span>r<sub>a</sub><span class="m-rm">)</span></span> 檢驗網格加密收斂率（對雙線性單元，電位 <span class="m">L<sup><span class="m-rm">2</span></sup></span> 誤差須呈 <span class="m">O<span class="m-rm">(</span>h<sup><span class="m-rm">2</span></sup><span class="m-rm">)</span></span>、電場 <span class="m">H<sup><span class="m-rm">1</span></sup></span> 誤差須呈 <span class="m">O<span class="m-rm">(</span>h<sup><span class="m-rm">1</span></sup><span class="m-rm">)</span></span>）。</li>
+          <li><strong>階段二｜固定幾何 Maxwell 節點靜電力與虛功交叉檢驗</strong>：令 <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> = 0</span></span>，直接檢視弱形式組裝出的靜電節點力 <span class="m"><span class="m-vec">f</span><sub><span class="m-rm">elec</span></sub><span class="m-rm"> = −</span><span class="m-vec">R</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">Max</span></span><span class="m-ss-l">u</span></span></span>。在均勻平板上，上電極總吸引力須精確等於 <span class="m"><span class="m-rm">−</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εA<span class="m-rm">(</span>V<span class="m-rm">/</span>H<span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span>、左右自由面推力須等於 <span class="m"><span class="m-rm">+</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εtH<span class="m-rm">(</span>V<span class="m-rm">/</span>H<span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span>、<strong>所有內部節點合力須精確抵消為零</strong>，且與靜電共能對幾何尺寸之數值微商 <span class="m"><span class="m-rm">±∂</span>U<span class="m-ss"><span class="m-ss-u"><span class="m-rm">∗</span></span><span class="m-ss-l">e</span></span><span class="m-rm">/∂</span>L</span> 三方完全一致。</li>
+          <li><strong>階段三｜任意大變形下之純靜電切線有限差分檢查（<span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> = 0</span></span>）</strong>：隨機給定非均勻大拉伸、大剪變與大旋轉場 <span class="m"><span class="m-vec">U</span></span> 與非均勻電位 <span class="m"><span class="m-vec">Φ</span></span>，逐列以中心有限差分驗證解析組裝的 <span class="m"><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u"><span class="m-rm">Max</span></span><span class="m-ss-l">uu</span></span><span class="m-rm">, </span><span class="m-vec">K</span><sub>uϕ</sub><span class="m-rm">, </span><span class="m-vec">K</span><sub>ϕu</sub><span class="m-rm">, </span><span class="m-vec">K</span><sub>ϕϕ</sub></span> 四分塊相對誤差皆達 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−9</span></sup></span> 以下，且對稱性誤差為 <span class="m"><span class="m-rm">0</span></span>。</li>
+          <li><strong>階段四｜最簡線性彈簧（<span class="m">ν<span class="m-rm"> = 0</span></span>）機電耦合 Pull-in 基準</strong>：用無柏松耦合的線性恢復力取代超彈性，驗證全耦合 Newton 求解曲線是否與閉式三次平衡式 <span class="m">k<span class="m-rm">(</span>H<sub><span class="m-rm">0</span></sub><span class="m-rm"> − </span>h<span class="m-rm">) = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εAV<sup><span class="m-rm">2</span></sup><span class="m-rm">/</span>h<sup><span class="m-rm">2</span></sup></span> 及臨界點 <span class="m"><span class="m-rm">(</span>V<sub><span class="m-rm">pi</span></sub><span class="m-rm">, </span><span class="frac frac-t"><span class="num"><span class="m-rm">2</span></span><span class="den"><span class="m-rm">3</span></span></span>H<sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 精確吻合至 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−13</span></sup></span>。</li>
+        </ol>
+
+        <h3 id="ch5-2">5.2 物理極限檢驗：理想剛體與純空氣介質的深刻啟示</h3>
+        <p>
+          除了分層驗證，將中間介電層推向兩個極端——<strong>理想剛體（<span class="m">E<span class="m-rm"> → ∞</span></span>）</strong>與<strong>純空氣／真空（<span class="m">ε<sub>r</sub><span class="m-rm"> = 1, </span>E<span class="m-rm"> → 0</span></span>）</strong>——能檢出更深層的物理一致性：
+        </p>
+        <ul>
+          <li><strong>理想剛體極限</strong>：除了在靜止剛體（<span class="m">E<span class="m-rm"> → ∞</span></span>）確認位移按 <span class="m"><span class="m-rm">1/</span>E<span class="m-rm"> → 0</span></span> 且內部壓應力持續平衡 Maxwell 張應力之外，更重要的是<strong>大角度剛體旋轉測試（<span class="m"><span class="m-vec">x</span><span class="m-rm"> = </span><span class="m-vec">R</span><span class="m-rm">(</span>θ<span class="m-rm">)</span><span class="m-vec">X</span></span>）</strong>。旋轉後總電容必須嚴格不變，且封閉系統所有節點靜電力的總合力 <span class="m"><span class="m-rm">∑</span><span class="m-sp1"></span><span class="m-vec">f</span><sub><span class="m-rm">elec</span><span class="m-rm">,</span>a</sub><span class="m-rm"> = </span><span class="m-vec">0</span></span> 與總合力矩 <span class="m"><span class="m-rm">∑</span><span class="m-sp1"></span><span class="m-vec">x</span><sub>a</sub><span class="m-rm"> × </span><span class="m-vec">f</span><sub><span class="m-rm">elec</span><span class="m-rm">,</span>a</sub><span class="m-rm"> = </span><span class="m-vec">0</span></span> 必須為機器零（直接證實柯西應力對稱性）。</li>
+          <li><strong>純空氣介質極限</strong>：在均質且無自由體電荷的空間中，數學上恆有 <span class="m"><span class="m-rm">∇ · </span><span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub><span class="m-rm"> ≡ </span><span class="m-vec">0</span></span>，這代表電場對空氣內部節點完全不施加任何淨體力！因此在全耦合求解器中絕不可直接令空氣區域 <span class="m">E<span class="m-rm"> = 0</span></span> 並放開空氣節點位移，否則 <span class="m"><span class="m-vec">K</span><sub>uu</sub></span> 必然奇異；含空氣域之正確做法須結合任意拉格朗日－歐拉（ALE）網格平滑，並以「閉合積分面路徑無關性」或「半插入介電板吸入解析力 <span class="m">F<sub>x</sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>ε<sub><span class="m-rm">0</span></sub><span class="m-rm">(</span>ε<sub>r</sub><span class="m-rm"> − 1)</span>tV<sup><span class="m-rm">2</span></sup><span class="m-rm">/</span>H</span>」作為基準檢驗。</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第六章 -->
+      <!-- ================================================================ -->
+      <section id="ch6">
+        <h2>第六章：薄型局部電極結構之連續介質理論解推導</h2>
+        <p>
+          當矽膠介電層厚度薄至 <span class="m"><span class="m-rm">0.1</span><span class="m-tx"> mm</span></span>（<span class="m"><span class="m-rm">100</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>）、整體尺寸為 <span class="m"><span class="m-rm">6 × 6 × 0.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span> 時，結構寬厚比高達 <span class="m"><span class="m-rm">60 : 1</span></span>。工程上對於使用低階三維實體單元（H8）模擬極薄結構總會懷抱一份合理的警覺：<em>「離散網格會不會因為太薄而產生剪切鎖死或體積鎖死，導致算出來的變形量偏小甚至失真？」</em>
+        </p>
+        <p>
+          要徹底消除這個疑慮，最好的裁判不是再換另一套有限元素程式，而是從連續介質力學出發，推導出<strong>完全不依賴三維實體網格的連續理論解析解</strong>來進行獨立對照！在 <span class="m"><span class="m-rm">60 : 1</span></span> 的薄型結構中，除了電極邊緣寬度僅約 <span class="m">O<span class="m-rm">(</span>L<sub>z</sub><span class="m-rm">) = 0.1</span><span class="m-tx"> mm</span></span> 的極窄過渡帶之外，幾乎整個薄膜都精確處於<strong>平面應力狀態（<span class="m">σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">tot</span></span><span class="m-ss-l">zz</span></span><span class="m-rm"> = 0</span></span>）</strong>。
+        </p>
+
+        <h3 id="ch6-1">6.1 等效面積同心圓盤與小應變 Lamé 閉式解析推導</h3>
+        <p>
+          考慮中央覆蓋 <span class="m"><span class="m-rm">4 × 4</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 電極、外圍總尺寸 <span class="m"><span class="m-rm">6 × 6</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 的薄膜，其電極面積覆蓋率為 <span class="m">α<span class="m-rm"> = </span>A<sub><span class="m-rm">act</span></sub><span class="m-rm">/</span>A<sub><span class="m-rm">tot</span></sub><span class="m-rm"> = 16/36 = 4/9 ≈ 44.44%</span></span>。我們將方形活性區與外框映射為維持<strong>嚴格相同面積與覆蓋率</strong>的同心圓盤：活性半徑 <span class="m">R<sub>a</sub><span class="m-rm"> = 4/</span><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b">π</span></span><span class="m-rm"> ≈ 2.2568</span><span class="m-tx"> mm</span></span>，外框半徑 <span class="m">R<sub>b</sub><span class="m-rm"> = 6/</span><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b">π</span></span><span class="m-rm"> ≈ 3.3851</span><span class="m-tx"> mm</span></span>，滿足 <span class="m"><span class="m-rm">(</span>R<sub>a</sub><span class="m-rm">/</span>R<sub>b</sub><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup><span class="m-rm"> = </span>α</span>。
+        </p>
+
+        <div class="callout callout-origin">
+          <div class="callout-title">方程式的來源：彈性力學經典 Lamé 厚壁圓筒問題與徑向位移相容</div>
+          <p style="margin-bottom: 0;">
+            這個雙區薄膜問題可以拆成兩個相連的彈性體來看待：內部是受到電場驅動、企圖向外均勻膨脹的「活性圓盤（<span class="m"><span class="m-rm">0 ≤ </span>r<span class="m-rm"> ≤ </span>R<sub>a</sub></span>）」；外部是沒有電場、被內部圓盤往外頂推的「被動圓環（<span class="m">R<sub>a</sub><span class="m-rm"> ≤ </span>r<span class="m-rm"> ≤ </span>R<sub>b</sub></span>）」。兩者在交界處 <span class="m">r<span class="m-rm"> = </span>R<sub>a</sub></span> 互相施予大小相等、方向相反的徑向壓強 <span class="m">p<sub>i</sub></span>（稱為<strong>介面束縛反壓</strong>），且交界處的周長伸長量必須完全吻合（不能撕裂也不能重疊）。外部圓環在內壓 <span class="m">p<sub>i</sub></span>、外壓為零下的應力分佈，正是十九世紀法國數學家拉梅（Gabriel Lamé）為解決高壓厚壁砲管強度問題所推導出的經典解析解！
+          </p>
+        </div>
+
+        <!-- SVG 圖 3：雙區同心圓盤力學平衡與被動外框環向拉應力示意圖 -->
+        <figure class="textbook-fig">
+          <svg viewBox="0 0 820 260" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, sans-serif">
+            <!-- 左側：整體同心圓盤 -->
+            <circle cx="170" cy="130" r="102" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <circle cx="170" cy="130" r="68" fill="#bfdbfe" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="170" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">活性電極圓盤</text>
+            <text x="170" y="143" text-anchor="middle" font-size="11.5" fill="#1e40af">r ≤ Rₐ (覆蓋率 α)</text>
+            <text x="170" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">無電極被動圓環 (Rₐ &lt; r ≤ R_b)</text>
+            <!-- 標註半徑 -->
+            <line x1="170" y1="130" x2="238" y2="130" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="205" y="122" font-size="11" fill="#dc2626" font-weight="700">Rₐ</text>
+            <line x1="170" y1="130" x2="242" y2="58" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="218" y="74" font-size="11" fill="#0f172a" font-weight="700">R_b</text>
+
+            <!-- 中間拆解箭頭 -->
+            <text x="315" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">自由體拆解 ⇒</text>
+
+            <!-- 右上/中：內部活性圓盤受反壓 p_i -->
+            <circle cx="445" cy="130" r="56" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="445" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">活性圓盤</text>
+            <text x="445" y="143" text-anchor="middle" font-size="11" fill="#1e40af">受外框反壓 pᵢ</text>
+            <!-- 向內箭頭 -->
+            <g stroke="#dc2626" stroke-width="2" fill="#dc2626">
+              <line x1="445" y1="50" x2="445" y2="69"/><polygon points="445,73 441,65 449,65"/>
+              <line x1="445" y1="210" x2="445" y2="191"/><polygon points="445,187 441,195 449,195"/>
+              <line x1="365" y1="130" x2="384" y2="130"/><polygon points="388,130 380,126 380,134"/>
+              <line x1="525" y1="130" x2="506" y2="130"/><polygon points="502,130 510,126 510,134"/>
+            </g>
+            <text x="445" y="42" text-anchor="middle" font-size="11.5" fill="#b91c1c" font-weight="700">pᵢ = (1 − α)/4 · εE₀²</text>
+
+            <!-- 右側：外部被動圓環受內壓 p_i 與環向張力 σ_θθ -->
+            <circle cx="670" cy="130" r="88" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            <circle cx="670" cy="130" r="52" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+            <!-- 向外頂推內壓箭頭 -->
+            <g stroke="#dc2626" stroke-width="2" fill="#dc2626">
+              <line x1="670" y1="108" x2="670" y2="83"/><polygon points="670,79 666,87 674,87"/>
+              <line x1="670" y1="152" x2="670" y2="177"/><polygon points="670,181 666,173 674,173"/>
+              <line x1="648" y1="130" x2="623" y2="130"/><polygon points="619,130 627,126 627,134"/>
+              <line x1="692" y1="130" x2="717" y2="130"/><polygon points="721,130 713,126 713,134"/>
+            </g>
+            <text x="670" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">內壓 pᵢ</text>
+            <!-- 環向拉應力弧線 -->
+            <path d="M 608 82 A 72 72 0 0 1 732 82" fill="none" stroke="#b45309" stroke-width="2.5"/>
+            <text x="670" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">外框承受環向張應力 σ_θθ &gt; 0</text>
+            <text x="670" y="242" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">內緣峰值 σ_θθ(Rₐ⁺) = (1 + α)/4 · εE₀²</text>
+          </svg>
+          <figcaption>
+            <strong>圖 6.1｜局部電極薄膜之雙區等效同心圓盤力學拆解。</strong>
+            內部活性圓盤受靜電驅動往外膨脹，遭到外部被動圓環以介面反壓 <span class="m">p<sub>i</sub></span> 反向箍住；被動圓環承受內壓 <span class="m">p<sub>i</sub></span> 後，徑向受壓縮（<span class="m">σ<sub>rr</sub><span class="m-rm"> ≤ 0</span></span>）而切線方向承受強烈的環向張應力（<span class="m">σ<sub>θθ</sub><span class="m-rm"> &gt; 0</span></span>），宛如一條被撐開的彈性束帶。
+          </figcaption>
+        </figure>
+
+        <p>
+          現在我們在小應變線性彈性近似下走完這個令人驚嘆的簡短推導。在活性圓盤內，垂直總應力為零得 <span class="m">σ<sub><span class="m-rm">mech</span><span class="m-rm">,</span>zz</sub><span class="m-rm"> = −</span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span>，水平總應力等於介面反壓 <span class="m"><span class="m-rm">−</span>p<sub>i</sub></span> 得 <span class="m">σ<sub><span class="m-rm">mech</span><span class="m-rm">,</span>rr</sub><span class="m-rm"> = </span>σ<sub><span class="m-rm">mech</span><span class="m-rm">,</span>θθ</sub><span class="m-rm"> = −</span>p<sub>i</sub><span class="m-rm"> + </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span>。代入廣義虎克定律，得到活性圓盤的面內與厚度應變：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">act</span></span><span class="m-ss-l">θθ</span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">E</span></span><span class="m-fence"><span class="m-d m-db-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm"> − (1 − </span>ν<span class="m-rm">)</span>p<sub>i</sub></span><span class="m-d m-db-r"></span></span><span class="m-rm">,</span><span class="m-sp5"></span>ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">act</span></span><span class="m-ss-l">zz</span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">E</span></span><span class="m-fence"><span class="m-d m-db-l"></span><span class="m-fb"><span class="m-rm">−</span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm"> + </span>ν</span><span class="m-d m-dp-r"></span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm"> + 2</span>νp<sub>i</sub></span><span class="m-d m-db-r"></span></span></span></span>
+          <div class="eq-label">(6.1) 活性圓盤應變與介面反壓關係</div>
+        </div>
+
+        <p>
+          而在外部被動圓環（<span class="m">R<sub>a</sub><span class="m-rm"> ≤ </span>r<span class="m-rm"> ≤ </span>R<sub>b</sub></span>），Lamé 厚壁圓環精確應力分佈為：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m">σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">rr</span></span><span class="m-rm">(</span>r<span class="m-rm">) = </span><span class="frac"><span class="num">αp<sub>i</sub></span><span class="den"><span class="m-rm">1 − </span>α</span></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-rm">1 − </span><span class="frac"><span class="num">R<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">b</span></span></span><span class="den">r<sup><span class="m-rm">2</span></sup></span></span></span><span class="m-d m-dp-r"></span></span><span class="m-rm"> ≤ 0,</span><span class="m-sp5"></span>σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">θθ</span></span><span class="m-rm">(</span>r<span class="m-rm">) = </span><span class="frac"><span class="num">αp<sub>i</sub></span><span class="den"><span class="m-rm">1 − </span>α</span></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-rm">1 + </span><span class="frac"><span class="num">R<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">b</span></span></span><span class="den">r<sup><span class="m-rm">2</span></sup></span></span></span><span class="m-d m-dp-r"></span></span><span class="m-rm"> &gt; 0</span></span></span>
+          <div class="eq-label">(6.2) 被動圓環之 Lamé 徑向與環向應力</div>
+        </div>
+
+        <p>
+          將交界處 <span class="m">r<span class="m-rm"> = </span>R<sub>a</sub></span> 的圓環環向應變 <span class="m">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">θθ</span></span><span class="m-rm">(</span>R<sub>a</sub><span class="m-rm">) = </span><span class="frac frac-t"><span class="num">p<sub>i</sub></span><span class="den">E</span></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac frac-t"><span class="num"><span class="m-rm">1+</span>α</span><span class="den"><span class="m-rm">1−</span>α</span></span><span class="m-rm"> + </span>ν</span><span class="m-d m-dp-r"></span></span></span> 與活性圓盤的 <span class="m">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">act</span></span><span class="m-ss-l">θθ</span></span></span> 設為相等。奇妙的事情發生了——兩邊的 <span class="m">νp<sub>i</sub></span> 精確對消，立刻解出整組乾淨到令人讚嘆的閉式公式：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m">p<sub>i</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1 − </span>α</span><span class="den"><span class="m-rm">4</span></span></span><span class="m-sp1"></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-tx">束縛抑制比</span><span class="m-rm"> = 1 − </span><span class="frac"><span class="num">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">act</span></span><span class="m-ss-l">zz</span></span></span><span class="den">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">free</span></span><span class="m-ss-l">zz</span></span></span></span><span class="m-rm"> = </span><span class="frac"><span class="num">ν<span class="m-rm">(1 − </span>α<span class="m-rm">)</span></span><span class="den"><span class="m-rm">1 + 2</span>ν</span></span></span></span>
+          <span class="eq-content m-display"><span class="m">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">act</span></span><span class="m-ss-l">zz</span></span><span class="m-rm"> = −</span><span class="frac"><span class="num"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm"> + </span>ν<span class="frac frac-t"><span class="num"><span class="m-rm">1+</span>α</span><span class="den"><span class="m-rm">2</span></span></span></span><span class="den">E</span></span><span class="m-sp1"></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">zz</span></span><span class="m-rm"> = −</span><span class="frac"><span class="num">να</span><span class="den"><span class="m-rm">2</span>E</span></span><span class="m-sp1"></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">θθ</span></span><span class="m-rm">(</span>R<span class="m-ss"><span class="m-ss-u"><span class="m-rm">+</span></span><span class="m-ss-l">a</span></span><span class="m-rm">) = </span><span class="frac"><span class="num"><span class="m-rm">1 + </span>α</span><span class="den"><span class="m-rm">4</span></span></span><span class="m-sp1"></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span></span>
+          <div class="eq-label">(6.3) 局部電極薄膜之小應變閉式解析公式組</div>
+        </div>
+
+        <p>
+          請停下來看看這組公式告訴我們的三個深刻物理規律：
+        </p>
+        <ul>
+          <li><strong>抑制比只取決於柏松比 <span class="m">ν</span> 與無電極面積佔比 <span class="m"><span class="m-rm">(1 − </span>α<span class="m-rm">)</span></span></strong>：把 <span class="m">ν<span class="m-rm"> = 0.45</span></span> 與 <span class="m">α<span class="m-rm"> = 16/36</span></span>（<span class="m"><span class="m-rm">4 × 4/6 × 6</span></span>）代進去，不用開電腦就能心算出理論抑制比為 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">0.45×(5/9)</span></span><span class="den"><span class="m-rm">1.90</span></span></span><span class="m-rm"> = 13.16%</span></span>！如果把外框縮窄一半變成 <span class="m"><span class="m-rm">5 × 5/6 × 6</span></span>（<span class="m"><span class="m-rm">1 − </span>α<span class="m-rm"> = 11/36</span></span>），心算立刻給出 <span class="m"><span class="m-rm">7.24%</span></span>！</li>
+          <li><strong>為什麼無電極外框竟然也會「變薄」而不是鼓厚？</strong>觀察式 (6.2) 兩式相加：<span class="m">σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">rr</span></span><span class="m-rm"> + </span>σ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">θθ</span></span><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">2</span>α</span><span class="den"><span class="m-rm">1−</span>α</span></span>p<sub>i</sub><span class="m-rm"> = +</span><span class="frac frac-t"><span class="num">α</span><span class="den"><span class="m-rm">2</span></span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm"> &gt; 0</span></span>！因為外框所受的環向拉力永遠大於徑向壓力，平均面內應力為正（受拉），所以高柏松比矽膠外框必然因泊松效應產生厚度收縮 <span class="m">ε<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">zz</span></span><span class="m-rm"> = −</span><span class="frac frac-t"><span class="num">να</span><span class="den"><span class="m-rm">2</span>E</span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span><span class="m-rm"> &lt; 0</span></span>！</li>
+          <li><strong>小應變公式的侷限</strong>：式 (6.3) 以未變形的 <span class="m">E<sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span>V<span class="m-rm">/</span>L<sub>z</sub></span> 計算，尚未計入大變形時的厚度變薄電場放大效應，因此在應變達 <span class="m"><span class="m-rm">5% ∼ 10%</span></span> 以上時會低估真實壓縮量。這促使我們進一步推導精確的大變形非線性連續解。</li>
+        </ul>
+
+        <h3 id="ch6-2">6.2 大變形非線性軸對稱薄膜精確 ODE 連續理論</h3>
+        <p>
+          為了嚴格保留 Neo-Hookean 超彈性非線性、大變形幾何關係與厚度變薄後的真實電場 <span class="m">e<sub>z</sub><span class="m-rm"> = </span>V<span class="m-rm">/(</span>λ<sub>z</sub>L<sub>z</sub><span class="m-rm">)</span></span>，我們在參考半徑 <span class="m">R<span class="m-rm"> ∈ [</span>R<sub>a</sub><span class="m-rm">, </span>R<sub>b</sub><span class="m-rm">]</span></span> 上寫出被動圓環的<strong>精確大變形徑向平衡常微分方程（ODE）</strong>。設參考半徑 <span class="m">R</span> 變形至 <span class="m">r<span class="m-rm">(</span>R<span class="m-rm">)</span></span>，三主伸長率為 <span class="m">λ<sub>r</sub><span class="m-rm"> = </span>dr<span class="m-rm">/</span>dR</span>、<span class="m">λ<sub>θ</sub><span class="m-rm"> = </span>r<span class="m-rm">/</span>R</span> 與由平面應力條件 <span class="m">μ<span class="m-rm">(</span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z</span></span><span class="m-rm"> − 1) + </span>λ<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-rm">(</span>λ<sub>r</sub>λ<sub>θ</sub>λ<sub>z</sub><span class="m-rm">) = 0</span></span> 決定的 <span class="m">λ<sub>z</sub></span>，則被動圓環內處處滿足：
+        </p>
+
+        <div class="eq-box">
+          <span class="eq-content m-display"><span class="m"><span class="frac"><span class="num">dr</span><span class="den">dR</span></span><span class="m-rm"> = </span>λ<sub>r</sub><span class="m-rm">,</span><span class="m-sp5"></span><span class="frac"><span class="num">dP<sub>r</sub></span><span class="den">dR</span></span><span class="m-rm"> = </span><span class="frac"><span class="num">P<sub>θ</sub><span class="m-rm"> − </span>P<sub>r</sub></span><span class="den">R</span></span><span class="m-rm">,</span><span class="m-sp5"></span>P<sub>r</sub><span class="m-rm">(</span>R<sub>b</sub><span class="m-rm">) = 0</span></span></span>
+          <div class="eq-label">(6.4) 被動圓環之精確大變形徑向平衡微分方程</div>
+        </div>
+
+        <p>
+          其中名義主應力 <span class="m">P<sub>r</sub><span class="m-rm"> = </span>μ<span class="m-rm">(</span>λ<sub>r</sub><span class="m-rm"> − </span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">−1</span></span><span class="m-ss-l">r</span></span><span class="m-rm">) + </span>λλ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">−1</span></span><span class="m-ss-l">r</span></span><span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-sp1"></span>J</span>、<span class="m">P<sub>θ</sub><span class="m-rm"> = </span>μ<span class="m-rm">(</span>λ<sub>θ</sub><span class="m-rm"> − </span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">−1</span></span><span class="m-ss-l">θ</span></span><span class="m-rm">) + </span>λλ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">−1</span></span><span class="m-ss-l">θ</span></span><span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-sp1"></span>J</span>。我們設計了一個極為巧妙的<strong>逆向伸長率續拓演算法（Inverse Stretch Continuation）</strong>：
+        </p>
+        <ol class="step-list">
+          <li>直接給定活性圓盤的任意目標面內伸長率 <span class="m">λ<sub>a</sub><span class="m-rm"> ≥ 1</span></span>（即 <span class="m">r<span class="m-rm">(</span>R<sub>a</sub><span class="m-rm">) = </span>λ<sub>a</sub>R<sub>a</sub></span>）。</li>
+          <li>由於被動外框內部沒有電場，利用打靶法（Shooting Method）結合四階 Runge–Kutta 積分式 (6.4)，即可唯一求出使外緣滿足自由條件 <span class="m">P<sub>r</sub><span class="m-rm">(</span>R<sub>b</sub><span class="m-rm">) = 0</span></span> 的介面反作用應力 <span class="m">P<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">r</span></span><span class="m-rm">(</span>λ<sub>a</sub><span class="m-rm">) ≤ 0</span></span>。</li>
+          <li>將活性圓盤的徑向與法向總平衡方程相加消去 <span class="m">E<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span>，以純標量求根解出對應厚度伸長率 <span class="m">λ<sub>z<span class="m-rm">,</span>a</sub></span>，再直接代回法向平衡式反算精確電壓 <span class="m">V<span class="m-rm">(</span>λ<sub>a</sub><span class="m-rm">)</span></span>：
+            <span class="eq-content m-display"><span class="m">μ<span class="m-rm">(</span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span><span class="m-rm"> + </span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z<span class="m-rm">,</span>a</span></span><span class="m-rm"> − 2) + 2</span>λ<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-rm">(</span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span>λ<sub>z<span class="m-rm">,</span>a</sub><span class="m-rm">) = </span>λ<sub>a</sub>P<span class="m-ss"><span class="m-ss-u"><span class="m-rm">rim</span></span><span class="m-ss-l">r</span></span><span class="m-rm">(</span>λ<sub>a</sub><span class="m-rm">),</span><span class="m-sp5"></span>V<span class="m-rm"> = </span>L<sub>z</sub><span class="m-sqrt m-sqrt-t"><span class="m-sqrt-sv"><svg class="m-sqrt-g" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 66 L3.2 60 L6.6 99 L11.6 0.6" fill="none" stroke="currentColor" stroke-width="1.15" vector-effect="non-scaling-stroke"/></svg></span><span class="m-sqrt-b"><span class="frac"><span class="num"><span class="m-rm">2</span>λ<sub>z<span class="m-rm">,</span>a</sub></span><span class="den">ελ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span></span></span><span class="m-rm m-big2">[</span><span class="m-rm">−</span>μ<span class="m-rm">(</span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z<span class="m-rm">,</span>a</span></span><span class="m-rm"> − 1) − </span>λ<span class="m-sp1"></span><span class="m-rm">ln</span><span class="m-rm">(</span>λ<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">a</span></span>λ<sub>z<span class="m-rm">,</span>a</sub><span class="m-rm">)</span><span class="m-rm m-big2">]</span></span></span></span></span>
+          </li>
+        </ol>
+        <p>
+          這套逆向續拓連續理論完全沒有有限元素網格、沒有鎖死風險，甚至能毫無阻礙地跨越 Pull-in 極值點，精確描繪出包含穩定支、臨界失穩電壓與不穩定支在內的完整理論曲線！
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第七章：實戰練習 Demo -->
+      <!-- ================================================================ -->
+      <section id="ch7">
+        <h2>第七章：實戰練習 Demo——從純馬克士威爾驗證到薄型局部電極分析</h2>
+        <p>
+          以下透過四組循序漸進的數值實驗案例，完整展示上述理論推導與有限元素離散方法在實際工程問題中的量化表現。所有案例皆採用一致的物理常數（真空介電常數 <span class="m">ε<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 8.854 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−12</span></sup><span class="m-tx"> F/m</span></span>，軟質矽膠相對介電常數 <span class="m">ε<sub>r</sub><span class="m-rm"> = 3.0</span></span>）。
+        </p>
+
+        <!-- Demo 1 -->
+        <div class="callout callout-demo" id="demo1">
+          <div class="callout-title">實戰練習 Demo 1｜純馬克士威爾四階段解耦驗證（排除超彈性干擾）</div>
+          <p style="margin-bottom: 10px;">
+            <strong>實驗設計</strong>：在尚未接入超彈性矽膠前，於二維四節點四邊形（Q4）網格依序執行四階段驗證：（一）於 <span class="m"><span class="m-rm">20 × 5 × 10</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span> 內部畸變平行板施加 <span class="m"><span class="m-rm">10</span><span class="m-tx"> kV</span></span> 進行均勻場 Patch Test，並於 <span class="m">r<sub>a</sub><span class="m-rm"> = 5</span><span class="m-tx"> mm</span><span class="m-rm">, </span>r<sub>b</sub><span class="m-rm"> = 15</span><span class="m-tx"> mm</span></span> 同心圓環進行四層網格加密收斂測試；（二）於固定幾何下比對 FEM 積分 Maxwell 節點靜電力、理論解析力與靜電共能虛功微商；（三）於 <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> = 0</span></span> 且施加隨機大變形下以中心有限差分檢驗四分塊耦合切線矩陣；（四）以無柏松耦合線性剛度（<span class="m">E<sub>Y</sub><span class="m-rm"> = 50</span><span class="m-tx"> kPa</span><span class="m-rm">, </span>H<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 1</span><span class="m-tx"> mm</span></span>）求解全耦合 Pull-in 基準曲線。
+          </p>
+          <div class="table-wrap" style="margin-bottom: 6px;">
+            <table class="academic-table">
+              <thead>
+                <tr>
+                  <th>驗證階段與檢核項目</th>
+                  <th>理論解析／獨立基準</th>
+                  <th>有限元素離散實測值</th>
+                  <th>誤差／檢核結果</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>階段一：畸變網格平行板電位誤差</td>
+                  <td><span class="m">ϕ<span class="m-rm">(</span>y<span class="m-rm">) = </span>V<sub><span class="m-rm">0</span></sub>y<span class="m-rm">/</span>H<sub><span class="m-rm">0</span></sub></span></td>
+                  <td>最大節點誤差 <span class="m"><span class="m-rm">3.64 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−12</span></sup><span class="m-tx"> V</span></span></td>
+                  <td><span class="tag-pass">機器精度 PASS</span></td>
+                </tr>
+                <tr>
+                  <td>階段一：上理想電極反作用電荷 <span class="m">Q</span></td>
+                  <td><span class="m"><span class="m-rm">1.062503 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−8</span></sup><span class="m-tx"> C</span></span></td>
+                  <td><span class="m"><span class="m-rm">1.062503 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−8</span></sup><span class="m-tx"> C</span></span></td>
+                  <td>相對誤差 <span class="m"><span class="m-rm">4.67 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−16</span></sup></span></td>
+                </tr>
+                <tr>
+                  <td>階段一：同心圓環空間收斂階數</td>
+                  <td><span class="m">L<sup><span class="m-rm">2</span></sup><span class="m-rm"> : 2.00</span></span> ／ <span class="m">H<sup><span class="m-rm">1</span></sup><span class="m-rm"> : 1.00</span></span></td>
+                  <td><span class="m">L<sup><span class="m-rm">2</span></sup><span class="m-rm"> : 1.96</span></span> ／ <span class="m">H<sup><span class="m-rm">1</span></sup><span class="m-rm"> : 1.00</span></span></td>
+                  <td><span class="tag-pass">最佳階數 PASS</span></td>
+                </tr>
+                <tr>
+                  <td>階段二：上電極垂直吸引力 <span class="m">F<sub>y</sub></span></td>
+                  <td><span class="m"><span class="m-rm">−10.62503</span><span class="m-tx"> mN</span></span>（虛功相同）</td>
+                  <td><span class="m"><span class="m-rm">−10.62503</span><span class="m-tx"> mN</span></span></td>
+                  <td>內部殘餘力 <span class="m"><span class="m-rm">5.45 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−18</span></sup><span class="m-tx"> N</span></span></td>
+                </tr>
+                <tr>
+                  <td>階段二：右側自由面推開力 <span class="m">F<sub>x</sub></span></td>
+                  <td><span class="m"><span class="m-rm">+2.65626</span><span class="m-tx"> mN</span></span>（虛功相同）</td>
+                  <td><span class="m"><span class="m-rm">+2.65626</span><span class="m-tx"> mN</span></span></td>
+                  <td><span class="tag-pass">三方吻合 PASS</span></td>
+                </tr>
+                <tr>
+                  <td>階段三：大變形切線有限差分驗證</td>
+                  <td>四分塊一致且 <span class="m"><span class="m-vec">K</span><sub>uϕ</sub><span class="m-rm"> = </span><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">ϕu</span></span></span></td>
+                  <td>各分塊誤差 <span class="m"><span class="m-rm">6.1 ∼ 7.3 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−10</span></sup></span></td>
+                  <td>對稱誤差 <span class="m"><span class="m-rm">0.00</span></span></td>
+                </tr>
+                <tr>
+                  <td>階段四：線性剛度 Pull-in 基準曲線</td>
+                  <td><span class="m">V<sub><span class="m-rm">pi</span></sub><span class="m-rm"> = 23.6164</span><span class="m-tx"> kV</span></span></td>
+                  <td>掃描至 <span class="m"><span class="m-rm">0.994</span><span class="m-sp1"></span>V<sub><span class="m-rm">pi</span></sub></span>（4 步收斂）</td>
+                  <td>厚度最大誤差 <span class="m"><span class="m-rm">2.42 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−13</span></sup></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-bottom: 0; font-size: 0.93rem;">
+            <strong>教學要點</strong>：此實驗嚴格證明馬克士威爾弱形式、<span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εe<sup><span class="m-rm">2</span></sup></span> 雙向靜電張力／推力機制、大變形拉格朗日張量變換與電致軟化切線矩陣在程式層面完全正確，為接入三維超彈性本構奠定可靠基石。
+          </p>
+        </div>
+
+        <!-- Demo 2 -->
+        <div class="callout callout-demo" id="demo2">
+          <div class="callout-title">實戰練習 Demo 2｜三維超彈性自由塊體致動（<span class="m"><span class="m-rm">5 × 6 × 1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>，<span class="m"><span class="m-rm">1</span><span class="m-tx"> kV</span></span> vs <span class="m"><span class="m-rm">5</span><span class="m-tx"> kV</span></span>）</div>
+          <p style="margin-bottom: 10px;">
+            <strong>實驗設計</strong>：將上述馬克士威爾模組與三維可壓縮 Neo-Hookean 超彈性 H8 有限元素（<span class="m"><span class="m-rm">10 × 12 × 3 = 360</span></span> 單元，<span class="m"><span class="m-rm">2288</span></span> 耦合自由度）整合，軟質矽膠參數為 <span class="m">E<span class="m-rm"> = 60</span><span class="m-tx"> kPa</span></span>、<span class="m">ν<span class="m-rm"> = 0.45</span></span>（<span class="m">μ<span class="m-rm"> = 20.69</span><span class="m-tx"> kPa</span><span class="m-rm">, </span>λ<span class="m-rm"> = 186.21</span><span class="m-tx"> kPa</span></span>），上下全表面覆蓋理想電極並採對稱滾支自由致動邊界，先檢核單一畸變 3D H8 單元 32×32 一致切線矩陣有限差分誤差（<span class="m"><span class="m-rm">1.37 ∼ 8.61 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−9</span></sup></span>，對稱誤差 <span class="m"><span class="m-rm">0.00</span></span>），再比較 <span class="m"><span class="m-rm">1</span><span class="m-tx"> kV</span></span> 與 <span class="m"><span class="m-rm">5</span><span class="m-tx"> kV</span></span> 之三維變形。
+          </p>
+          <div class="table-wrap" style="margin-bottom: 6px;">
+            <table class="academic-table">
+              <thead>
+                <tr>
+                  <th>觀測物理量（<span class="m"><span class="m-rm">5 × 6 × 1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>）</th>
+                  <th class="num"><span class="m">V<span class="m-rm"> = 1.0</span><span class="m-tx"> kV</span></span></th>
+                  <th class="num"><span class="m">V<span class="m-rm"> = 5.0</span><span class="m-tx"> kV</span></span></th>
+                  <th class="num"><span class="m"><span class="m-rm">5</span><span class="m-tx"> kV</span><span class="m-rm">/1</span><span class="m-tx"> kV</span></span> 倍率</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>厚度壓縮量 <span class="m"><span class="m-rm">Δ</span>z</span>（應變 <span class="m">ε<sub>z</sub></span>）</td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.4209</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span> (<span class="m"><span class="m-rm">−0.0421%</span></span>)</td>
+                  <td class="num"><span class="m"><span class="m-rm">−10.7518</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span> (<span class="m"><span class="m-rm">−1.0752%</span></span>)</td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">25.54×</span></span></strong>（超過 <span class="m">V<sup><span class="m-rm">2</span></sup><span class="m-rm"> = 25×</span></span>）</td>
+                </tr>
+                <tr>
+                  <td>X / Y 向橫向伸長量 <span class="m"><span class="m-rm">Δ</span>x</span> / <span class="m"><span class="m-rm">Δ</span>y</span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+1.108</span></span> / <span class="m"><span class="m-rm">+1.330</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+28.489</span></span> / <span class="m"><span class="m-rm">+34.187</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">25.71×</span></span></td>
+                </tr>
+                <tr>
+                  <td>面積擴張率 <span class="m"><span class="m-rm">Δ</span>A<span class="m-rm">/</span>A<sub><span class="m-rm">0</span></sub></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+0.0443%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+1.1428%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">25.79×</span></span></td>
+                </tr>
+                <tr>
+                  <td>真實電場強度 <span class="m"><span class="m-rm">‖</span><span class="m-vec">e</span><span class="m-rm">‖</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">1.00042</span><span class="m-tx"> kV/mm</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">5.05434</span><span class="m-tx"> kV/mm</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">5.05×</span></span>（厚度變薄強化）</td>
+                </tr>
+                <tr>
+                  <td>等效 Maxwell 壓強 <span class="m">p<sub><span class="m-rm">eff</span></sub></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">26.585</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">678.577</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">25.52×</span></span></td>
+                </tr>
+                <tr>
+                  <td>Z 向應力平衡 <span class="m">σ<sub><span class="m-rm">mech</span><span class="m-rm">,</span>zz</sub><span class="m-rm"> + </span>σ<sub><span class="m-rm">Max</span><span class="m-rm">,</span>zz</sub></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−13.292 + 13.292</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−339.289 + 339.289</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num">殘差 <span class="m"><span class="m-rm">&lt; 1</span><span class="m-rm">0</span><sup><span class="m-rm">−6</span></sup><span class="m-tx"> Pa</span></span></td>
+                </tr>
+                <tr>
+                  <td>與 3D 連續理論解析解之應變誤差</td>
+                  <td class="num"><span class="m"><span class="m-rm">&lt; 1</span><span class="m-rm">0</span><sup><span class="m-rm">−11</span></sup><span class="m-rm">%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">2.64 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−11</span></sup><span class="m-rm">%</span></span></td>
+                  <td class="num"><span class="tag-pass">精確吻合</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-bottom: 0; font-size: 0.93rem;">
+            <strong>教學要點</strong>：電壓提高 5 倍，若為線性系統則變形放大 <span class="m"><span class="m-rm">5</span><sup><span class="m-rm">2</span></sup><span class="m-rm"> = 25</span></span> 倍；實測放大倍率達 <span class="m"><span class="m-rm">25.54×</span></span>，多出來的 <span class="m"><span class="m-rm">0.54×</span></span> 正是真實電場由 <span class="m"><span class="m-rm">5.00</span></span> 攀升至 <span class="m"><span class="m-rm">5.054</span><span class="m-tx"> kV/mm</span></span> 所造成的機電非線性正回饋！此外，<span class="m"><span class="m-rm">5</span><span class="m-tx"> kV</span></span> 下機械應力 <span class="m"><span class="m-rm">−339.3</span><span class="m-tx"> Pa</span></span> 與馬克士威爾張應力 <span class="m"><span class="m-rm">+339.3</span><span class="m-tx"> Pa</span></span> 精確抵消，直接驗證了機械自由面 <span class="m"><span class="m-vec">P</span><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = </span><span class="m-vec">0</span></span> 的物理內涵。
+          </p>
+        </div>
+
+        <!-- Demo 3 -->
+        <div class="callout callout-demo" id="demo3">
+          <div class="callout-title">實戰練習 Demo 3｜局部電極擠壓與無電極被動外框效應（厚片 <span class="m"><span class="m-rm">5 × 5</span></span> vs 薄型 <span class="m"><span class="m-rm">4 × 4</span></span>）</div>
+          <p style="margin-bottom: 10px;">
+            <strong>實驗設計</strong>：針對總面積均為 <span class="m"><span class="m-rm">6 × 6</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 的軟質矽膠（<span class="m">E<span class="m-rm"> = 60</span><span class="m-tx"> kPa</span><span class="m-rm">, </span>ν<span class="m-rm"> = 0.45, </span>ε<sub>r</sub><span class="m-rm"> = 3.0</span></span>），比較兩種局部電極幾何在<strong>相同名義電場 <span class="m">E<sub><span class="m-rm">0</span></sub><span class="m-rm"> = 10</span><span class="m-tx"> kV/mm</span></span></strong> 下的三維擠壓形貌：（A）厚片窄框——厚度 <span class="m"><span class="m-rm">1.0</span><span class="m-tx"> mm</span></span>、電極 <span class="m"><span class="m-rm">5 × 5</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>（<span class="m"><span class="m-rm">0.5</span><span class="m-tx"> mm</span></span> 無電極外框佔 <span class="m"><span class="m-rm">30.6%</span></span> 面積，施加 <span class="m"><span class="m-rm">10</span><span class="m-tx"> kV</span></span>，等同 <span class="m"><span class="m-rm">24 × 24 × 4 = 2304</span></span> H8 單元）；（B）薄型寬框——厚度 <span class="m"><span class="m-rm">0.1</span><span class="m-tx"> mm</span></span>（寬厚比 <span class="m"><span class="m-rm">60 : 1</span></span>）、電極 <span class="m"><span class="m-rm">4 × 4</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span>（<span class="m"><span class="m-rm">1.0</span><span class="m-tx"> mm</span></span> 無電極寬框佔 <span class="m"><span class="m-rm">55.6%</span></span> 面積，施加 <span class="m"><span class="m-rm">1.0</span><span class="m-tx"> kV</span></span> 與高場 <span class="m"><span class="m-rm">1.4</span><span class="m-tx"> kV</span></span>，採電極邊緣加密至 <span class="m"><span class="m-rm">0.10</span><span class="m-tx"> mm</span></span> 之漸變網格，等同 <span class="m"><span class="m-rm">28 × 28 × 4 = 3136</span></span> H8 單元）。
+          </p>
+
+          <!-- SVG 圖 4：局部電極縱剖面凹陷階梯與邊緣電場滲透示意圖 -->
+          <figure class="textbook-fig" style="margin: 18px 0 22px 0;">
+            <svg viewBox="0 0 820 235" width="780" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, sans-serif">
+              <!-- 未變形虛線參考框 -->
+              <rect x="75" y="48" width="670" height="128" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6,4"/>
+
+              <!-- 變形後矽膠剖面：中央壓薄凹陷、兩側被動寬框凸起外擴 -->
+              <path d="M 55,54 L 165,54 C 195,54 202,78 228,78 L 592,78 C 618,78 625,54 655,54 L 765,54 L 765,170 L 655,170 C 625,170 618,146 592,146 L 228,146 C 202,146 195,170 165,170 L 55,170 Z"
+                    fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+
+              <!-- 內部等位線（中央平直，電極邊緣彎曲滲入被動框） -->
+              <g fill="none" stroke="#0284c7" stroke-width="1.2" opacity="0.85">
+                <path d="M 155,82 C 188,88 205,94 235,94 L 585,94 C 615,94 632,88 665,82"/>
+                <path d="M 120,112 L 700,112" stroke-dasharray="4,3"/>
+                <path d="M 155,142 C 188,136 205,130 235,130 L 585,130 C 615,130 632,136 665,142"/>
+              </g>
+
+              <!-- 上下理想電極粗線 -->
+              <line x1="205" y1="78" x2="615" y2="78" stroke="#dc2626" stroke-width="5"/>
+              <line x1="205" y1="146" x2="615" y2="146" stroke="#2563eb" stroke-width="5"/>
+
+              <!-- 垂直邊界參考線 -->
+              <line x1="205" y1="30" x2="205" y2="195" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,3"/>
+              <line x1="615" y1="30" x2="615" y2="195" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+              <!-- 面內向外擠出箭頭 -->
+              <g stroke="#b45309" stroke-width="2.4" fill="#b45309">
+                <line x1="255" y1="112" x2="180" y2="112"/><polygon points="174,112 184,107 184,117"/>
+                <line x1="565" y1="112" x2="640" y2="112"/><polygon points="646,112 636,107 636,117"/>
+              </g>
+
+              <!-- 文字標註 -->
+              <text x="410" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">上理想電極覆蓋區 (φ = V) — 雙面對稱壓薄形成凹陷盆地</text>
+              <text x="410" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">下理想電極覆蓋區 (φ = 0)</text>
+              <text x="115" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">無電極被動外框</text>
+              <text x="705" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">無電極被動外框</text>
+              <text x="115" y="212" text-anchor="middle" font-size="11.5" fill="#92400e" font-weight="700">徑向受壓＋環向受拉（微幅泊松拉薄）</text>
+              <text x="410" y="212" text-anchor="middle" font-size="11.5" fill="#0369a1" font-weight="700">電極邊緣產生 O(L_z) 邊緣場滲透與陡峭厚度階梯</text>
+              <text x="705" y="212" text-anchor="middle" font-size="11.5" fill="#92400e" font-weight="700">整體往外擠推並產生束縛反力</text>
+            </svg>
+            <figcaption>
+              <strong>圖 7.1｜局部電極三維縱剖面擠壓形貌與物理機制示意。</strong>
+              未覆蓋電極的周邊矽膠既未承受直接靜電壓縮，反而被膨脹中的中央活性區向外頂推，形成明顯的厚度凸起耳唇、徑向壓縮與強烈的環向張應力；同時等位線於電極邊界處向無電極區彎曲滲透。
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap" style="margin-bottom: 6px;">
+            <table class="academic-table">
+              <thead>
+                <tr>
+                  <th>觀測指標</th>
+                  <th class="num">厚片窄框（<span class="m"><span class="m-rm">5 × 5/6 × 6 × 1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>）<br/><span class="m"><span class="m-rm">10</span><span class="m-tx"> kV</span></span>（<span class="m"><span class="m-rm">10</span><span class="m-tx"> kV/mm</span></span>）</th>
+                  <th class="num">薄型寬框（<span class="m"><span class="m-rm">4 × 4/6 × 6 × 0.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>）<br/><span class="m"><span class="m-rm">1.0</span><span class="m-tx"> kV</span></span>（<span class="m"><span class="m-rm">10</span><span class="m-tx"> kV/mm</span></span>）</th>
+                  <th class="num">薄型寬框（<span class="m"><span class="m-rm">4 × 4/6 × 6 × 0.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>）<br/><span class="m"><span class="m-rm">1.4</span><span class="m-tx"> kV</span></span>（<span class="m"><span class="m-rm">14</span><span class="m-tx"> kV/mm</span></span>）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>無電極外框寬度／面積佔比</td>
+                  <td class="num"><span class="m"><span class="m-rm">0.50</span><span class="m-tx"> mm</span></span> ／ <span class="m"><span class="m-rm">30.6%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">1.00</span><span class="m-tx"> mm</span></span> ／ <span class="m"><span class="m-rm">55.6%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">1.00</span><span class="m-tx"> mm</span></span> ／ <span class="m"><span class="m-rm">55.6%</span></span></td>
+                </tr>
+                <tr>
+                  <td>中央點厚度應變 <span class="m">ε<sub>z</sub><span class="m-rm">(0, 0)</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.470%</span></span> (<span class="m"><span class="m-rm">−44.70</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>)</td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.036%</span></span> (<span class="m"><span class="m-rm">−4.04</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>)</td>
+                  <td class="num"><span class="m"><span class="m-rm">−8.680%</span></span> (<span class="m"><span class="m-rm">−8.68</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>)</td>
+                </tr>
+                <tr>
+                  <td>電極區平均厚度應變</td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.303%</span></span> (<span class="m"><span class="m-rm">−43.03</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>)</td>
+                  <td class="num"><span class="m"><span class="m-rm">−3.952%</span></span> (<span class="m"><span class="m-rm">−3.95</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>)</td>
+                  <td class="num"><span class="m"><span class="m-rm">−8.484%</span></span> (<span class="m"><span class="m-rm">−8.48</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>)</td>
+                </tr>
+                <tr>
+                  <td>對照：全覆蓋無框理論應變</td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.636%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.636%</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−10.264%</span></span></td>
+                </tr>
+                <tr>
+                  <td><strong>被動外框平均致動抑制比</strong></td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">7.2%</span></span></strong></td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">14.7%</span></span></strong></td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">17.3%</span></span></strong></td>
+                </tr>
+                <tr>
+                  <td>電極邊界外擴 <span class="m"><span class="m-rm">→</span></span> 外緣中點外擴</td>
+                  <td class="num"><span class="m"><span class="m-rm">+58.8 → +59.5</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+46.0 → +39.7</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>（外框徑向受壓）</td>
+                  <td class="num"><span class="m"><span class="m-rm">+101.7 → +87.8</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>（淨壓縮 <span class="m"><span class="m-rm">13.9</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>）</td>
+                </tr>
+                <tr>
+                  <td>外框厚度變化（外緣中點 / 角落）</td>
+                  <td class="num"><span class="m"><span class="m-rm">−13.69</span></span> / <span class="m"><span class="m-rm">−4.19</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.76</span></span> / <span class="m"><span class="m-rm">+0.02</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−1.66</span></span> / <span class="m"><span class="m-rm">+0.05</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                </tr>
+                <tr>
+                  <td>峰值邊緣電場 / 外框環向拉應力</td>
+                  <td class="num"><span class="m"><span class="m-rm">12.88</span><span class="m-tx"> kV/mm</span></span> / —</td>
+                  <td class="num"><span class="m"><span class="m-rm">10.78</span><span class="m-tx"> kV/mm</span></span> / <span class="m"><span class="m-rm">+974.5</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">15.54</span><span class="m-tx"> kV/mm</span></span> / <span class="m"><span class="m-rm">+2164.3</span><span class="m-tx"> Pa</span></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-bottom: 0; font-size: 0.93rem;">
+            <strong>教學要點</strong>：同為 <span class="m"><span class="m-rm">10</span><span class="m-tx"> kV/mm</span></span> 名義電場，當外框寬度加倍至 <span class="m"><span class="m-rm">1.0</span><span class="m-tx"> mm</span></span>（佔總面積過半），致動抑制率由 <span class="m"><span class="m-rm">7.2%</span></span> 翻倍至 <span class="m"><span class="m-rm">14.7%</span></span>；且在薄型寬框中清楚看見電極邊界外擴量（<span class="m"><span class="m-rm">+101.7</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>）顯著大於最外緣外擴量（<span class="m"><span class="m-rm">+87.8</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>），直觀呈現無電極寬框自身被徑向壓扁 <span class="m"><span class="m-rm">13.9</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>、同時在環向被拉出 <span class="m"><span class="m-rm">+2.16</span><span class="m-tx"> kPa</span></span> 張應力的完整應力傳遞機制。
+          </p>
+        </div>
+
+        <!-- Demo 4 -->
+        <div class="callout callout-demo" id="demo4">
+          <div class="callout-title">實戰練習 Demo 4｜薄型結構（<span class="m"><span class="m-rm">6 × 6 × 0.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>，<span class="m"><span class="m-rm">4 × 4</span><span class="m-tx"> mm</span><sup><span class="m-rm">2</span></sup></span> 電極）連續理論檢核與鎖死診斷</div>
+          <p style="margin-bottom: 10px;">
+            <strong>核心驗證問題</strong>：面對寬厚比 <span class="m"><span class="m-rm">60 : 1</span></span> 的 <span class="m"><span class="m-rm">0.1</span><span class="m-tx"> mm</span></span> 薄膜，Demo 3 所算出的 3D H8 離散解是否發生了薄膜鎖死？我們以第六章推導的三層次無網格連續理論解（全覆蓋解、Lamé 閉式解、大變形軸對稱薄膜精確 ODE 連續解）進行獨立裁判。
+          </p>
+          <div class="table-wrap" style="margin-bottom: 6px;">
+            <table class="academic-table">
+              <thead>
+                <tr>
+                  <th>檢核指標（<span class="m"><span class="m-rm">4 × 4/6 × 6 × 0.1</span><span class="m-tx"> mm</span><sup><span class="m-rm">3</span></sup></span>）</th>
+                  <th class="num">理論一<br/>全覆蓋無框</th>
+                  <th class="num">理論二<br/>Lamé 閉式</th>
+                  <th class="num">理論三<br/>大變形 ODE</th>
+                  <th class="num">3D H8 離散解</th>
+                  <th class="num">離散 vs ODE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Pull-in 臨界失穩電壓 <span class="m">V<sub><span class="m-rm">pi</span></sub></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">1.9186</span><span class="m-tx"> kV</span></span></td>
+                  <td class="num">—</td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">2.1226</span><span class="m-tx"> kV</span></span></strong></td>
+                  <td class="num">—</td>
+                  <td class="num"><span class="tag-key">+10.6% 穩定化</span></td>
+                </tr>
+                <tr>
+                  <td><span class="m"><span class="m-rm">0.5</span><span class="m-tx"> kV</span></span> 活性區壓薄 <span class="m"><span class="m-rm">Δ</span>h</span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−1.075</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.913</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.930</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num">—</td>
+                  <td class="num">抑制 <span class="m"><span class="m-rm">13.53%</span></span></td>
+                </tr>
+                <tr>
+                  <td><span class="m"><span class="m-rm">1.0</span><span class="m-tx"> kV</span></span> 活性區壓薄 <span class="m"><span class="m-rm">Δ</span>h</span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−4.636</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−3.652</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">−3.946</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></strong></td>
+                  <td class="num">均值 <strong><span class="m"><span class="m-rm">−3.952</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></strong><br/>中央 <span class="m"><span class="m-rm">−4.036</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="tag-pass">+0.17%</span><br/>(+2.28%)</td>
+                </tr>
+                <tr>
+                  <td><span class="m"><span class="m-rm">1.4</span><span class="m-tx"> kV</span></span> 活性區壓薄 <span class="m"><span class="m-rm">Δ</span>h</span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−10.264</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−7.159</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><strong><span class="m"><span class="m-rm">−8.468</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></strong></td>
+                  <td class="num">均值 <strong><span class="m"><span class="m-rm">−8.484</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></strong><br/>中央 <span class="m"><span class="m-rm">−8.680</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="tag-pass">+0.19%</span><br/>(+2.50%)</td>
+                </tr>
+                <tr>
+                  <td><span class="m"><span class="m-rm">1.4</span><span class="m-tx"> kV</span></span> 電極邊界外擴 <span class="m">u<sub>r</sub><span class="m-rm">(</span>R<sub>a</sub><span class="m-rm">)</span></span></td>
+                  <td class="num">—</td>
+                  <td class="num"><span class="m"><span class="m-rm">+83.0</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+103.64</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+101.70</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−1.9%</span></span></td>
+                </tr>
+                <tr>
+                  <td><span class="m"><span class="m-rm">1.4</span><span class="m-tx"> kV</span></span> 外框平均壓薄 <span class="m"><span class="m-rm">Δ</span>h<sub><span class="m-rm">rim</span></sub></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">0</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−0.868</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−1.065</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−1.257</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+18.0%</span></span>（邊緣場）</td>
+                </tr>
+                <tr>
+                  <td><span class="m"><span class="m-rm">1.4</span><span class="m-tx"> kV</span></span> 外框環向拉應力峰值</td>
+                  <td class="num"><span class="m"><span class="m-rm">0</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+1876</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+2369</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">+2164</span><span class="m-tx"> Pa</span></span></td>
+                  <td class="num"><span class="m"><span class="m-rm">−8.6%</span></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-bottom: 0; font-size: 0.93rem;">
+            <strong>最終診斷結論</strong>：3D H8 離散解<strong>完全沒有發生薄膜鎖死</strong>，其電極區面積加權壓縮量與無網格大變形 ODE 連續理論解高度吻合，誤差僅 <strong><span class="m"><span class="m-rm">0.17% ∼ 0.19%</span></span></strong>！背後力學原因有二：第一，上下對稱薄膜致動屬於純面內拉伸＋法向壓縮（無彎曲模式），不會激發低階六面體單元的寄生剪切鎖死；第二，離散解外框壓縮略大於 ODE 理論（<span class="m"><span class="m-rm">−1.257</span></span> vs <span class="m"><span class="m-rm">−1.065</span><span class="m-sp1"></span>μ<span class="m-tx">m</span></span>），恰恰是因為 3D 全耦合模型真實解析了寬度 <span class="m">O<span class="m-rm">(0.1</span><span class="m-tx"> mm</span><span class="m-rm">)</span></span> 的邊緣場滲透效應。唯須留意：若未來改做<strong>非對稱單面彎曲致動器</strong>（引入顯著薄膜彎曲），則應改採二階六面體（H20）、非協調模式單元或殼單元以避免彎曲剪切鎖死。
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 第八章：速查與檢核 -->
+      <!-- ================================================================ -->
+      <section id="ch8">
+        <h2>第八章：全章核心公式速查表與工程實作檢核清單</h2>
+        <div class="table-wrap">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th>模組層次</th>
+                <th>核心數學關係</th>
+                <th>工程實作注意事項</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>運動學與電場</strong></td>
+                <td><span class="m"><span class="m-vec">F</span><span class="m-rm"> = </span><span class="m-vec">I</span><span class="m-rm"> + </span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub><span class="m-vec">u</span></span>，<span class="m"><span class="m-vec">E</span><span class="m-rm"> = −</span><span class="m-rm">∇</span><sub><span class="m-rm">0</span></sub>ϕ</span>，<span class="m"><span class="m-vec">e</span><span class="m-rm"> = </span><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup><span class="m-vec">E</span></span></td>
+                <td>每步迭代檢查所有高斯點 <span class="m">J<span class="m-rm"> = </span><span class="m-rm">det</span><span class="m-sp1"></span><span class="m-vec">F</span><span class="m-rm"> &gt; 0</span></span> 防止單元反轉。</td>
+              </tr>
+              <tr>
+                <td><strong>總自由能密度</strong></td>
+                <td><span class="m"><span class="m-rm">Ψ = </span><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm">(</span><span class="m-vec">F</span><span class="m-rm">) − </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span>εJ<span class="m-rm">(</span><span class="m-vec">e</span><span class="m-rm"> · </span><span class="m-vec">e</span><span class="m-rm">)</span></span></td>
+                <td>固定電壓條件下靜電項必帶負號（靜電共能／電焓）。</td>
+              </tr>
+              <tr>
+                <td><strong>總應力與電位移</strong></td>
+                <td><span class="m"><span class="m-vec">P</span><span class="m-rm"> = </span><span class="m-vec">P</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> + </span>J<span class="m-bi">σ</span><sub><span class="m-rm">Max</span></sub><span class="m-vec">F</span><sup><span class="m-rm">−</span>T</sup></span>，<span class="m"><span class="m-vec">D</span><span class="m-rm"> = </span>εJ<span class="m-vec">F</span><sup><span class="m-rm">−1</span></sup><span class="m-vec">e</span></span></td>
+                <td>自由表面 <span class="m"><span class="m-vec">P</span><span class="m-rm"> · </span><span class="m-vec">N</span><span class="m-rm"> = </span><span class="m-vec">0</span></span> 已內含靜電壓縮，切勿重複外加壓力。</td>
+              </tr>
+              <tr>
+                <td><strong>全耦合離散系統</strong></td>
+                <td><span class="m"><span class="m-vec">D</span><sub>s</sub><span class="m-vec">K</span><span class="m-vec">D</span><sub>s</sub><span class="m-sp1"></span><span class="m-rm">Δ</span><span class="m-vec">q̃</span><span class="m-rm"> = −</span><span class="m-vec">D</span><sub>s</sub><span class="m-vec">R</span></span></td>
+                <td>必做對稱縮放克服 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">15</span></sup></span> 條件數懸殊，且採用支援不定矩陣之求解器。</td>
+              </tr>
+              <tr>
+                <td><strong>局部電極速算式</strong></td>
+                <td><span class="m">p<sub>i</sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1−</span>α</span><span class="den"><span class="m-rm">4</span></span></span>εE<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l"><span class="m-rm">0</span></span></span></span>，抑制比 <span class="m"><span class="m-rm">≈ </span><span class="frac frac-t"><span class="num">ν<span class="m-rm">(1−</span>α<span class="m-rm">)</span></span><span class="den"><span class="m-rm">1+2</span>ν</span></span></span></td>
+                <td>小應變快速估計設計邊框寬度；壓縮逾 <span class="m"><span class="m-rm">3%</span></span> 須用大變形 ODE 或 FEM。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>實作與驗證自我檢核清單</h4>
+        <ul>
+          <li>是否已先令 <span class="m"><span class="m-rm">Ψ</span><sub><span class="m-rm">mech</span></sub><span class="m-rm"> = 0</span></span> 通過畸變網格靜電 Patch Test、節點靜電力與共能虛功微商三方比對？</li>
+          <li>是否已在單一畸變 3D H8 單元、任意大變形非均勻場下確認 32×32 一致切線矩陣與中心有限差分吻合至 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−8</span></sup></span> 以上且 <span class="m"><span class="m-vec">K</span><sub>uϕ</sub><span class="m-rm"> = </span><span class="m-vec">K</span><span class="m-ss"><span class="m-ss-u">T</span><span class="m-ss-l">ϕu</span></span></span>？</li>
+          <li>線性化系統是否已施加對稱變數縮放，並於電壓增量步中觀測到 Newton–Raphson 二階收斂（2～4 步直降至 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−11</span></sup></span> 以下）？</li>
+          <li>針對局部覆蓋或薄型幾何，是否已在電極邊界兩側適當加密網格至 <span class="m">O<span class="m-rm">(</span>L<sub>z</sub><span class="m-rm">)</span></span> 尺度，並以連續理論解（如大變形 ODE）完成無鎖死交叉驗證？</li>
+        </ul>
+
+        <div class="summary-footer">
+          本技術教材以獨立完整之學術專論形式編寫，涵蓋介電彈性體致動器從連續介質物理直覺、變分推導、三維有限元素全耦合離散至無網格連續理論檢核之完整理論與實踐體系，供後續高階機電耦合結構分析與致動器設計參考。
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

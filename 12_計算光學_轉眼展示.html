@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單一瞬間繞眼球轉動中心之真實視網膜成像框架：數學推導與實算演練</title>
+
+<style>
+    :root {
+      --bg-page: #f4f6fa;
+      --bg-paper: #ffffff;
+      --bg-sidebar: #edf2f8;
+      --ink-main: #1e293b;
+      --ink-muted: #475569;
+      --ink-heading: #0f2942;
+      --accent-primary: #1d4e89;
+      --accent-secondary: #0f766e;
+      --accent-warm: #b45309;
+      --accent-red: #b91c1c;
+      --accent-purple: #6d28d9;
+      --border-light: #dce3ec;
+      --border-strong: #cbd5e1;
+      --box-analogy-bg: #fffbeb;
+      --box-analogy-border: #d97706;
+      --box-derivation-bg: #f8fafc;
+      --box-derivation-border: #1d4e89;
+      --box-demo-bg: #f0fdfa;
+      --box-demo-border: #0f766e;
+      --box-warn-bg: #fef2f2;
+      --box-warn-border: #dc2626;
+      --shadow-card: 0 6px 24px rgba(15, 41, 66, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+
+    .page-layout {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      max-width: 1450px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* 左側固定目錄欄 */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-light);
+      padding: 28px 20px 42px 20px;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    .sidebar-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-heading);
+      border-bottom: 2px solid var(--accent-primary);
+      padding-bottom: 8px;
+      margin: 0 0 14px 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.855rem;
+    }
+
+    .toc-list li {
+      margin-bottom: 5px;
+    }
+
+    .toc-list a {
+      display: block;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background-color: #dce6f2;
+      color: var(--accent-primary);
+    }
+
+    .toc-chapter {
+      font-weight: 700;
+      color: var(--ink-heading) !important;
+      margin-top: 9px;
+    }
+
+    .toc-sub {
+      padding-left: 18px !important;
+      font-size: 0.815rem;
+    }
+
+    /* 右側正文 */
+    .content-wrapper {
+      padding: 36px 44px 78px 44px;
+    }
+
+    .paper {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      padding: 52px 60px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1040px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .content-wrapper {
+        padding: 20px 14px 48px 14px;
+      }
+      .paper {
+        padding: 28px 22px;
+      }
+    }
+
+    /* 標題區 */
+    .doc-header {
+      border-bottom: 3px double var(--accent-primary);
+      padding-bottom: 26px;
+      margin-bottom: 36px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: #e6f0fc;
+      padding: 4px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 2.02rem;
+      line-height: 1.34;
+      color: var(--ink-heading);
+      font-weight: 800;
+    }
+
+    .doc-subtitle {
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+      margin: 0 0 18px 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    .abstract-box {
+      background-color: #f4f7fb;
+      border-left: 4px solid var(--accent-primary);
+      padding: 18px 22px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.95rem;
+      color: #243447;
+    }
+
+    h2 {
+      margin: 52px 0 18px 0;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--border-light);
+      font-size: 1.48rem;
+      color: var(--ink-heading);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 34px 0 12px 0;
+      font-size: 1.18rem;
+      color: var(--accent-primary);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+    }
+
+    h4 {
+      margin: 22px 0 8px 0;
+      font-size: 1.02rem;
+      color: var(--ink-heading);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 16px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 18px 0;
+      padding-left: 26px;
+    }
+
+    li {
+      margin-bottom: 7px;
+      text-align: justify;
+    }
+
+    /* 教科書功能盒 */
+    .callout {
+      margin: 24px 0;
+      padding: 18px 22px;
+      border-radius: 0 8px 8px 0;
+      border-left: 5px solid;
+    }
+
+    .callout-title {
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 0 0 10px 0;
+    }
+
+    .callout-analogy {
+      background-color: var(--box-analogy-bg);
+      border-left-color: var(--box-analogy-border);
+    }
+
+    .callout-analogy .callout-title {
+      color: var(--accent-warm);
+    }
+
+    .callout-derivation {
+      background-color: var(--box-derivation-bg);
+      border-left-color: var(--box-derivation-border);
+      border-top: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .callout-derivation .callout-title {
+      color: var(--accent-primary);
+    }
+
+    .callout-demo {
+      background-color: var(--box-demo-bg);
+      border-left-color: var(--box-demo-border);
+      border-top: 1px solid #ccfbf1;
+      border-right: 1px solid #ccfbf1;
+      border-bottom: 1px solid #ccfbf1;
+    }
+
+    .callout-demo .callout-title {
+      color: var(--accent-secondary);
+    }
+
+    .callout-warn {
+      background-color: var(--box-warn-bg);
+      border-left-color: var(--box-warn-border);
+    }
+
+    .callout-warn .callout-title {
+      color: var(--accent-red);
+    }
+
+    /* 公式區 */
+    .key-equation {
+      background-color: #eef4fc;
+      border: 1px solid #bfd5ef;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+
+    .math-block {
+      overflow-x: auto;
+      padding: 6px 2px;
+      margin: 10px 0;
+    }
+
+    /* 符號翻譯格 */
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 0.89rem;
+    }
+
+    .symbol-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 10px 12px;
+      line-height: 1.55;
+    }
+
+    .symbol-item strong {
+      color: var(--accent-primary);
+    }
+
+    /* 表格樣式 */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 22px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    thead th {
+      background-color: #163a63;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      border: 1px solid #163a63;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border: 1px solid var(--border-light);
+      vertical-align: top;
+      line-height: 1.65;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tag-pass {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    /* 圖表容器 */
+    .figure-card {
+      margin: 28px 0;
+      padding: 20px 18px 16px 18px;
+      background-color: #fbfcfe;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .figure-card svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      margin-top: 12px;
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      text-align: left;
+      line-height: 1.65;
+    }
+
+    .figure-caption strong {
+      color: var(--ink-heading);
+    }
+
+    .footnote {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-strong);
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+  </style>
+<style>
+  /* 數學排版系統（純離線高精度印刷級數學式） */
+  .m {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .m-rm {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-style: normal;
+  }
+
+  .m-vec {
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  .eq-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-formula);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+
+  .eq-content {
+    margin: 0 auto;
+    font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.14rem;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .eq-num {
+    font-family: "STIX Two Math", "Times New Roman", serif;
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    margin-left: 16px;
+    flex-shrink: 0;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.25;
+  }
+
+  .frac > .num {
+    border-bottom: 1.3px solid #0f172a;
+    padding: 0 5px 2px;
+    text-align: center;
+  }
+
+  .frac > .den {
+    padding: 2px 5px 0;
+    text-align: center;
+  }
+
+  .mat-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+
+  .mat-bracket-l {
+    border-left: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-right: 3px;
+  }
+
+  .mat-bracket-r {
+    border-right: 2px solid #0f172a;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    width: 7px;
+    margin-left: 3px;
+  }
+
+  .mat-grid {
+    display: inline-grid;
+    gap: 4px 14px;
+    padding: 4px 6px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .mat-grid.cols-1 { grid-template-columns: auto; }
+  .mat-grid.cols-3 { grid-template-columns: repeat(3, auto); }
+
+
+  /* 數學排版擴充元件（延伸 01／05 純離線數學排版系統，無需網路與腳本） */
+  .eq-content.m-display { display: block; text-align: center; margin: 2px 0; }
+  .m sub, .m sup { line-height: 0; }
+  .m-bi { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif; font-weight: 700; font-style: italic; }
+  .m-tx { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-style: normal; }
+  .m-txb { font-weight: 700; }
+  .m-txi { font-style: italic; }
+  .m-sf { font-family: Arial, Helvetica, sans-serif; font-style: normal; }
+  .m-tt { font-family: Consolas, "Courier New", monospace; font-style: normal; }
+  .m-op-name { font-style: normal; }
+  .m-sp1 { display: inline-block; width: 0.17em; }
+  .m-sp2 { display: inline-block; width: 0.22em; }
+  .m-sp3 { display: inline-block; width: 0.28em; }
+  .m-sp4 { display: inline-block; width: 1em; }
+  .m-sp5 { display: inline-block; width: 2em; }
+  .m-spn { display: inline-block; margin-left: -0.17em; }
+  .frac.frac-t { font-size: 0.84em; margin: 0 2px; }
+  .frac.m-binom > .num { border-bottom: none; }
+  .m-ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.72em; line-height: 1.05; margin-left: 0.06em; text-align: left; }
+  .m-ss-u, .m-ss-l { display: block; }
+  .m-bigop { font-size: 1.55em; line-height: 1; vertical-align: -0.18em; font-style: normal; }
+  .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.12em; line-height: 1.1; }
+  .m-lim-u, .m-lim-l { font-size: 0.72em; white-space: nowrap; }
+  .m-lim-s > .m-bigop { vertical-align: 0; }
+  .m-sqrt { display: inline-flex; align-items: stretch; line-height: 1.2; }
+  .m-sqrt.m-sqrt-t { vertical-align: middle; }
+  .m-sqrt-s { display: flex; align-items: flex-end; font-style: normal; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+  .m-sqrt-sv { display: block; width: 0.62em; flex: none; position: relative; }
+  .m-sqrt-g { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .m-sqrt-t > .m-sqrt-b { margin-top: 0; padding-top: 0.12em; }
+  .m-sqrt-b { border-top: 1.2px solid currentColor; padding: 0.06em 0.12em 0 0.04em; margin-top: 0.08em; }
+  .m-sqrt-i { font-size: 0.62em; align-self: flex-start; margin-right: -0.35em; padding-top: 0.15em; }
+  .m-fence { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 0.06em; }
+  .m-fb { display: block; }
+  .m-d { flex: none; }
+  .m-dp-l { width: 0.3em; border-left: 1.4px solid currentColor; border-radius: 100% 0 0 100% / 50% 0 0 50%; margin: 0.04em 0.04em 0.04em 0.06em; }
+  .m-dp-r { width: 0.3em; border-right: 1.4px solid currentColor; border-radius: 0 100% 100% 0 / 0 50% 50% 0; margin: 0.04em 0.06em 0.04em 0.04em; }
+  .m-db-l { width: 0.22em; border: 1.4px solid currentColor; border-right: none; margin: 0.04em 0.06em 0.04em 0.08em; }
+  .m-db-r { width: 0.22em; border: 1.4px solid currentColor; border-left: none; margin: 0.04em 0.08em 0.04em 0.06em; }
+  .m-dv { border-left: 1.3px solid currentColor; margin: 0.04em 0.12em; }
+  .m-dvv { border-left: 3.5px double currentColor; margin: 0.04em 0.12em; }
+  .m-dn { width: 0; }
+  .m-dg { display: inline-block; align-self: center; font-style: normal; line-height: 1; margin: 0 0.06em; }
+  .m-big1, .m-big2, .m-big3, .m-big4 { line-height: 1; vertical-align: -0.12em; font-style: normal; }
+  .m-big1 { font-size: 1.25em; }
+  .m-big2 { font-size: 1.6em; }
+  .m-big3 { font-size: 2em; }
+  .m-big4 { font-size: 2.4em; }
+  .m-ub { display: inline-flex; flex-direction: column; align-items: center; margin: 0 0.06em; }
+  .m-ub-b { display: block; }
+  .m-ub-br { align-self: stretch; height: 0.38em; border: 1.2px solid currentColor; border-top: none; border-radius: 0 0 0.5em 0.5em; margin: 0.04em 0.12em 0; }
+  .m-ub-l { display: block; font-size: 0.72em; line-height: 1.25; margin-top: 0.12em; white-space: nowrap; }
+  .m-ob { display: inline-block; text-align: center; margin: 0 0.06em; }
+  .m-ob-l { display: block; font-size: 0.72em; line-height: 1.25; }
+  .m-ob-br { display: block; height: 0.38em; border: 1.2px solid currentColor; border-bottom: none; border-radius: 0.5em 0.5em 0 0; margin: 0 0.12em 0.04em; }
+  .m-ob-b { display: block; }
+  .m-ovs { display: inline-block; text-align: center; }
+  .m-ovs-a { display: block; font-size: 0.7em; line-height: 1.15; white-space: nowrap; }
+  .m-ovs-b { display: block; }
+  .m-uns { display: inline-flex; flex-direction: column; align-items: center; }
+  .m-uns-a { display: block; font-size: 0.7em; line-height: 1.15; }
+  .m-xa { display: inline-block; text-align: center; margin: 0 0.2em; }
+  .m-xa-o { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; white-space: nowrap; }
+  .m-xa-l { display: block; line-height: 0.9; }
+  .m-xa-u { display: block; font-size: 0.72em; line-height: 1.2; padding: 0 0.5em; }
+  .m-xa-line { display: inline-block; position: relative; width: 100%; min-width: 1.8em; height: 0; border-top: 1.2px solid currentColor; vertical-align: 0.3em; }
+  .m-xa-r::after { content: ""; position: absolute; right: 0; top: -0.3em; width: 0.4em; height: 0.4em; border-top: 1.2px solid currentColor; border-right: 1.2px solid currentColor; transform: rotate(45deg); transform-origin: 100% 0; }
+  .m-acc { display: inline-block; text-align: center; line-height: 1; }
+  .m-acc-a { display: block; font-size: 0.8em; line-height: 0.55; font-style: normal; }
+  .m-acc-b { display: block; }
+  .m-ovl { border-top: 1px solid currentColor; padding-top: 0.04em; }
+  .m-align { display: inline-grid; row-gap: 0.4em; align-items: center; vertical-align: middle; text-align: left; }
+  .m-c1 { grid-template-columns: auto; }
+  .m-c2 { grid-template-columns: repeat(2, auto); }
+  .m-c3 { grid-template-columns: repeat(3, auto); }
+  .m-c4 { grid-template-columns: repeat(4, auto); }
+  .m-c5 { grid-template-columns: repeat(5, auto); }
+  .m-c6 { grid-template-columns: repeat(6, auto); }
+  .m-c7 { grid-template-columns: repeat(7, auto); }
+  .m-c8 { grid-template-columns: repeat(8, auto); }
+  .m-c9 { grid-template-columns: repeat(9, auto); }
+  .m-c10 { grid-template-columns: repeat(10, auto); }
+  .m-c11 { grid-template-columns: repeat(11, auto); }
+  .m-c12 { grid-template-columns: repeat(12, auto); }
+  .mat-grid.cols-7 { grid-template-columns: repeat(7, auto); }
+  .mat-grid.cols-8 { grid-template-columns: repeat(8, auto); }
+  .mat-grid.cols-9 { grid-template-columns: repeat(9, auto); }
+  .mat-grid.cols-10 { grid-template-columns: repeat(10, auto); }
+  .m-ar { text-align: right; }
+  .m-al { text-align: left; }
+  .m-ac { text-align: center; }
+  .m-cases { display: inline-flex; align-items: center; vertical-align: middle; }
+  .m-dg-c { font-size: 1.15em; margin-right: 0.15em; }
+  .m-cases-g { display: inline-grid; grid-template-columns: auto auto; column-gap: 1.1em; row-gap: 0.3em; align-items: center; text-align: left; }
+  .m-rows { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+  .m-row { display: block; margin: 0.15em 0; }
+  .mat-grid.cols-2 { grid-template-columns: repeat(2, auto); }
+  .mat-grid.cols-4 { grid-template-columns: repeat(4, auto); }
+  .mat-grid.cols-5 { grid-template-columns: repeat(5, auto); }
+  .mat-grid.cols-6 { grid-template-columns: repeat(6, auto); }
+</style>
+</head>
+<body>
+  <div class="page-layout">
+    <!-- 左側導覽目錄 -->
+    <aside class="sidebar">
+      <div class="sidebar-title">數學推導目錄</div>
+      <ul class="toc-list">
+        <li><a class="toc-chapter" href="#sec-0">導讀　為何需要「單一瞬間」模型？</a></li>
+        <li><a class="toc-sub" href="#sec-0-1">窗邊拍照比喻：拼貼圖 vs. 真實瞬間</a></li>
+        <li><a class="toc-sub" href="#sec-0-2">單一瞬間轉眼計算框架六步管線</a></li>
+
+        <li><a class="toc-chapter" href="#sec-1">第一章　Listing 無扭轉旋轉數學</a></li>
+        <li><a class="toc-sub" href="#sec-1-1">為何歐拉角會讓眼球產生假自轉？</a></li>
+        <li><a class="toc-sub" href="#sec-1-2">特定問題：消滅 0/0 奇異點之閉式推導</a></li>
+        <li><a class="toc-sub" href="#sec-1-3">三大正交恆等式之手算檢驗</a></li>
+
+        <li><a class="toc-chapter" href="#sec-2">第二章　單一固定瞳孔與球面遠點殼</a></li>
+        <li><a class="toc-sub" href="#sec-2-1">像素中心取樣：為何 3:2 畫面零拉伸？</a></li>
+        <li><a class="toc-sub" href="#sec-2-2">斜視角聚焦推導與虹膜餘弦縮短</a></li>
+        <li><a class="toc-sub" href="#sec-2-3">轉眼後景物平移之解析投影預測式</a></li>
+
+        <li><a class="toc-chapter" href="#sec-3">第三章　三區分流、柔焦鏡框與邊緣跳躍</a></li>
+        <li><a class="toc-sub" href="#sec-3-1">眼前舉指比喻：為何鏡框自然柔焦？</a></li>
+        <li><a class="toc-sub" href="#sec-3-2">鏡框平面三區幾何分流與加速效應</a></li>
+        <li><a class="toc-sub" href="#sec-3-3">邊緣斷層跳躍（Edge Jump）與環形盲區</a></li>
+
+        <li><a class="toc-chapter" href="#sec-4">第四章　多面色散與夜間鬼影輻射積分</a></li>
+        <li><a class="toc-sub" href="#sec-4-1">單一像素之線性物理積分方程</a></li>
+        <li><a class="toc-sub" href="#sec-4-2">為何鬼影在白天隱形、夜晚刺眼？</a></li>
+
+        <li><a class="toc-chapter" href="#sec-5">第五章　實戰練習 Demo 與 9 項驗收解析</a></li>
+        <li><a class="toc-sub" href="#sec-5-1">Demo 1：轉眼平移精度與固定瞳孔驗算</a></li>
+        <li><a class="toc-sub" href="#sec-5-2">Demo 2：右上局部鼓包 vs. 左下清晰對比</a></li>
+        <li><a class="toc-sub" href="#sec-5-3">Demo 3：大幅右轉之鏡框柔焦與邊緣跳躍</a></li>
+        <li><a class="toc-sub" href="#sec-5-4">Demo 4：4 面雙片組轉眼暗箱鬼影實測</a></li>
+
+        <li><a class="toc-chapter" href="#sec-6">第六章　向雙眼視覺與複視模型之無縫延伸</a></li>
+      </ul>
+    </aside>
+
+    <!-- 右側正文 -->
+    <main class="content-wrapper">
+      <article class="paper">
+        <header class="doc-header">
+          <div class="doc-badge">計算光學教科書式數學專論</div>
+          <h1>單一瞬間繞眼球轉動中心之真實視網膜成像框架：數學推導與實算演練</h1>
+          <p class="doc-subtitle">從物理比喻出發，逐步推導 Listing 無扭轉旋轉、單一固定傾斜瞳孔、球面遠點殼、三區鏡框分流與邊緣斷層跳躍之完整數學模型</p>
+          <div class="abstract-box">
+            <strong>摘要：</strong>欲在電腦中忠實重現「配戴眼鏡並轉動眼球觀看世界」的真實視覺經驗，僅將各凝視角之中心清晰度拼貼成靜止全景圖並不足夠。真實人眼在任何<strong>單一瞬間</strong>僅具備一個固定的眼球轉動姿態與一個固定的三維入瞳位置；當眼球轉向目標時，背景景物在視網膜畫面中的位置必須真實平移，鏡片與景物之間會產生三維視差，且視線掃過鏡框外緣時更會出現近距柔焦鏡框、鏡外未矯正之裸眼模糊世界以及跨鏡框的<strong>邊緣斷層跳躍（Edge Jump）</strong>。本專論採教科書式寫法，以生活化比喻引導出每一組核心方程式所欲解決的具體數學難題，完整展開每一步代數推導，並以五組單一瞬間轉眼實算演練（Demo）與九項獨立數值驗收結果，系統性驗證此計算框架之物理嚴密性。
+          </div>
+        </header>
+
+        <!-- ==================== 導讀 ==================== -->
+        <section id="sec-0">
+          <h2>導讀　為何需要「單一瞬間」視網膜成像框架？</h2>
+
+          <h3 id="sec-0-1">窗邊拍照比喻：全景拼貼圖與單一瞬間真實視野的根本差異</h3>
+          <div class="callout callout-analogy">
+            <div class="callout-title">具象化前言：兩種截然不同的看窗戶方式</div>
+            <p style="margin-bottom:0;">
+              想像你站在一扇鑲著黑框、玻璃略微變形的窗戶後面觀看遠處的街道。想把「透過窗戶看街景的效果」記錄成一張圖，有兩種完全不同的做法：
+              <br /><br />
+              <strong>第一種做法（逐點掃視拼貼）：</strong>你拿著一支極細的望遠鏡，對準街上每一個點時都移動身體讓眼睛正對那個位置，只取正中央那一小點，最後把成千上萬個小點硬貼成一張不動的全景圖。這種圖很適合用來檢驗「窗戶上哪一塊玻璃品質不好」，但它<strong>不是人類在任何一個瞬間真正看到的畫面</strong>——因為背景街景不會跟著你轉頭或轉眼而移動，你也不會感覺到窗框逼近你的餘光。
+              <br /><br />
+              <strong>第二種做法（單一瞬間真實視野）：</strong>你的頭部固定不動，但眼球裝在窗戶後方 <span class="m"><span class="m-rm">26.5</span><span class="m-tx"> mm</span></span> 處的球型雲台（轉動中心 COR）上。在某一個瞬間，你決定把眼球轉向右上方 <span class="m"><span class="m-rm">+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>：這一瞬間，你的<strong>整顆眼球只轉動一次</strong>、你的<strong>瞳孔只停留在一個固定的三維座標點</strong>；原本位於街景右上方的招牌立刻移到你視線正中央，原本在中央的建築退到你左下方，而右上方那條黑黑的窗框與窗框外頭未經鏡片矯正的模糊街景，則自然切進了你的周邊餘光！
+            </p>
+          </div>
+          <p>
+            本專論所詳解的，正是這第二種<strong>「單一瞬間固定轉眼姿態視網膜相機（Single-Instant Rotated-Eye Retinal Camera）」</strong>的完整數學與演算法框架。
+          </p>
+
+          <h3 id="sec-0-2">單一瞬間轉眼計算框架之六步數學管線</h3>
+          <p>
+            整個框架由六個環環相扣、彼此解耦的數學模組組成，每一模組都對應一個明確的幾何或物理法則：
+          </p>
+
+          <!-- 圖 1：六步計算管線總覽 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="單一瞬間轉眼視網膜成像之六步數學管線圖">
+              <defs>
+                <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="864" height="234" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 上排三步 -->
+              <rect x="26" y="28" width="246" height="82" rx="8" fill="#eef4fc" stroke="#1d4e89" stroke-width="1.6"/>
+              <text x="40" y="51" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942">步驟 1｜Listing 無扭轉旋轉</text>
+              <text x="40" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#334155">由單一轉角 (θₓ₀, θᵧ₀) 決定唯一</text>
+              <text x="40" y="90" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#1d4e89">p_pupil₀ 與正交基底 (û₀, v̂₀, ĝ₀)</text>
+
+              <line x1="272" y1="69" x2="310" y2="69" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+              <rect x="316" y="28" width="246" height="82" rx="8" fill="#eef4fc" stroke="#1d4e89" stroke-width="1.6"/>
+              <text x="330" y="51" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942">步驟 2｜視網膜像素網格投影</text>
+              <text x="330" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#334155">以像素中心等角步距產生各視角</text>
+              <text x="330" y="90" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#1d4e89">主光線 ĉ(αₓ, αᵧ) = norm(tₓû₀+tᵧv̂₀+ĝ₀)</text>
+
+              <line x1="562" y1="69" x2="600" y2="69" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+              <rect x="606" y="28" width="248" height="82" rx="8" fill="#eef4fc" stroke="#1d4e89" stroke-width="1.6"/>
+              <text x="620" y="51" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942">步驟 3｜球面遠點殼聚散光束</text>
+              <text x="620" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#334155">由同一傾斜瞳孔盤取樣 M 個點</text>
+              <text x="620" y="90" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#1d4e89">D₀ = norm(ĉ + (L_eye/1000) r_p)</text>
+
+              <!-- 折返箭頭 3 -> 4 -->
+              <path d="M 730 110 L 730 128 L 149 128 L 149 144" fill="none" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+              <!-- 下排三步 -->
+              <rect x="26" y="148" width="246" height="78" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+              <text x="40" y="170" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">步驟 4｜鏡框平面三區分流</text>
+              <text x="40" y="191" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#78350f">① 鏡內候選　② 鏡框遮蔽</text>
+              <text x="40" y="209" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#78350f">③ 鏡外空氣旁通（免牛頓求交）</text>
+
+              <line x1="272" y1="187" x2="310" y2="187" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+              <rect x="316" y="148" width="246" height="78" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="330" y="170" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">步驟 5｜多面複雜曲面光追</text>
+              <text x="330" y="191" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#134e4a">球面解析／自由曲面阻尼牛頓法</text>
+              <text x="330" y="209" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#134e4a">RGB 色散 + Fresnel 主像與鬼影</text>
+
+              <line x1="562" y1="187" x2="600" y2="187" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+              <rect x="606" y="148" width="248" height="78" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+              <text x="620" y="170" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#5b21b6">步驟 6｜線性積分與顯示分離</text>
+              <text x="620" y="191" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#4c1d95">主像＋鬼影＋柔焦鏡框＋裸眼背景</text>
+              <text x="620" y="209" font-family="Microsoft JhengHei, sans-serif" font-size="11" fill="#4c1d95">純物理線性亮度獨立輸出後再映射</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 1：單一瞬間固定轉眼視網膜成像框架之六步計算管線。</strong>步驟 1 至 3 嚴格定義單一瞬間的眼球與瞳孔光束幾何；步驟 4 實現鏡框邊緣與鏡外世界之物理分流；步驟 5 至 6 串接多面複雜曲面光追核心與純物理影像積分。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第一章 ==================== -->
+        <section id="sec-1">
+          <h2>第一章　眼球的無扭轉轉動數學：Listing 定律與無奇異點閉式推導</h2>
+
+          <h3 id="sec-1-1">為何傳統歐拉角會讓眼球產生不自然的假自轉？</h3>
+          <div class="callout callout-analogy">
+            <div class="callout-title">具象化比喻：把一顆寫著「正」字的籃球轉向右上角</div>
+            <p style="margin-bottom:0;">
+              想像一顆表面寫著端正「正」字的籃球，正對著前方牆壁。現在你想把「正」字轉去面向牆壁的右上方。如果你先讓籃球繞垂直軸向右轉 <span class="m"><span class="m-rm">2</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>，再繞水平軸向上抬 <span class="m"><span class="m-rm">2</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>（也就是一般常見的順序歐拉角），仔細看這個「正」字——你會發現它<strong>整個歪斜扭轉了好幾度</strong>！
+              <br /><br />
+              但在真實人體生理學中，當你把眼睛從正前方轉去看右上角時，眼球的六條眼外肌並不會讓世界跟著歪斜旋轉；相反地，人眼嚴格遵守德國物理學家 Listing 於 1845 年發現的<strong>Listing 定律（Listing's Law）</strong>：眼球永遠沿著「從正前方到目標方向的最短球面大圓路徑」，繞一條位於垂直面（Listing 平面）內的單一轉軸一次轉到位，<strong>絕不產生多餘的視軸自轉（Zero Ocular Torsion）</strong>。
+            </p>
+          </div>
+          <p>
+            在光學引擎中，遵守 Listing 定律有兩大好處：第一，轉眼看右上或左下時，畫面的水平地平線與垂直線不會出現虛假的「歪頭旋轉」；第二，入瞳圓盤的局部正交座標軸 <span class="m"><span class="m-rm">(</span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 在整個視場上處處平滑對稱，沒有任何角度突變。
+          </p>
+
+          <h3 id="sec-1-2">特定問題：如何消滅 Rodrigues 旋轉公式在 <span class="m"><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 正視時的 <span class="m"><span class="m-rm">0/0</span></span> 奇異點？</h3>
+          <p>
+            要把單位向量 <span class="m"><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (0, 0, −1)</span></span> 沿最短路徑旋轉至目標凝視單位向量 <span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = (</span>g<sub>x</sub><span class="m-rm">, </span>g<sub>y</sub><span class="m-rm">, </span>g<sub>z</sub><span class="m-rm">)</span></span>，標準三維幾何會搬出 <strong>Rodrigues 旋轉公式</strong>：先算旋轉軸 <span class="m"><span class="m-vec">â</span><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm">×</span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span><span class="den"><span class="m-rm">‖</span><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm">×</span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm">‖</span></span></span></span>，再把初始水平軸 <span class="m"><span class="m-vec">u</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (1, 0, 0)</span></span> 與初始垂直軸 <span class="m"><span class="m-vec">v</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (0, 1, 0)</span></span> 繞 <span class="m"><span class="m-vec">â</span></span> 旋轉角度 <span class="m">α</span>。
+          </p>
+          <p>
+            然而，這套標準寫法隱藏一個惱人的數值陷阱：<strong>當眼球正好直視前方（<span class="m">θ<sub>x<span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, </span>θ<sub>y<span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span>）時，<span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub></span>，外積 <span class="m"><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> × </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span> 變成零向量 <span class="m"><span class="m-rm">(0, 0, 0)</span></span>，旋轉軸 <span class="m"><span class="m-vec">â</span></span> 瞬間出現 <span class="m"><span class="m-rm">0/0</span></span> 未定義！</strong>如果寫成 <code>if / else</code> 特例分支，在極小角度（如 <span class="m"><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">−8</span></sup></span> 度）附近仍容易出現浮點數抖動。下面我們一步步用中學平方差公式，將這個奇異點在代數上徹底消滅：
+          </p>
+
+          <div class="callout callout-derivation">
+            <div class="callout-title">分步推導：永不除以零之 Listing 閉式正交基底公式</div>
+            <p><strong>第一步｜由水平／垂直轉眼角 <span class="m"><span class="m-rm">(</span>θ<sub>x<span class="m-rm">0</span></sub><span class="m-rm">, </span>θ<sub>y<span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 建立單位凝視方向 <span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span>：</strong></p>
+            <p>
+              約定右手世界座標系中，物側位於 <span class="m"><span class="m-rm">−</span>z</span> 方向、右方為 <span class="m"><span class="m-rm">+</span>x</span>、上方為 <span class="m"><span class="m-rm">+</span>y</span>。則眼球指向水平轉角 <span class="m">θ<sub>x<span class="m-rm">0</span></sub></span>、垂直轉角 <span class="m">θ<sub>y<span class="m-rm">0</span></sub></span> 之單位凝視向量為：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm m-big1">(</span><span class="m-rm">tan</span><span class="m-sp1"></span>θ<sub>x<span class="m-rm">0</span></sub><span class="m-rm">,</span><span class="m-sp3"></span><span class="m-rm">tan</span><span class="m-sp1"></span>θ<sub>y<span class="m-rm">0</span></sub><span class="m-rm">,</span><span class="m-sp3"></span><span class="m-rm">−1</span><span class="m-rm m-big1">)</span></span><span class="den"><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b"><span class="m-rm">tan</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>θ<sub>x<span class="m-rm">0</span></sub><span class="m-rm"> + </span><span class="m-rm">tan</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>θ<sub>y<span class="m-rm">0</span></sub><span class="m-rm"> + 1</span></span></span></span></span><span class="m-rm"> ≡ (</span>g<sub>x</sub><span class="m-rm">,</span><span class="m-sp3"></span>g<sub>y</sub><span class="m-rm">,</span><span class="m-sp3"></span>g<sub>z</sub><span class="m-rm">),</span><span class="m-sp5"></span><span class="m-tx">恆滿足 </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span><span class="m-rm"> + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z</span></span><span class="m-rm"> = 1</span><span class="m-tx"> 且 </span>g<sub>z</sub><span class="m-rm"> &lt; 0</span></span></span>
+            </div>
+
+            <p><strong>第二步｜寫出初始方向 <span class="m"><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (0, 0, −1)</span></span> 轉向 <span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span> 之未正規化轉軸 <span class="m"><span class="m-vec">w</span></span> 與旋轉角 <span class="m">α</span>：</strong></p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-rm">cos</span><span class="m-sp1"></span>α<span class="m-rm"> = </span><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> · </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = −</span>g<sub>z</sub><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">w</span><span class="m-rm"> = </span><span class="m-vec">g</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> × </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="mat-wrap"><span class="m-d m-dv"></span><span class="mat-grid cols-3"><span><span class="m-vec">î</span></span><span><span class="m-vec">ĵ</span></span><span><span class="m-vec">k̂</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">0</span></span><span><span class="m-rm">−1</span></span><span>g<sub>x</sub></span><span>g<sub>y</sub></span><span>g<sub>z</sub></span></span><span class="m-d m-dv"></span></span><span class="m-rm"> = (</span>g<sub>y</sub><span class="m-rm">,</span><span class="m-sp3"></span><span class="m-rm">−</span>g<sub>x</sub><span class="m-rm">,</span><span class="m-sp3"></span><span class="m-rm">0)</span></span></span>
+            </div>
+            <p>
+              注意到 <span class="m"><span class="m-rm">‖</span><span class="m-vec">w</span><span class="m-rm">‖ = </span><span class="m-sqrt m-sqrt-t"><span class="m-sqrt-sv"><svg class="m-sqrt-g" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 66 L3.2 60 L6.6 99 L11.6 0.6" fill="none" stroke="currentColor" stroke-width="1.15" vector-effect="non-scaling-stroke"/></svg></span><span class="m-sqrt-b">g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span></span></span><span class="m-rm"> = </span><span class="m-rm">sin</span><span class="m-sp1"></span>α</span>，因此單位旋轉軸即為 <span class="m"><span class="m-vec">â</span><span class="m-rm"> = </span><span class="m-vec">w</span><span class="m-rm">/</span><span class="m-sp1"></span><span class="m-rm">sin</span><span class="m-sp1"></span>α</span>。
+            </p>
+
+            <p><strong>第三步｜代入 Rodrigues 公式並消滅 <span class="m"><span class="m-rm">sin</span><span class="m-sp1"></span>α</span> 分母：</strong></p>
+            <p>
+              對任意初始向量 <span class="m"><span class="m-vec">q</span></span>，繞 <span class="m"><span class="m-vec">â</span></span> 旋轉角 <span class="m">α</span> 之公式為：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-vec">q</span><span class="m-rm">′</span><span class="m-rm"> = </span><span class="m-vec">q</span><span class="m-sp1"></span><span class="m-rm">cos</span><span class="m-sp1"></span>α<span class="m-rm"> + (</span><span class="m-vec">â</span><span class="m-rm"> × </span><span class="m-vec">q</span><span class="m-rm">)</span><span class="m-sp1"></span><span class="m-rm">sin</span><span class="m-sp1"></span>α<span class="m-rm"> + </span><span class="m-vec">â</span><span class="m-rm">(</span><span class="m-vec">â</span><span class="m-rm"> · </span><span class="m-vec">q</span><span class="m-rm">)(1 − </span><span class="m-rm">cos</span><span class="m-sp1"></span>α<span class="m-rm">)</span></span></span>
+            </div>
+            <p>
+              將 <span class="m"><span class="m-vec">â</span><span class="m-rm"> = </span><span class="m-vec">w</span><span class="m-rm">/</span><span class="m-sp1"></span><span class="m-rm">sin</span><span class="m-sp1"></span>α</span> 代入上式：第二項的 <span class="m"><span class="m-rm">sin</span><span class="m-sp1"></span>α</span> 直接約掉成為 <span class="m"><span class="m-vec">w</span><span class="m-rm"> × </span><span class="m-vec">q</span></span>；而第三項的係數則化為關鍵的平方差約分：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="frac"><span class="num"><span class="m-rm">1 − </span><span class="m-rm">cos</span><span class="m-sp1"></span>α</span><span class="den"><span class="m-rm">sin</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>α</span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1 − </span><span class="m-rm">cos</span><span class="m-sp1"></span>α</span><span class="den"><span class="m-rm">1 − </span><span class="m-rm">cos</span><sup><span class="m-rm">2</span></sup><span class="m-sp1"></span>α</span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1 − </span><span class="m-rm">cos</span><span class="m-sp1"></span>α</span><span class="den"><span class="m-rm">(1 − </span><span class="m-rm">cos</span><span class="m-sp1"></span>α<span class="m-rm">)(1 + </span><span class="m-rm">cos</span><span class="m-sp1"></span>α<span class="m-rm">)</span></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">1 + </span><span class="m-rm">cos</span><span class="m-sp1"></span>α</span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">1 − </span>g<sub>z</sub></span></span><span class="m-rm"> ≡ </span>k</span></span>
+            </div>
+            <p>
+              請留意這個神奇的結果！原本危險的 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">1−</span><span class="m-rm">cos</span>α</span><span class="den"><span class="m-rm">sin</span><sup><span class="m-rm">2</span></sup>α</span></span></span> 變成了 <span class="m">k<span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">1−</span>g<sub>z</sub></span></span></span>。因為人眼向前看時 <span class="m">g<sub>z</sub></span> 恆介於 <span class="m"><span class="m-rm">−1</span></span> 與 <span class="m"><span class="m-rm">0</span></span> 之間，分母 <span class="m"><span class="m-rm">1 − </span>g<sub>z</sub></span> 恆介於 <span class="m"><span class="m-rm">1</span></span> 與 <span class="m"><span class="m-rm">2</span></span> 之間，<strong>永遠不可能為零</strong>！於是 Rodrigues 公式化簡為完全不含三角函數與開根號的純多項式：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-vec">q</span><span class="m-rm">′</span><span class="m-rm"> = (−</span>g<sub>z</sub><span class="m-rm">)</span><span class="m-sp1"></span><span class="m-vec">q</span><span class="m-rm"> + (</span><span class="m-vec">w</span><span class="m-rm"> × </span><span class="m-vec">q</span><span class="m-rm">) + </span>k<span class="m-sp1"></span><span class="m-rm">(</span><span class="m-vec">w</span><span class="m-rm"> · </span><span class="m-vec">q</span><span class="m-rm">)</span><span class="m-sp1"></span><span class="m-vec">w</span></span></span>
+            </div>
+
+            <p><strong>第四步｜分別代入 <span class="m"><span class="m-vec">u</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (1, 0, 0)</span></span> 與 <span class="m"><span class="m-vec">v</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (0, 1, 0)</span></span> 展開每一個分量：</strong></p>
+            <p>
+              先算 <span class="m"><span class="m-vec">u</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (1, 0, 0)</span></span>：此時 <span class="m"><span class="m-vec">w</span><span class="m-rm"> · </span><span class="m-vec">u</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = </span>g<sub>y</sub></span>，且 <span class="m"><span class="m-vec">w</span><span class="m-rm"> × </span><span class="m-vec">u</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (0, 0, </span>g<sub>x</sub><span class="m-rm">)</span></span>。故：
+            </p>
+            <div class="math-block">
+              <span class="eq-content m-display"><span class="m"><span class="m-align m-c2"><span class="m-ar">u<sub>x</sub></span><span class="m-al"><span class="m-rm"> = −</span>g<sub>z</sub><span class="m-rm"> + </span>k<span class="m-sp1"></span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span><span class="m-rm"> = −</span>g<sub>z</sub><span class="m-rm"> + </span><span class="frac"><span class="num">g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span></span><span class="den"><span class="m-rm">1 − </span>g<sub>z</sub></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">−</span>g<sub>z</sub><span class="m-rm">(1 − </span>g<sub>z</sub><span class="m-rm">) + (1 − </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z</span></span><span class="m-rm"> − </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm">)</span></span><span class="den"><span class="m-rm">1 − </span>g<sub>z</sub></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">(1 − </span>g<sub>z</sub><span class="m-rm">) − </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span></span><span class="den"><span class="m-rm">1 − </span>g<sub>z</sub></span></span><span class="m-rm"> = 1 − </span>k<span class="m-sp1"></span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span></span><span class="m-ar">u<sub>y</sub></span><span class="m-al"><span class="m-rm"> = 0 + </span>k<span class="m-sp1"></span>g<sub>y</sub><span class="m-rm">(−</span>g<sub>x</sub><span class="m-rm">) = −</span>k<span class="m-sp1"></span>g<sub>x</sub>g<sub>y</sub></span><span class="m-ar">u<sub>z</sub></span><span class="m-al"><span class="m-rm"> = </span>g<sub>x</sub><span class="m-rm"> + 0 = </span>g<sub>x</sub></span></span></span></span>
+            </div>
+            <p>
+              同理代入 <span class="m"><span class="m-vec">v</span><sub><span class="m-tx">init</span></sub><span class="m-rm"> = (0, 1, 0)</span></span>，即得完整且完全對稱的 Listing 旋轉基底與單一入瞳中心：
+            </p>
+            <div class="key-equation">
+              <span class="eq-content m-display"><span class="m">k<span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">1 − </span>g<sub>z</sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-rm m-big1">(</span><span class="m-rm">1 − </span>kg<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm">,</span><span class="m-sp3"></span><span class="m-rm">−</span>kg<sub>x</sub>g<sub>y</sub><span class="m-rm">,</span><span class="m-sp3"></span>g<sub>x</sub><span class="m-rm m-big1">)</span><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span><span class="m-rm m-big1">(</span><span class="m-rm">−</span>kg<sub>x</sub>g<sub>y</sub><span class="m-rm">,</span><span class="m-sp3"></span><span class="m-rm">1 − </span>kg<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span><span class="m-rm">,</span><span class="m-sp3"></span>g<sub>y</sub><span class="m-rm m-big1">)</span></span></span>
+              <span class="eq-content m-display"><span class="m"><span class="m-vec">p</span><sub><span class="m-tx">pupil</span><span class="m-rm">,0</span></sub><span class="m-rm"> = </span><span class="m-vec">p</span><sub><span class="m-tx">COR</span></sub><span class="m-rm"> + </span>r<sub><span class="m-tx">COR</span><span class="m-rm">→</span><span class="m-tx">pupil</span></sub><span class="m-sp1"></span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span></span>
+            </div>
+          </div>
+
+          <h3 id="sec-1-3">三大正交恆等式之手算檢驗</h3>
+          <p>
+            優秀的教科書在推導完一條簡潔公式後，必定立刻反手檢驗其正確性。利用恆等式 <span class="m">k<span class="m-rm">(</span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span><span class="m-rm">) = </span><span class="frac frac-t"><span class="num"><span class="m-rm">1−</span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">z</span></span></span><span class="den"><span class="m-rm">1−</span>g<sub>z</sub></span></span><span class="m-rm"> = 1 + </span>g<sub>z</sub></span>，可以三行驗證 <span class="m"><span class="m-rm">(</span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 嚴格構成右手標準正交基底：
+          </p>
+          <ol>
+            <li><strong>垂直視線檢驗</strong>：<span class="m"><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> · </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = </span>g<sub>x</sub><span class="m-rm"> − </span>kg<sub>x</sub><span class="m-rm">(</span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span><span class="m-rm">) + </span>g<sub>x</sub>g<sub>z</sub><span class="m-rm"> = </span>g<sub>x</sub><span class="m-rm m-big1">(</span><span class="m-rm">1 + </span>g<sub>z</sub><span class="m-rm"> − (1 + </span>g<sub>z</sub><span class="m-rm">)</span><span class="m-rm m-big1">)</span><span class="m-rm"> ≡ 0</span></span>。</li>
+            <li><strong>單位長度檢驗</strong>：<span class="m"><span class="m-rm">‖</span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm">‖</span><sup><span class="m-rm">2</span></sup><span class="m-rm"> = 1 − 2</span>kg<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> + </span>k<sup><span class="m-rm">2</span></sup>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm">(</span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">y</span></span><span class="m-rm">) + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm"> = 1 + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm m-big1">(</span><span class="m-rm">1 − 2</span>k<span class="m-rm"> + </span>k<span class="m-rm">(1 + </span>g<sub>z</sub><span class="m-rm">)</span><span class="m-rm m-big1">)</span><span class="m-rm"> = 1 + </span>g<span class="m-ss"><span class="m-ss-u"><span class="m-rm">2</span></span><span class="m-ss-l">x</span></span><span class="m-rm m-big1">(</span><span class="m-rm">1 − </span>k<span class="m-rm">(1 − </span>g<sub>z</sub><span class="m-rm">)</span><span class="m-rm m-big1">)</span><span class="m-rm"> ≡ 1</span></span>。</li>
+            <li><strong>正視退化檢驗</strong>：令 <span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = (0, 0, −1)</span></span>，得 <span class="m">k<span class="m-rm"> = 1/2</span></span>，<span class="m"><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = (1, 0, 0)</span></span>、<span class="m"><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> = (0, 1, 0)</span></span>，完美還原原始座標軸！</li>
+          </ol>
+
+          <!-- 圖 2：Listing 旋轉與單一固定傾斜瞳孔示意 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 860 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Listing 無扭轉旋轉與單一固定傾斜瞳孔盤之三維幾何圖解">
+              <defs>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/>
+                </marker>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                </marker>
+                <marker id="arr-r2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="844" height="269" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 左側：眼球繞 COR 轉動球面 -->
+              <circle cx="240" cy="148" r="96" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="240" cy="148" r="5" fill="#0f172a"/>
+              <text x="252" y="164" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">轉動中心 COR</text>
+
+              <!-- 原始正前方軸 g_init -->
+              <line x1="240" y1="148" x2="88" y2="148" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <text x="72" y="152" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" fill="#64748b" text-anchor="end">g_init</text>
+
+              <!-- 旋轉後視線 g0 (向左上代表右上視角剖面) -->
+              <line x1="240" y1="148" x2="108" y2="94" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arr-r2)"/>
+              <text x="98" y="84" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#dc2626" text-anchor="end">ĝ₀</text>
+
+              <!-- 單一固定傾斜瞳孔盤 (位於 r = 74 處，座標約 (171, 120)) -->
+              <line x1="158" y1="152" x2="184" y2="88" stroke="#1d4e89" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="171" cy="120" r="4" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+              <line x1="171" y1="120" x2="191" y2="70" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-g)"/>
+              <text x="200" y="68" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="700" fill="#0f766e">v̂₀ (傾斜瞳孔盤平面)</text>
+              <text x="165" y="182" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1d4e89" text-anchor="middle">單一固定入瞳 p_pupil₀</text>
+
+              <!-- 夾角弧 -->
+              <path d="M 192 148 A 48 48 0 0 1 196 130" fill="none" stroke="#b45309" stroke-width="1.8"/>
+              <text x="180" y="142" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#b45309">α</text>
+
+              <!-- 右側：斜視網膜方向與球面遠點殼 -->
+              <rect x="405" y="28" width="428" height="228" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+              <text x="619" y="52" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="700" fill="#0f2942" text-anchor="middle">單一瞬間內：所有視網膜角度共享同一瞳孔盤</text>
+
+              <!-- 球面遠點殼（右側虛線弧） -->
+              <path d="M 480 78 A 230 230 0 0 0 480 236" fill="none" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6,4"/>
+              <text x="488" y="75" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#6d28d9">球面遠點殼 (半徑 d_FP = 1000/|L_eye|)</text>
+
+              <!-- 瞳孔盤於右側 (x=735, y=157) -->
+              <line x1="735" y1="125" x2="735" y2="189" stroke="#1d4e89" stroke-width="5.5" stroke-linecap="round"/>
+              <circle cx="735" cy="157" r="4" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+              <text x="748" y="152" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1d4e89">固定傾斜</text>
+              <text x="748" y="168" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1d4e89">入瞳盤</text>
+
+              <!-- 黃斑中心光束 (對準遠點殼中央點 460, 157) -->
+              <line x1="735" y1="157" x2="466" y2="157" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-g)"/>
+              <line x1="735" y1="130" x2="466" y2="157" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="735" y1="184" x2="466" y2="157" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <circle cx="460" cy="157" r="4.5" fill="#0f766e"/>
+              <text x="595" y="150" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" font-weight="700" fill="#0f766e" text-anchor="middle">中央黃斑光束 (α=0)</text>
+
+              <!-- 周邊斜視光束 (對準遠點殼下方點 475, 222) -->
+              <line x1="735" y1="157" x2="480" y2="220" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-r2)"/>
+              <line x1="735" y1="130" x2="480" y2="220" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <line x1="735" y1="184" x2="480" y2="220" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <circle cx="474" cy="222" r="4.5" fill="#dc2626"/>
+              <text x="612" y="218" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" font-weight="700" fill="#dc2626" text-anchor="middle">周邊餘光光束 (α ≠ 0，有效孔徑自動 cos α 縮短)</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 2：Listing 無扭轉眼球旋轉與單一固定瞳孔盤聚焦幾何。</strong>左圖顯示單一瞬間下入瞳盤隨視線 <span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span> 移至唯一座標並保持垂直；右圖顯示該瞬間內不論中央黃斑（<span class="m">α<span class="m-rm"> = 0</span></span>）或周邊餘光（<span class="m">α<span class="m-rm"> ≠ 0</span></span>），所有光線均發自同一個傾斜瞳孔盤並精確收斂至以入瞳為球心之球面遠點殼。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第二章 ==================== -->
+        <section id="sec-2">
+          <h2>第二章　單一固定瞳孔與「球面遠點殼」聚焦數學</h2>
+
+          <h3 id="sec-2-1">像素中心取樣：為何 3:2 非正方形畫面能做到零拉伸？</h3>
+          <p>
+            眼球轉定於 <span class="m"><span class="m-rm">(</span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 之後，整張 <span class="m">W<span class="m-rm"> × </span>H</span> 視網膜影像的每一個像素 <span class="m"><span class="m-rm">(</span>c<span class="m-rm">, </span>r<span class="m-rm">)</span></span> 都對應一個相對於眼球自身光軸的透視方向。此處有一個許多影像程式會不小心踩到的細節：若水平與垂直視場正切值半寬分別設為 <span class="m">T<sub>x</sub><span class="m-rm"> = </span><span class="m-rm">tan</span><span class="m-rm">(</span><span class="m-rm">FOV</span><sub>x</sub><span class="m-rm">/2)</span></span> 與 <span class="m">T<sub>y</sub><span class="m-rm"> = </span>T<sub>x</sub><span class="m-rm"> · (</span>H<span class="m-rm">/</span>W<span class="m-rm">)</span></span>，並直覺地使用等距端點取樣（將 <span class="m"><span class="m-rm">[−</span>T<sub>x</sub><span class="m-rm">, </span>T<sub>x</sub><span class="m-rm">]</span></span> 分給 <span class="m">W</span> 個端點、間距 <span class="m"><span class="m-rm">Δ</span><sub>x</sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">2</span>T<sub>x</sub></span><span class="den">W<span class="m-rm">−1</span></span></span></span>，垂直間距 <span class="m"><span class="m-rm">Δ</span><sub>y</sub><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">2</span>T<sub>y</sub></span><span class="den">H<span class="m-rm">−1</span></span></span></span>），那麼在非正方形畫面（例如 <span class="m">W<span class="m-rm"> = 240, </span>H<span class="m-rm"> = 160</span></span>）下，水平與垂直單像素角步距的比值會變成：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m"><span class="frac"><span class="num"><span class="m-rm">Δ</span><sub>x</sub></span><span class="den"><span class="m-rm">Δ</span><sub>y</sub></span></span><span class="m-rm"> = </span><span class="frac"><span class="num">W<span class="m-rm"> · (</span>H<span class="m-rm"> − 1)</span></span><span class="den">H<span class="m-rm"> · (</span>W<span class="m-rm"> − 1)</span></span></span><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-rm">240 × 159</span></span><span class="den"><span class="m-rm">160 × 239</span></span></span><span class="m-rm"> = 1 + </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">478</span></span></span><span class="m-rm"> ≈ 1.00209</span></span></span>
+          </div>
+          <p>
+            這雖然只有 <span class="m"><span class="m-rm">0.21%</span></span> 的微小拉伸，但卻是可徹底避免的結構誤差。正確的電腦圖學與計算光學做法是採用<strong>像素中心取樣（Pixel-Center Sampling）</strong>：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">t<sub>x</sub><span class="m-rm">(</span>c<span class="m-rm">) = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">c<span class="m-rm"> + 0.5</span></span><span class="den">W</span></span><span class="m-rm"> · 2 − 1</span></span><span class="m-d m-dp-r"></span></span>T<sub>x</sub><span class="m-rm">,</span><span class="m-sp5"></span>t<sub>y</sub><span class="m-rm">(</span>r<span class="m-rm">) = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-rm">1 − </span><span class="frac"><span class="num">r<span class="m-rm"> + 0.5</span></span><span class="den">H</span></span><span class="m-rm"> · 2</span></span><span class="m-d m-dp-r"></span></span>T<sub>y</sub><span class="m-rm">,</span><span class="m-sp5"></span><span class="m-vec">ĉ</span><span class="m-rm">(</span>c<span class="m-rm">, </span>r<span class="m-rm">) = </span><span class="m-rm">normalize</span><span class="m-rm m-big1">(</span>t<sub>x</sub><span class="m-sp1"></span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> + </span>t<sub>y</sub><span class="m-sp1"></span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> + </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm m-big1">)</span></span></span>
+          </div>
+          <p>
+            此時水平相鄰像素步距為 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">2</span>T<sub>x</sub></span><span class="den">W</span></span></span>、垂直相鄰像素步距為 <span class="m"><span class="frac frac-t"><span class="num"><span class="m-rm">2</span>T<sub>y</sub></span><span class="den">H</span></span><span class="m-rm"> = </span><span class="frac frac-t"><span class="num"><span class="m-rm">2</span>T<sub>x</sub></span><span class="den">W</span></span></span>，兩者<strong>在代數上嚴格相等</strong>，不論輸入影像是 3:2、16:9 或 21:9，畫面長寬比誤差皆可降至雙精度極限（實測達 <span class="m"><span class="m-rm">8.88 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−15</span></sup></span>）。
+          </p>
+
+          <h3 id="sec-2-2">斜視角聚焦推導與自然的「虹膜餘弦縮短」</h3>
+          <p>
+            在真實眼睛中，視網膜是球面殼體，因此對於一個屈光狀態為 <span class="m">L<sub><span class="m-tx">eye</span></sub><span class="m-rm"> = </span>L<sub><span class="m-tx">pupil</span></sub><span class="m-rm"> − </span>A</span>（<span class="m">L<sub><span class="m-tx">pupil</span></sub></span> 為未調節時入瞳物理聚散度，<span class="m">A</span> 為注視有限物距之調節量）的理想球面眼而言，能清晰成像在視網膜各處的物空間共軛點，構成一個<strong>以單一入瞳中心 <span class="m"><span class="m-vec">p</span><sub><span class="m-tx">pupil</span><span class="m-rm">,0</span></sub></span> 為球心、半徑為 <span class="m">d<sub><span class="m-tx">FP</span></sub><span class="m-rm"> = −1000/</span>L<sub><span class="m-tx">eye</span></sub></span> 的球面遠點殼</strong>：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m"><span class="m-vec">P</span><sub><span class="m-tx">FP</span></sub><span class="m-rm">(</span><span class="m-vec">ĉ</span><span class="m-rm">) = </span><span class="m-vec">p</span><sub><span class="m-tx">pupil</span><span class="m-rm">,0</span></sub><span class="m-rm"> + </span>d<sub><span class="m-tx">FP</span></sub><span class="m-sp1"></span><span class="m-vec">ĉ</span></span></span>
+          </div>
+          <p>
+            現在從這一個固定傾斜的瞳孔盤上，依黃金角均勻取出第 <span class="m">m</span> 個起點偏移 <span class="m"><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub><span class="m-rm"> = </span>x<sub>p<span class="m-rm">,</span>m</sub><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> + </span>y<sub>p<span class="m-rm">,</span>m</sub><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub></span>，使其空間起點為 <span class="m"><span class="m-vec">P</span><sub><span class="m-rm">0,</span>m</sub><span class="m-rm"> = </span><span class="m-vec">p</span><sub><span class="m-tx">pupil</span><span class="m-rm">,0</span></sub><span class="m-rm"> + </span><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub></span>。那麼從 <span class="m"><span class="m-vec">P</span><sub><span class="m-rm">0,</span>m</sub></span> 精確指向遠點殼目標 <span class="m"><span class="m-vec">P</span><sub><span class="m-tx">FP</span></sub><span class="m-rm">(</span><span class="m-vec">ĉ</span><span class="m-rm">)</span></span> 的光線向量為何？兩點相減並提出 <span class="m">d<sub><span class="m-tx">FP</span></sub></span>：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="m-vec">P</span><sub><span class="m-tx">FP</span></sub><span class="m-rm">(</span><span class="m-vec">ĉ</span><span class="m-rm">) − </span><span class="m-vec">P</span><sub><span class="m-rm">0,</span>m</sub><span class="m-rm"> = </span>d<sub><span class="m-tx">FP</span></sub><span class="m-sp1"></span><span class="m-vec">ĉ</span><span class="m-rm"> − </span><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub><span class="m-rm"> = </span>d<sub><span class="m-tx">FP</span></sub><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-vec">ĉ</span><span class="m-rm"> − </span><span class="frac"><span class="num"><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub></span><span class="den">d<sub><span class="m-tx">FP</span></sub></span></span></span><span class="m-d m-dp-r"></span></span><span class="m-sp3"></span><span class="m-rm"> ⟹</span><span class="m-sp3"></span><span class="m-vec">D</span><sub><span class="m-rm">0</span></sub><span class="m-rm">(</span><span class="m-vec">ĉ</span><span class="m-rm">;</span><span class="m-sp1"></span><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub><span class="m-rm">) = </span><span class="m-rm">normalize</span><span class="m-spn"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="m-vec">ĉ</span><span class="m-rm"> + </span><span class="frac"><span class="num">L<sub><span class="m-tx">eye</span></sub></span><span class="den"><span class="m-rm">1000</span></span></span><span class="m-sp1"></span><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub></span><span class="m-d m-dp-r"></span></span></span></span>
+          </div>
+          <p>
+            這個推導揭露了兩個極為優美的幾何事實：
+          </p>
+          <ol>
+            <li><strong>斜視角依然嚴格精確、零奇異點</strong>：即便 <span class="m"><span class="m-vec">r</span><sub>p<span class="m-rm">,</span>m</sub></span> 位於傾斜的虹膜平面（垂直 <span class="m"><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span> 而非垂直斜向主光線 <span class="m"><span class="m-vec">ĉ</span></span>），上式沒有做任何小角近似，對近視（<span class="m">L<sub><span class="m-tx">eye</span></sub><span class="m-rm"> &lt; 0</span></span>）、正視（<span class="m">L<sub><span class="m-tx">eye</span></sub><span class="m-rm"> = 0</span></span>）、遠視（<span class="m">L<sub><span class="m-tx">eye</span></sub><span class="m-rm"> &gt; 0</span></span>）與所有斜視角 <span class="m">α</span> 皆嚴格成立。</li>
+            <li><strong>自動呈現真實虹膜餘弦縮短（Iris Foreshortening）</strong>：由於光線起點真實分布於固定傾斜的圓形虹膜平面內，當斜視角 <span class="m">α</span> 增大時，該圓盤在垂直於 <span class="m"><span class="m-vec">ĉ</span></span> 方向上的有效投影自動壓扁成短軸比例為 <span class="m"><span class="m-rm">cos</span><span class="m-sp1"></span>α<span class="m-rm"> = </span><span class="m-vec">ĉ</span><span class="m-rm"> · </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span> 的橢圓，完全無須人工偽造漸暈係數。</li>
+          </ol>
+
+          <h3 id="sec-2-3">轉眼後景物平移之解析投影預測式</h3>
+          <p>
+            為了定量驗證「眼球轉動時背景 Chart 真的移動到正確像素位置」，我們需要一條獨立的解析投影公式。設三維空間中有一固定地標點 <span class="m"><span class="m-vec">W</span></span>（例如場景中央的紅十字交點 <span class="m"><span class="m-rm">(0, 0, −4000)</span><span class="m-tx"> mm</span></span>）。在單一瞬間旋轉姿態 <span class="m"><span class="m-rm">(</span><span class="m-vec">p</span><sub><span class="m-tx">pupil</span><span class="m-rm">,0</span></sub><span class="m-rm">, </span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 下，由入瞳指向該地標之單位向量為 <span class="m"><span class="m-vec">v</span><span class="m-rm"> = </span><span class="m-rm">normalize</span><span class="m-rm">(</span><span class="m-vec">W</span><span class="m-rm"> − </span><span class="m-vec">p</span><sub><span class="m-tx">pupil</span><span class="m-rm">,0</span></sub><span class="m-rm">)</span></span>，將 <span class="m"><span class="m-vec">v</span></span> 投影至眼球自身的三個正交軸，即得該地標於視網膜影像中應出現的理論像素座標 <span class="m"><span class="m-rm">(</span>c<sub><span class="m-tx">th</span></sub><span class="m-rm">, </span>r<sub><span class="m-tx">th</span></sub><span class="m-rm">)</span></span>：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">t<sub>x</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-vec">v</span><span class="m-rm"> · </span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub></span><span class="den"><span class="m-vec">v</span><span class="m-rm"> · </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span>t<sub>y</sub><span class="m-rm"> = </span><span class="frac"><span class="num"><span class="m-vec">v</span><span class="m-rm"> · </span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub></span><span class="den"><span class="m-vec">v</span><span class="m-rm"> · </span><span class="m-vec">ĝ</span><sub><span class="m-rm">0</span></sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span>c<sub><span class="m-tx">th</span></sub><span class="m-rm"> = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">t<sub>x</sub></span><span class="den"><span class="m-rm">2</span>T<sub>x</sub></span></span><span class="m-rm"> + </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span></span><span class="m-d m-dp-r"></span></span>W<span class="m-rm"> − </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm">,</span><span class="m-sp5"></span>r<sub><span class="m-tx">th</span></sub><span class="m-rm"> = </span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-rm"> − </span><span class="frac"><span class="num">t<sub>y</sub></span><span class="den"><span class="m-rm">2</span>T<sub>y</sub></span></span></span><span class="m-d m-dp-r"></span></span>H<span class="m-rm"> − </span><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den"><span class="m-rm">2</span></span></span></span></span>
+          </div>
+          <p>
+            當眼球向右轉 <span class="m"><span class="m-rm">+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup></span>、向上轉 <span class="m"><span class="m-rm">+1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 時，<span class="m"><span class="m-vec">v</span><span class="m-rm"> · </span><span class="m-vec">û</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> &lt; 0</span></span> 且 <span class="m"><span class="m-vec">v</span><span class="m-rm"> · </span><span class="m-vec">v̂</span><sub><span class="m-rm">0</span></sub><span class="m-rm"> &lt; 0</span></span>，因此紅十字會精確地向畫面<strong>左下方</strong>移動；此式即成為第五章 Demo 1 之精確檢驗標尺。
+          </p>
+        </section>
+
+        <!-- ==================== 第三章 ==================== -->
+        <section id="sec-3">
+          <h2>第三章　三區物理分流、柔焦鏡框與「邊緣斷層跳躍」</h2>
+
+          <h3 id="sec-3-1">眼前舉指比喻：為何真實眼鏡的鏡框邊緣總是霧霧柔焦的？</h3>
+          <div class="callout callout-analogy">
+            <div class="callout-title">具象化比喻：在眼前 1 公分處舉起一根手指</div>
+            <p style="margin-bottom:0;">
+              現在把食指舉在眼睛前方約 <span class="m"><span class="m-rm">1</span><span class="m-tx">–</span><span class="m-rm">2</span><span class="m-tx"> 公分</span></span> 處，但目光專注盯著遠方的牆壁看——你的手指邊緣是不是變成一條<strong>半透明、毛茸茸的模糊黑影</strong>，甚至可以透過邊緣隱約看到手指後方的牆壁？
+              <br /><br />
+              眼鏡框距離人眼角膜只有約 <span class="m"><span class="m-rm">13</span><span class="m-tx"> mm</span></span>（不到 <span class="m"><span class="m-rm">1.5</span><span class="m-tx"> 公分</span></span>），處於極度嚴重離焦的位置。當我們的渲染模型使用<strong>真實直徑 <span class="m"><span class="m-rm">4</span><span class="m-tx"> mm</span></span> 的有限瞳孔</strong>而非針孔時，對準鏡框邊緣的同一個視網膜像素，從瞳孔左側發射的光線可能穿過了鏡片、從瞳孔中央發射的光線撞上了黑框、而從瞳孔右側發射的光線已經繞過鏡框飛向鏡外空氣！將這 19 條瞳孔光線的物理亮度自然平均，不需要加任何假模糊濾鏡，<strong>真實世界的柔焦鏡框與半透明邊緣便自動誕生</strong>！
+            </p>
+          </div>
+
+          <h3 id="sec-3-2">鏡框參考平面三區幾何分流與演算法加速</h3>
+          <p>
+            考慮一副通光半徑為 <span class="m">R<sub><span class="m-tx">clear</span></sub></span>（如 <span class="m"><span class="m-rm">18.0</span><span class="m-tx"> mm</span></span>）、實體鏡框寬度為 <span class="m">w<sub><span class="m-tx">rim</span></sub></span>（如 <span class="m"><span class="m-rm">1.8</span><span class="m-tx"> mm</span></span>，外徑 <span class="m">R<sub><span class="m-tx">outer</span></sub><span class="m-rm"> = </span>R<sub><span class="m-tx">clear</span></sub><span class="m-rm"> + </span>w<sub><span class="m-tx">rim</span></sub><span class="m-rm"> = 19.8</span><span class="m-tx"> mm</span></span>）之剛體眼鏡。對每一條由固定傾斜瞳孔射出的光線 <span class="m"><span class="m-rm">(</span><span class="m-vec">P</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">D</span><sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span>，首先計算它落於鏡框參考平面 <span class="m">z<span class="m-rm"> = </span>z<sub><span class="m-tx">frame</span></sub></span> 的前進距離與徑向半徑：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">t<sub><span class="m-tx">fr</span></sub><span class="m-rm"> = </span><span class="frac"><span class="num">z<sub><span class="m-tx">frame</span></sub><span class="m-rm"> − </span>P<sub><span class="m-rm">0</span>z</sub></span><span class="den">D<sub><span class="m-rm">0</span>z</sub></span></span><span class="m-rm">,</span><span class="m-sp5"></span>r<sub><span class="m-tx">fr</span></sub><span class="m-rm"> = </span><span class="m-sqrt"><span class="m-sqrt-s">√</span><span class="m-sqrt-b"><span class="m-rm">(</span>P<sub><span class="m-rm">0</span>x</sub><span class="m-rm"> + </span>t<sub><span class="m-tx">fr</span></sub>D<sub><span class="m-rm">0</span>x</sub><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup><span class="m-rm"> + (</span>P<sub><span class="m-rm">0</span>y</sub><span class="m-rm"> + </span>t<sub><span class="m-tx">fr</span></sub>D<sub><span class="m-rm">0</span>y</sub><span class="m-rm">)</span><sup><span class="m-rm">2</span></sup></span></span></span></span>
+          </div>
+          <p>
+            依據 <span class="m">r<sub><span class="m-tx">fr</span></sub></span> 與多面鏡片之求交結果，每一條光線嚴格歸入以下三個互斥且完備的物理分區之一：
+          </p>
+          <ol>
+            <li><strong>分區一｜鏡外空氣旁通區（<span class="m">r<sub><span class="m-tx">fr</span></sub><span class="m-rm"> &gt; </span>R<sub><span class="m-tx">outer</span></sub></span>）</strong>：光線完全位於鏡框外側，<strong>直接跳過所有鏡片曲面求交</strong>（對複雜自由曲面牛頓求解器帶來額外加速），沿原直線 <span class="m"><span class="m-rm">(</span><span class="m-vec">P</span><sub><span class="m-rm">0</span></sub><span class="m-rm">, </span><span class="m-vec">D</span><sub><span class="m-rm">0</span></sub><span class="m-rm">)</span></span> 穿過空氣抵達背景場景，以透射權重 <span class="m"><span class="m-rm">1.0</span></span> 取樣——自然還原未矯正近視眼在鏡框外看到的<strong>放大模糊世界</strong>。</li>
+            <li><strong>分區二｜鏡片通光折射區（<span class="m">r<sub><span class="m-tx">fr</span></sub><span class="m-rm"> ≤ </span>R<sub><span class="m-tx">outer</span></sub></span> 且順利通過全系統每一表面通光口徑）</strong>：對紅、綠、藍三波長（<span class="m">λ<sub>C</sub><span class="m-rm">, </span>λ<sub>d</sub><span class="m-rm">, </span>λ<sub>F</sub></span>）執行多面精確求交、向量 Snell 折射與 Fresnel 透射權重計算，並推進至背景取樣（若開啟鬼影則同步疊加多面二次反射光路）。</li>
+            <li><strong>分區三｜鏡框／鏡緣遮蔽區（<span class="m">r<sub><span class="m-tx">fr</span></sub><span class="m-rm"> ≤ </span>R<sub><span class="m-tx">outer</span></sub></span> 但落於鏡框窄環或撞擊鏡片厚邊緣而未能穿出）</strong>：光線遭不透明鏡框阻擋，貢獻深色鏡框反射亮度 <span class="m"><span class="m-vec">L</span><sub><span class="m-tx">frame</span></sub></span>。</li>
+          </ol>
+
+          <h3 id="sec-3-3">邊緣斷層跳躍（Edge Jump）與環形盲區的數學成因</h3>
+          <p>
+            所有配戴高度數近視眼鏡的人都曾在轉眼側看時注意過一個奇妙現象：<strong>一條筆直的門框或橫線，在跨過眼鏡框的瞬間會突然斷成兩截，鏡片外的那一段看起來既變糊又向外跳開了一大步</strong>。在眼視光學中，這稱為<strong>邊緣斷層跳躍（Edge Jump）與環形盲區（Ring Scotoma）</strong>。
+          </p>
+          <p>
+            從數學上能在一分鐘內看穿它的成因：想像兩條極度緊鄰的光線從旋轉瞳孔同時射出，夾角幾乎相等（皆為 <span class="m">θ<sub><span class="m-tx">in</span></sub></span>）：
+          </p>
+          <ul>
+            <li><strong>外側光線（剛剛好擦過鏡框外緣）</strong>：走空氣直線，抵達遠方背景的方向角維持為 <span class="m">θ<sub><span class="m-tx">out,air</span></sub><span class="m-rm"> = </span>θ<sub><span class="m-tx">in</span></sub></span>。</li>
+            <li><strong>內側光線（剛剛好擦過鏡片內緣 <span class="m">r<span class="m-rm"> = </span>R<sub><span class="m-tx">clear</span></sub></span>）</strong>：穿過負度數凹透鏡的厚邊緣，等同穿過一塊基底朝外的厚稜鏡，出射方向角被大幅向外偏折至 <span class="m">θ<sub><span class="m-tx">out,lens</span></sub><span class="m-rm"> = </span>θ<sub><span class="m-tx">in</span></sub><span class="m-rm"> + Δ</span>θ<sub><span class="m-tx">jump</span></sub></span>！</li>
+          </ul>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m"><span class="m-rm">Δ</span>θ<sub><span class="m-tx">jump</span></sub><span class="m-rm"> = </span>θ<sub><span class="m-tx">out,lens</span></sub><span class="m-rm"> − </span>θ<sub><span class="m-tx">in</span></sub><span class="m-sp3"></span><span class="m-rm"> ≈</span><span class="m-sp3"></span><span class="m-rm">arctan</span><span class="m-spn"></span><span class="m-sp1"></span><span class="m-fence"><span class="m-d m-dp-l"></span><span class="m-fb"><span class="frac"><span class="num">R<sub><span class="m-tx">clear</span></sub><span class="m-rm">(</span><span class="m-tx">cm</span><span class="m-rm">) · |</span>F<span class="m-rm">|</span></span><span class="den"><span class="m-rm">100</span></span></span></span><span class="m-d m-dp-r"></span></span><span class="m-sp4"></span><span class="m-tx">（近軸 Prentice 估算）</span></span></span>
+          </div>
+          <p>
+            以本模型 <span class="m">R<sub><span class="m-tx">clear</span></sub><span class="m-rm"> = 1.8</span><span class="m-tx"> cm</span></span>、<span class="m">F<span class="m-rm"> = −5.0</span><span class="m-tx"> D</span></span> 代入：近軸稜鏡公式預估邊緣稜鏡度約 <span class="m"><span class="m-rm">9.0</span><span class="m-sp1"></span><span class="m-rm">Δ</span></span>，對應跳躍角約 <span class="m"><span class="m-rm">5.1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup></span>；而透過精確厚球面三維光線追跡，在 <span class="m"><span class="m-rm">3</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup></span> 斜向入射與邊緣玻璃加厚的綜合效應下，真實跳躍角更達 <strong><span class="m"><span class="m-rm">5.9</span><span class="m-rm">5</span><sup><span class="m-rm">∘</span></sup></span></strong>！換句話說，在 <span class="m"><span class="m-rm">4</span><span class="m-tx"> m</span></span> 遠的牆面上，鏡片內外緊鄰的兩個視角其實對應到牆上相隔超過 <strong><span class="m"><span class="m-rm">40</span><span class="m-tx"> 公分</span></span></strong> 的兩處景物——這正是跨鏡框直線劇烈斷裂跳躍的精確幾何來源。
+          </p>
+
+          <!-- 圖 3：三區物理分流與邊緣斷層跳躍幾何圖 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="鏡框平面三區物理分流與負鏡片邊緣斷層跳躍幾何示意圖">
+              <defs>
+                <marker id="arr-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/>
+                </marker>
+                <marker id="arr-air" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="844" height="284" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 右側旋轉後之單一固定瞳孔盤 -->
+              <circle cx="725" cy="195" r="5" fill="#0f172a"/>
+              <text x="738" y="200" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">COR</text>
+              <line x1="658" y1="154" x2="682" y2="122" stroke="#1d4e89" stroke-width="5.5" stroke-linecap="round"/>
+              <text x="692" y="132" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#1d4e89">單一固定旋轉瞳孔</text>
+              <text x="692" y="149" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#475569">（直徑 4 mm，+26° 側看）</text>
+
+              <!-- 鏡片剖面（中段 x ≈ 435）與上方鏡框黑段 -->
+              <path d="M 412 108 Q 436 185 412 262 L 434 262 Q 468 185 434 108 Z" fill="#bae6fd" fill-opacity="0.6" stroke="#0369a1" stroke-width="2"/>
+              <rect x="412" y="86" width="22" height="22" fill="#0f172a"/>
+              <text x="450" y="96" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#0f172a">分區二：實體鏡框環 (w = 1.8 mm)</text>
+              <text x="450" y="112" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#475569">因距瞳孔僅 13 mm → 有限瞳孔產生柔焦黑邊</text>
+
+              <!-- 遠方背景牆（左側 x = 75） -->
+              <line x1="75" y1="26" x2="75" y2="274" stroke="#334155" stroke-width="3"/>
+              <text x="64" y="150" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle" transform="rotate(-90, 56, 150)">遠方 4 m 場景平面</text>
+
+              <!-- 分區一：鏡外空氣旁通光線（擦過鏡框上方 y=82，走直線！） -->
+              <line x1="670" y1="138" x2="424" y2="82" stroke="#dc2626" stroke-width="2.2"/>
+              <line x1="424" y1="82" x2="82" y2="34" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-air)"/>
+              <text x="242" y="45" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626" text-anchor="middle">分區一：鏡外空氣直線（裸眼模糊、不縮小）</text>
+
+              <!-- 分區三：緊貼鏡片內緣折射光線（擦過 y=114，被負鏡向外大力折彎向上！） -->
+              <line x1="670" y1="138" x2="424" y2="114" stroke="#1d4e89" stroke-width="2.2"/>
+              <line x1="424" y1="114" x2="82" y2="114" stroke="#1d4e89" stroke-width="1.3" stroke-dasharray="4,3"/>
+              <!-- 真實向外（向上）折彎出射光 -->
+              <line x1="424" y1="114" x2="82" y2="72" stroke="#1d4e89" stroke-width="2.4" marker-end="url(#arr-in)"/>
+              <text x="238" y="134" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="700" fill="#1d4e89" text-anchor="middle">分區三：鏡片內緣精確折射（向外偏折 ~5.95°）</text>
+
+              <!-- 環形跳躍區標註 -->
+              <rect x="78" y="34" width="16" height="38" fill="#f59e0b" fill-opacity="0.45" stroke="#d97706" stroke-width="1.2"/>
+              <text x="102" y="60" font-family="Microsoft JhengHei, sans-serif" font-size="10.8" font-weight="700" fill="#b45309">跨鏡框跳躍盲區 (Edge Jump)</text>
+
+              <!-- 中央清晰透射光線 -->
+              <line x1="670" y1="138" x2="432" y2="185" stroke="#0f766e" stroke-width="2"/>
+              <line x1="432" y1="185" x2="82" y2="210" stroke="#0f766e" stroke-width="2"/>
+              <text x="252" y="222" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">鏡片中段清晰縮小成像區</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 3：鏡框平面三區物理分流與邊緣斷層跳躍幾何成因。</strong>緊鄰鏡框內外兩側之光線因「負鏡片邊緣向外稜鏡偏折」與「鏡外空氣直線傳播」之方向差異，在遠方場景平面上產生顯著位置跳躍；而寬度 <span class="m"><span class="m-rm">4</span><span class="m-tx"> mm</span></span> 之有限瞳孔跨過鏡框環時自然產生真實近距散景柔焦。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第四章 ==================== -->
+        <section id="sec-4">
+          <h2>第四章　多面色散與夜間鬼影之純物理輻射積分模型</h2>
+
+          <h3 id="sec-4-1">單一像素之線性物理輻射積分方程</h3>
+          <p>
+            對整張視網膜影像上的每一個像素 <span class="m"><span class="m-rm">(</span>i<span class="m-rm">, </span>j<span class="m-rm">)</span></span> 與每一個色彩通道 <span class="m">λ<span class="m-rm"> ∈ {</span>λ<sub>R</sub><span class="m-rm">, </span>λ<sub>G</sub><span class="m-rm">, </span>λ<sub>B</sub><span class="m-rm">}</span></span>，渲染核心所計算的嚴格物理量，是跨整個傾斜入瞳圓盤面積之平均線性輻射亮度（Radiance）：
+          </p>
+          <div class="key-equation">
+            <span class="eq-content m-display"><span class="m">I<sub><span class="m-tx">total</span></sub><span class="m-rm">(</span>i<span class="m-rm">, </span>j<span class="m-rm">, </span>λ<span class="m-rm">) = </span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">M</span></span><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">M</span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">m<span class="m-rm">=1</span></span></span><span class="m-rm m-big2">[</span><span class="m-rm">𝟙</span><sub><span class="m-tx">lens</span></sub><span class="m-sp1"></span>w<sub><span class="m-tx">Fresnel</span><span class="m-rm">,</span>m</sub><span class="m-sp1"></span>L<sub><span class="m-tx">scene</span></sub><span class="m-rm">(</span><span class="m-vec">x</span><sub><span class="m-tx">lens</span><span class="m-rm">,</span>m</sub><span class="m-rm">, </span>λ<span class="m-rm">)</span><span class="m-sp3"></span><span class="m-rm">+</span><span class="m-sp3"></span><span class="m-rm">𝟙</span><sub><span class="m-tx">frame</span></sub><span class="m-sp1"></span>L<sub><span class="m-tx">frame</span></sub><span class="m-rm">(</span>λ<span class="m-rm">)</span><span class="m-sp3"></span><span class="m-rm">+</span><span class="m-sp3"></span><span class="m-rm">𝟙</span><sub><span class="m-tx">air</span></sub><span class="m-sp1"></span>L<sub><span class="m-tx">scene</span></sub><span class="m-rm">(</span><span class="m-vec">x</span><sub><span class="m-tx">air</span><span class="m-rm">,</span>m</sub><span class="m-rm">, </span>λ<span class="m-rm">)</span><span class="m-rm m-big2">]</span></span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">主像＋柔焦鏡框＋鏡外裸眼世界</span></span></span><span class="m-sp3"></span><span class="m-rm">+</span><span class="m-sp3"></span><span class="m-ub"><span class="m-ub-b"><span class="frac"><span class="num"><span class="m-rm">1</span></span><span class="den">M<sub>g</sub></span></span><span class="m-sp1"></span><span class="m-lim"><span class="m-lim-u">M<sub>g</sub></span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">m<span class="m-rm">=1</span></span></span><span class="m-lim"><span class="m-lim-u"> </span><span class="m-lim-s"><span class="m-rm m-bigop">∑</span></span><span class="m-lim-l">p<span class="m-rm">∈</span><span class="m-rm">𝒢</span><sub><span class="m-rm">2</span></sub></span></span><span class="m-sp1"></span>w<sub>p<span class="m-rm">,</span>m</sub><span class="m-sp1"></span>L<sub><span class="m-tx">scene</span></sub><span class="m-rm">(</span><span class="m-vec">x</span><sub>p<span class="m-rm">,</span>m</sub><span class="m-rm">)</span></span><span class="m-ub-br"></span><span class="m-ub-l"><span class="m-tx">多面二次反射鬼影總和</span></span></span></span></span>
+          </div>
+          <div class="symbol-grid">
+            <div class="symbol-item"><strong><span class="m"><span class="m-rm">𝟙</span><sub><span class="m-tx">lens</span></sub><span class="m-rm">, </span><span class="m-rm">𝟙</span><sub><span class="m-tx">frame</span></sub><span class="m-rm">, </span><span class="m-rm">𝟙</span><sub><span class="m-tx">air</span></sub></span></strong>：互斥三區指示函數，任一光線恰歸屬其一（三者之和恆為 1）。</div>
+            <div class="symbol-item"><strong><span class="m">w<sub><span class="m-tx">Fresnel</span><span class="m-rm">,</span>m</sub></span></strong>：光線穿過各界面時依 Fresnel 公式逐面連乘後之剩餘透射能量比（4 面系統軸上約 <span class="m"><span class="m-rm">81.9%</span></span>）。</div>
+            <div class="symbol-item"><strong><span class="m"><span class="m-rm">𝒢</span><sub><span class="m-rm">2</span></sub></span></strong>：系統自動列舉之全部二次反射鬼影光路集合（2 面系統 1 條、4 面系統 <span class="m"><span class="m-fence"><span class="m-d m-dp-l"></span><span class="frac m-binom frac-t"><span class="num"><span class="m-rm">4</span></span><span class="den"><span class="m-rm">2</span></span></span><span class="m-d m-dp-r"></span></span><span class="m-rm"> = 6</span></span> 條）。</div>
+            <div class="symbol-item"><strong><span class="m">λ<sub>R</sub><span class="m-rm">, </span>λ<sub>G</sub><span class="m-rm">, </span>λ<sub>B</sub></span></strong>：分別以 Cauchy 色散公式取對應折射率 <span class="m">n<span class="m-rm">(</span>λ<span class="m-rm">)</span></span> 獨立追跡，自然形成真實邊緣彩邊。</div>
+          </div>
+
+          <h3 id="sec-4-2">為何眼鏡鬼影在白天幾乎隱形、夜晚看路燈卻格外明顯？</h3>
+          <p>
+            許多初學者對鬼影模擬有一個直覺疑問：「既然未鍍膜 4 面系統的單條二次反射鬼影能量只有約 <span class="m"><span class="m-rm">0.15%</span><span class="m-tx">–</span><span class="m-rm">0.23%</span></span>，為什麼現實生活中晚上戴眼鏡看對向車燈或路燈時，鬼影卻清清楚楚？」
+          </p>
+          <p>
+            線性物理積分方程給出了最直接的答案——<strong>高動態範圍對比（HDR Radiance Contrast）</strong>！在白天觀看白紙（亮度約 <span class="m">L<sub><span class="m-tx">wall</span></sub><span class="m-rm"> ≈ 0.96</span></span>）時，鬼影疊加上去的額外亮度僅為 <span class="m"><span class="m-rm">0.96 × 0.002 ≈ 0.002</span></span>，對比度不到千分之二，人眼完全無法察覺；但到了夜晚，路燈本體的物理輻射亮度往往是周圍黑暗背景（<span class="m">L<sub><span class="m-tx">dark</span></sub><span class="m-rm"> ≈ 0.02</span></span>）的數十至數百倍（本框架測試暗箱設為 <span class="m">L<sub><span class="m-tx">lamp</span></sub><span class="m-rm"> = 70.0</span></span>）。此時就算鬼影光路衰減到僅剩 <span class="m"><span class="m-rm">0.2%</span></span>，其疊加於暗背景上的亮度仍達 <span class="m"><span class="m-rm">70.0 × 0.002 = 0.14</span></span>，是周圍暗背景的 <strong>7 倍至 16 倍</strong>，因此在線性物理積分後做顯示映射時，鬼影光斑便如實浮現在暗箱之中！
+          </p>
+          <p>
+            同時，本框架嚴格遵守<strong>物理層與顯示層分離原則</strong>：核心只輸出純物理線性亮度陣列與三區占比遮罩（`lens_mask`、`frame_mask`、`air_mask`），絕不在核心內混入任意灰底或色調壓縮；曝光增益與 `[0, 1]` 顯示裁切僅存在於最外層顯示函式，確保所有數值驗證（如 <span class="m">n<span class="m-rm"> = 1.0</span></span> 退化與空氣旁通區比對）都能直接針對無損物理量進行雙精度檢驗。
+          </p>
+        </section>
+
+        <!-- ==================== 第五章 ==================== -->
+        <section id="sec-5">
+          <h2>第五章　實戰練習 Demo 與 9 項物理驗收全解讀</h2>
+          <p>
+            本章將上述數學框架應用於一組標準配戴條件（近視處方 <span class="m"><span class="m-rm">−5.00</span><span class="m-tx"> D</span></span>、物距 <span class="m"><span class="m-rm">4.0</span><span class="m-tx"> m</span></span> 並施加自然調節 <span class="m"><span class="m-rm">0.25</span><span class="m-tx"> D</span></span>、瞳孔直徑 <span class="m"><span class="m-rm">4.0</span><span class="m-tx"> mm</span></span>、鏡片通光半徑 <span class="m"><span class="m-rm">18.0</span><span class="m-tx"> mm</span></span>、鏡框寬度 <span class="m"><span class="m-rm">1.8</span><span class="m-tx"> mm</span></span>、視網膜水平視場 <span class="m"><span class="m-rm">6</span><span class="m-rm">8</span><sup><span class="m-rm">∘</span></sup></span>），以五組真實單一轉眼瞬間與九項獨立數值驗證作為實戰演練，逐一解讀各項結果如何印證物理直覺。
+          </p>
+
+          <h3 id="sec-5-1">Demo 1：轉眼瞬間的景物真實平移與固定瞳孔幾何驗算</h3>
+          <div class="callout callout-demo">
+            <div class="callout-title">演練內容：眼球由正視 <span class="m"><span class="m-rm">(</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, </span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 轉向右上方 <span class="m"><span class="m-rm">(+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 與左下方 <span class="m"><span class="m-rm">(−1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, −1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span></div>
+            <p style="margin-bottom:0;">
+              <strong>關鍵實測數據：</strong>① 同一瞬間全部瞳孔取樣點與旋轉入瞳盤平面的偏離誤差及至 COR 之距離誤差最大值僅 <strong><span class="m"><span class="m-rm">3.55 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−15</span></sup><span class="m-tx"> mm</span></span></strong>（雙精度機器極限）；② 當眼球轉向 <span class="m"><span class="m-rm">(+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 時，場景中央紅十字在視網膜影像中大幅移往左下方，其實測像素落點與第二章公式之理論投影座標誤差僅 <strong><span class="m"><span class="m-rm">0.77</span><span class="m-tx"> px</span></span></strong>（小於 1 個像素！）；③ 在此轉眼姿態下將鏡片折射率設為 <span class="m">n<span class="m-rm"> = 1.0</span></span> 且關閉鏡框時，渲染結果與純裸眼同轉角畫面之逐像素最大差異僅 <strong><span class="m"><span class="m-rm">2.96 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−14</span></sup></span></strong>。
+            </p>
+          </div>
+          <p>
+            這三項數據共同證明：單一瞬間轉眼相機的 Listing 旋轉矩陣、像素中心透視投影與斜向球面遠點殼聚散公式在三維空間中嚴密閉合，毫無座標錯置或角度拉伸。
+          </p>
+
+          <h3 id="sec-5-2">Demo 2：B-Spline 右上局部鼓包 — 轉眼盯住鼓包 vs. 盯住對稱清晰區</h3>
+          <p>
+            為了模擬複雜曲面鏡片在某一象限出現局部異常彎曲時的真實配戴感受，在 <span class="m"><span class="m-rm">−5.00</span><span class="m-tx"> D</span></span> 基準鏡片後表面之局部座標 <span class="m"><span class="m-rm">(+6.6, +4.7)</span><span class="m-tx"> mm</span></span> 處加入一處幅度 <span class="m"><span class="m-rm">0.17</span><span class="m-tx"> mm</span></span> 之平滑高斯鼓包並重建為 <span class="m"><span class="m-rm">65 × 65</span></span> 雙三次 B-Spline 曲面。該幾何座標是如何精準推算的？由 COR（<span class="m">z<span class="m-rm"> = 28.0</span><span class="m-tx"> mm</span></span>）至鏡片後頂點（<span class="m">z<span class="m-rm"> = 1.5</span><span class="m-tx"> mm</span></span>）之軸向距離為 <span class="m"><span class="m-rm">26.5</span><span class="m-tx"> mm</span></span>，故眼球轉向 <span class="m"><span class="m-rm">(+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 時，主視線穿過鏡片後表面的精確落點即為：
+          </p>
+          <div class="math-block">
+            <span class="eq-content m-display"><span class="m">x<sub><span class="m-tx">hit</span></sub><span class="m-rm"> ≈ 26.5</span><span class="m-sp1"></span><span class="m-rm">tan</span><span class="m-sp1"></span><span class="m-rm">1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm"> = 6.61</span><span class="m-tx"> mm</span><span class="m-rm">,</span><span class="m-sp5"></span>y<sub><span class="m-tx">hit</span></sub><span class="m-rm"> ≈ 26.5</span><span class="m-sp1"></span><span class="m-rm">tan</span><span class="m-sp1"></span><span class="m-rm">1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm"> = 4.67</span><span class="m-tx"> mm</span></span></span>
+          </div>
+          <p>
+            當眼球實際轉向右上方 <span class="m"><span class="m-rm">(+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 時，原本位於場景右上方的 Snellen E 字標隨視場平移進入畫面正中央（黃斑中心凹準星處），同時因光束正好穿過這塊局部鼓包而呈現明顯的<strong>格線彎折扭曲與文字模糊</strong>；反之，當眼球對稱地轉向左下方 <span class="m"><span class="m-rm">(−1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, −1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 時，左下對稱 E 字移入中央準星且銳利如刀——實測兩者中央黃斑區梯度銳利度比值高達 <strong><span class="m"><span class="m-rm">1.98×</span></span></strong>（遠超 <span class="m"><span class="m-rm">1.40×</span></span> 判別門檻），且兩組轉眼瞬間皆在視野邊緣真實浮現出約 <span class="m"><span class="m-rm">8%</span></span> 面積的鏡外空氣模糊背景與柔焦鏡框。
+          </p>
+
+          <h3 id="sec-5-3">Demo 3：大幅右轉 <span class="m"><span class="m-rm">(+2</span><span class="m-rm">6</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, </span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> — 柔焦鏡框、鏡外空氣旁通與邊緣跳躍</h3>
+          <p>
+            當眼球配戴標準 <span class="m"><span class="m-rm">−5.00</span><span class="m-tx"> D</span></span> 球面鏡片並大幅向右側看 <span class="m"><span class="m-rm">(+2</span><span class="m-rm">6</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, </span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 時，整張視網膜畫面的三區面積分布為：<strong>鏡片內部通光區佔 <span class="m"><span class="m-rm">63.4%</span></span>、柔焦鏡框過渡帶佔 <span class="m"><span class="m-rm">5.3%</span></span>、鏡外空氣旁通區佔 <span class="m"><span class="m-rm">31.3%</span></span></strong>。對此瞬間執行三項嚴苛物理檢驗：
+          </p>
+          <ol>
+            <li><strong>鏡外空氣旁通零誤差</strong>：於純空氣旁通區（`air_mask == 1.0`）逐像素比對同轉角純裸眼渲染畫面，最大誤差為精確的 <strong><span class="m"><span class="m-rm">0.00 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">0</span></sup></span></strong>，保證鏡外世界與真實未戴眼鏡視覺分毫不差。</li>
+            <li><strong>近距鏡框柔焦隨瞳孔增大</strong>：將瞳孔直徑由 <span class="m"><span class="m-rm">2.0</span><span class="m-tx"> mm</span></span> 擴大至 <span class="m"><span class="m-rm">5.0</span><span class="m-tx"> mm</span></span> 時，鏡框半透明柔焦過渡帶（<span class="m"><span class="m-rm">0.05 &lt; </span><span class="m-tx">frame_mask</span><span class="m-rm"> &lt; 0.95</span></span>）之像素寬度嚴格增加，忠實還原近距大孔徑散景物理。</li>
+            <li><strong><span class="m"><span class="m-rm">3</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup></span> 外緣斷層跳躍實測</strong>：量測右側鏡片最外緣內側出射光線之實際角偏折，比近軸 Prentice 估算值略大 <span class="m"><span class="m-rm">15.7%</span></span>（處於厚球面大斜入射像差預期範圍 <span class="m"><span class="m-rm">&lt; 20%</span></span> 內），在視覺畫面上清楚呈現水平牆面格線跨過柔焦鏡框瞬間「既變糊又向外斷開跳躍」的真實現象。</li>
+          </ol>
+
+          <h3 id="sec-5-4">Demo 4：4 面雙片複合組轉眼注視暗箱強光源</h3>
+          <p>
+            對兩片不同折射率（<span class="m">n<sub><span class="m-rm">1</span></sub><span class="m-rm"> = 1.60, </span>n<sub><span class="m-rm">2</span></sub><span class="m-rm"> = 1.52</span></span>）組成之 4 面複合鏡片組，將眼球轉向左下方 <span class="m"><span class="m-rm">(−1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, −</span><span class="m-rm">9</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 使左下暗箱強光源移入視野中左區，同時疊加全部 6 條二次反射鬼影光路：全場數十萬條折射光線之最大向量 Snell 殘差僅 <strong><span class="m"><span class="m-rm">3.38 × 1</span><span class="m-rm">0</span><sup><span class="m-rm">−16</span></sup></span></strong>（機器精度極限），且暗箱中強光源旁清楚浮現由二次反射形成的偏移光斑，其相對暗箱背景之訊雜比高達 <strong><span class="m"><span class="m-rm">15.95×</span></span></strong>。
+          </p>
+
+          <!-- 圖 4：實測統計與 9/9 驗證摘要視覺圖 SVG -->
+          <div class="figure-card">
+            <svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="單一瞬間轉眼模擬之三區占比、黃斑銳利度對比與 9 項驗收摘要圖">
+              <rect x="8" y="8" width="844" height="264" rx="10" fill="#ffffff" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 左半部：大幅右轉 (+26°) 視網膜三區組成條狀圖與轉眼比較 -->
+              <text x="218" y="34" font-family="Microsoft JhengHei, sans-serif" font-size="12.8" font-weight="700" fill="#0f2942" text-anchor="middle">不同轉眼瞬間之視網膜三區比例實測</text>
+
+              <!-- 瞬間 1 (0°, 0°) -->
+              <text x="34" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#334155">瞬間 1 (0°, 0°)</text>
+              <rect x="155" y="56" width="245" height="24" rx="3" fill="#0f766e" fill-opacity="0.82"/>
+              <text x="277" y="72" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">鏡片通光區 100.0%</text>
+
+              <!-- 瞬間 2 (+14°, +10°) -->
+              <text x="34" y="114" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#334155">瞬間 2 (+14°,+10°)</text>
+              <rect x="155" y="98" width="211.2" height="24" rx="2" fill="#0f766e" fill-opacity="0.82"/>
+              <rect x="366.2" y="98" width="14.0" height="24" fill="#1e293b"/>
+              <rect x="380.2" y="98" width="19.8" height="24" rx="2" fill="#f97316" fill-opacity="0.85"/>
+              <text x="260" y="114" font-family="Microsoft JhengHei, sans-serif" font-size="10.3" font-weight="700" fill="#ffffff" text-anchor="middle">鏡內 86.2%</text>
+              <text x="390" y="136" font-family="Microsoft JhengHei, sans-serif" font-size="9.5" fill="#c2410c" text-anchor="end">鏡框 5.7%｜鏡外 8.1%</text>
+
+              <!-- 瞬間 4 (+26°, 0°) -->
+              <text x="34" y="168" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#334155">瞬間 4 (+26°, 0°)</text>
+              <rect x="155" y="152" width="155.3" height="24" rx="2" fill="#0f766e" fill-opacity="0.82"/>
+              <rect x="310.3" y="152" width="13.0" height="24" fill="#1e293b"/>
+              <rect x="323.3" y="152" width="76.7" height="24" rx="2" fill="#f97316" fill-opacity="0.85"/>
+              <text x="232" y="168" font-family="Microsoft JhengHei, sans-serif" font-size="10.3" font-weight="700" fill="#ffffff" text-anchor="middle">鏡內 63.4%</text>
+              <text x="362" y="168" font-family="Microsoft JhengHei, sans-serif" font-size="10.3" font-weight="700" fill="#ffffff" text-anchor="middle">鏡外 31.3%</text>
+
+              <!-- 圖例 -->
+              <rect x="155" y="200" width="12" height="12" rx="2" fill="#0f766e" fill-opacity="0.82"/>
+              <text x="172" y="210" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#334155">鏡片矯正區</text>
+              <rect x="242" y="200" width="12" height="12" rx="2" fill="#1e293b"/>
+              <text x="259" y="210" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#334155">柔焦鏡框帶</text>
+              <rect x="328" y="200" width="12" height="12" rx="2" fill="#f97316" fill-opacity="0.85"/>
+              <text x="345" y="210" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" fill="#334155">鏡外裸眼區</text>
+
+              <!-- 分隔線 -->
+              <line x1="432" y1="24" x2="432" y2="256" stroke="#dce3ec" stroke-width="1.2"/>
+
+              <!-- 右半部：核心實測指標卡片 -->
+              <text x="642" y="34" font-family="Microsoft JhengHei, sans-serif" font-size="12.8" font-weight="700" fill="#0f2942" text-anchor="middle">單一瞬間物理規律 9 / 9 全數通過摘要</text>
+
+              <rect x="454" y="52" width="178" height="86" rx="7" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+              <text x="543" y="75" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">轉眼景物平移誤差</text>
+              <text x="543" y="106" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" fill="#15803d" text-anchor="middle">0.77 px</text>
+              <text x="543" y="126" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569" text-anchor="middle">門檻 &lt; 1.50 px（亞像素級）</text>
+
+              <rect x="650" y="52" width="182" height="86" rx="7" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+              <text x="741" y="75" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">鏡外空氣 vs. 裸眼誤差</text>
+              <text x="741" y="106" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" fill="#15803d" text-anchor="middle">0.00</text>
+              <text x="741" y="126" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569" text-anchor="middle">逐像素完全精確一致</text>
+
+              <rect x="454" y="154" width="178" height="86" rx="7" fill="#eef4fc" stroke="#93c5fd" stroke-width="1.3"/>
+              <text x="543" y="177" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">清晰區 / 鼓包區銳利度比</text>
+              <text x="543" y="208" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" fill="#1d4ed8" text-anchor="middle">1.98×</text>
+              <text x="543" y="228" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569" text-anchor="middle">黃斑中央直接對比實測</text>
+
+              <rect x="650" y="154" width="182" height="86" rx="7" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.3"/>
+              <text x="741" y="177" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#5b21b6" text-anchor="middle">4 面暗箱二次鬼影訊雜比</text>
+              <text x="741" y="208" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" fill="#6d28d9" text-anchor="middle">15.95×</text>
+              <text x="741" y="228" font-family="Microsoft JhengHei, sans-serif" font-size="10" fill="#475569" text-anchor="middle">全場 Snell 殘差 3.38×10⁻¹⁶</text>
+            </svg>
+            <div class="figure-caption">
+              <strong>圖 4：單一瞬間轉眼模擬實測統計與核心驗收指標摘要。</strong>隨轉眼角度由 <span class="m"><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup></span> 增至 <span class="m"><span class="m-rm">+2</span><span class="m-rm">6</span><sup><span class="m-rm">∘</span></sup></span>，鏡外空氣旁通區自然由 <span class="m"><span class="m-rm">0%</span></span> 擴大至 <span class="m"><span class="m-rm">31.3%</span></span>，同時全部九項幾何、物理與影像規律皆以高裕度通過驗收。
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>驗收項目</th>
+                  <th class="num">實測計算值</th>
+                  <th class="num">門檻</th>
+                  <th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>(1) 單一瞬間固定旋轉瞳孔盤幾何一致性</td>
+                  <td class="num"><code>3.55e-15 mm</code></td>
+                  <td class="num"><code>&lt; 1.0e-13 mm</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(2) 轉眼 <span class="m"><span class="m-rm">(+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 場景紅十字平移落點誤差</td>
+                  <td class="num"><code>0.77 px</code></td>
+                  <td class="num"><code>&lt; 1.50 px</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(3) 鏡框外空氣旁通區 vs. 裸眼逐像素最大誤差</td>
+                  <td class="num"><code>0.00e+00</code></td>
+                  <td class="num"><code>&lt; 1.0e-12</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(4) 鏡框 <span class="m"><span class="m-rm">3</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup></span> 外緣斷層跳躍角 vs. 近軸 Prentice 偏差</td>
+                  <td class="num"><code>15.7%</code></td>
+                  <td class="num"><code>&lt; 20.0%</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(5) 近距鏡框柔焦過渡寬度隨瞳孔（<span class="m"><span class="m-rm">2 → 5</span><span class="m-tx"> mm</span></span>）增大違反數</td>
+                  <td class="num"><code>0</code></td>
+                  <td class="num"><code>= 0</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(6) B-Spline 轉眼中央黃斑銳利度比（左下清晰／右上鼓包）</td>
+                  <td class="num"><code>1.98×</code></td>
+                  <td class="num"><code>&gt; 1.40×</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(7) 轉眼 <span class="m"><span class="m-rm">(+1</span><span class="m-rm">4</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">, +1</span><span class="m-rm">0</span><sup><span class="m-rm">∘</span></sup><span class="m-rm">)</span></span> 條件下 <span class="m">n<span class="m-rm"> = 1.0</span></span> 退化像素誤差</td>
+                  <td class="num"><code>2.96e-14</code></td>
+                  <td class="num"><code>&lt; 1.0e-12</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(8a) 4 面雙片複合組轉眼全場向量 Snell 最大殘差</td>
+                  <td class="num"><code>3.38e-16</code></td>
+                  <td class="num"><code>&lt; 1.0e-12</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>(8b) 4 面轉眼暗箱強光源二次反射鬼影訊雜比</td>
+                  <td class="num"><code>15.95×</code></td>
+                  <td class="num"><code>&gt; 2.00×</code></td>
+                  <td><span class="tag-pass">PASS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== 第六章 ==================== -->
+        <section id="sec-6">
+          <h2>第六章　向雙眼視覺與複視評估之無縫延伸</h2>
+          <p>
+            建構這套「單一瞬間固定轉眼視網膜相機」的最大長期價值，並不僅止於單眼視覺的逼真度，更在於它替最終目標——<strong>雙眼視覺與複視（Binocular Diplopia）分析</strong>——做好了百分之百的數學接口準備：
+          </p>
+          <ul>
+            <li><strong>零改動擴充為雙眼世界</strong>：由於眼球轉動中心 <span class="m"><span class="m-vec">p</span><sub><span class="m-tx">COR</span></sub></span> 與每片鏡片之三維原點皆定義於共同世界座標系中，雙眼配置僅須於 <span class="m"><span class="m-rm">(−</span><span class="m-tx">IPD</span><span class="m-rm">/2, 0, </span>z<sub><span class="m-tx">COR</span></sub><span class="m-rm">)</span></span> 與 <span class="m"><span class="m-rm">(+</span><span class="m-tx">IPD</span><span class="m-rm">/2, 0, </span>z<sub><span class="m-tx">COR</span></sub><span class="m-rm">)</span></span> 放置左右兩顆獨立眼球，並於兩眼前方各自配置獨立的 2～8 面複雜曲面鏡片組與鏡框。</li>
+            <li><strong>雙眼共軛注視反算與稜鏡不平衡</strong>：給定三維世界中的目標點 <span class="m"><span class="m-vec">P</span><sub><span class="m-tx">target</span></sub></span>，分別求解左眼與右眼透過各自鏡片精確對準該目標所需之轉眼角 <span class="m"><span class="m-rm">(</span>θ<sub>x<span class="m-rm">,</span>L</sub><span class="m-rm">, </span>θ<sub>y<span class="m-rm">,</span>L</sub><span class="m-rm">)</span></span> 與 <span class="m"><span class="m-rm">(</span>θ<sub>x<span class="m-rm">,</span>R</sub><span class="m-rm">, </span>θ<sub>y<span class="m-rm">,</span>R</sub><span class="m-rm">)</span></span>，將兩者之垂直差與水平聚散偏差換算為雙眼稜鏡不平衡量（<span class="m"><span class="m-rm">Δ</span><sub>V</sub><span class="m-rm"> = </span><span class="m-rm">Δ</span><sub>V<span class="m-rm">,</span>L</sub><span class="m-rm"> − </span><span class="m-rm">Δ</span><sub>V<span class="m-rm">,</span>R</sub></span>、<span class="m"><span class="m-rm">Δ</span><sub>H</sub><span class="m-rm"> = </span><span class="m-rm">Δ</span><sub>H<span class="m-rm">,</span>L</sub><span class="m-rm"> − </span><span class="m-rm">Δ</span><sub>H<span class="m-rm">,</span>R</sub></span>），並與人眼垂直融像極限（約 <span class="m"><span class="m-rm">1.0</span><span class="m-tx">–</span><span class="m-rm">1.5</span><span class="m-sp1"></span><span class="m-rm">Δ</span></span>）及水平融像儲備比對，繪製全視野複視風險區。</li>
+            <li><strong>雙眼單一瞬間重影疊合視覺化</strong>：直接以本專論的單一瞬間視網膜相機分別渲染左眼與右眼畫面並疊合呈現，即可讓觀察者親眼看見「當左右鏡片存在非對稱變形或垂直稜鏡差時，視野中哪些目標無法融像而分裂成雙重影像」。</li>
+          </ul>
+          <p>
+            至此，從 Listing 無扭轉旋轉、球面遠點殼聚散、鏡框三區分流、邊緣斷層跳躍到多面色散與夜間鬼影的整套數學地基皆已完備並獲實算驗證，隨時可平滑推進至雙眼複視分析階段。
+          </p>
+        </section>
+
+        <footer class="footnote">
+          <strong>附註：</strong>本專論所列之五組單一瞬間轉眼數據與九項驗收結果，均採雙精度三維向量幾何光線追跡實算取得；所有公式均統一採用右手世界座標系（物側 <span class="m"><span class="m-rm">−</span>z</span>、眼側 <span class="m"><span class="m-rm">+</span>z</span>、右方 <span class="m"><span class="m-rm">+</span>x</span>、上方 <span class="m"><span class="m-rm">+</span>y</span>）。
+        </footer>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
